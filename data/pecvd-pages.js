@@ -1,11 +1,11 @@
 // =============================================================
-// 자동 생성 파일 — 직접 고치지 말 것.  만드는 법: node tools/collect-pages.js  (만든 날: 2026-11-26)
+// 자동 생성 파일 — 직접 고치지 말 것.  만드는 법: node tools/collect-pages.js  (만든 날: 2026-12-01)
 // 페이지(HTML) 글에서 뽑은 출처 · [검증 필요] 문장 · 면접 질문.
 // 쓰는 곳: equipment/pecvd/interview.html, equipment/pecvd/sources.html, equipment/ald/sources.html (js/figs/collect.js가 부품 데이터와 합침)
 //   path    = 사이트 맨 위 기준 경로, anchor = 그 페이지 안의 위치(id)
 // =============================================================
 window.SITE_PAGE_NOTES = {
- "generated": "2026-11-26",
+ "generated": "2026-12-01",
  "pages": [
   {
    "path": "equipment/pecvd/principle.html",
@@ -899,6 +899,11 @@ window.SITE_PAGE_NOTES = {
      "anchor": "tf-uniform"
     },
     {
+     "text": "기준은 장비마다 다릅니다.",
+     "where": "증상별 점검 순서 · 두께 불균일",
+     "anchor": "tf-uniform"
+    },
+    {
      "text": "서서히 → 벽에 쌓인 막이 두꺼워져 벗겨짐",
      "where": "증상별 점검 순서 · 파티클 증가",
      "anchor": "tf-particle"
@@ -929,6 +934,11 @@ window.SITE_PAGE_NOTES = {
      "anchor": "tf-particle"
     },
     {
+     "text": "ALD 밸브는 닫힌 상태 누설 검사를 정기적으로 하고, 퍼지 조건을 바꿀 때는 파티클을 함께 잽니다.",
+     "where": "증상별 점검 순서 · 파티클 증가",
+     "anchor": "tf-particle"
+    },
+    {
      "text": "퍼지 시간을 늘려 봐서 두께가 줄면 퍼지 부족 쪽",
      "where": "증상별 점검 순서 · 증착 속도가 예상보다 높음",
      "anchor": "tf-high"
@@ -949,6 +959,11 @@ window.SITE_PAGE_NOTES = {
      "anchor": "tf-high"
     },
     {
+     "text": "ALD 밸브 닫힘 누설 검사도 함께 합니다.",
+     "where": "증상별 점검 순서 · 증착 속도가 예상보다 높음",
+     "anchor": "tf-high"
+    },
+    {
      "text": "펄스 시간을 늘려 봐서 두께가 회복되면 공급 부족 쪽",
      "where": "증상별 점검 순서 · 막이 기대만큼 안 쌓임",
      "anchor": "tf-low"
@@ -966,6 +981,11 @@ window.SITE_PAGE_NOTES = {
     {
      "text": "확인 — 밸브 개폐 시간 기록, 개폐 횟수",
      "where": "증상별 점검 순서 · 막이 기대만큼 안 쌓임 · 밸브가 늦게 열림",
+     "anchor": "tf-low"
+    },
+    {
+     "text": "용기·히터 온도 기록도 주기적으로 확인합니다.",
+     "where": "증상별 점검 순서 · 막이 기대만큼 안 쌓임",
      "anchor": "tf-low"
     },
     {
@@ -1006,6 +1026,11 @@ window.SITE_PAGE_NOTES = {
     {
      "text": "여러 밸브가 함께 느려졌다면 먼저 의심",
      "where": "증상별 점검 순서 · 밸브 응답 이상 · 구동 공기 압력",
+     "anchor": "tf-valve"
+    },
+    {
+     "text": "예방 (PM 포인트) 밸브 개폐 횟수를 세어 정해진 기준에서 미리 교체하고, 개폐 응답 시간 기록이 서서히 느려지는지 추이를 봅니다.",
+     "where": "증상별 점검 순서 · 밸브 응답 이상",
      "anchor": "tf-valve"
     },
     {

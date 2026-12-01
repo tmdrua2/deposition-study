@@ -2777,6 +2777,10 @@ details.tf > .tf-body { display: grid; grid-template-columns: minmax(0, 0.32fr) 
 .tf-step-no { margin: 0; color: var(--c-cvd-bright); font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.04em; }
 .tf-step-q { margin: 2px 0 10px; color: var(--on-navy); font-size: var(--fs-lg); font-weight: 700; letter-spacing: -0.02em; line-height: 1.4; }
 .tf-step-text { margin: 0; color: var(--on-navy-muted); font-size: var(--fs-sm); line-height: 1.7; }
+/* 예방(PM 포인트): 조치 뒤 "다시 안 생기게" — 위쪽 얇은 선으로 구분 */
+.tf-step-prevent { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid rgba(244, 237, 224, 0.12); color: var(--on-navy-muted); font-size: var(--fs-sm); line-height: 1.7; }
+.tf-step-prevent b { display: block; margin-bottom: 2px; color: var(--on-navy); font-size: var(--fs-xs); }
+.tf-step-prevent a { margin-right: 10px; }
 .tf-step a, .tf-ask a { color: var(--on-navy); text-underline-offset: 3px; }
 /* 갈림길 두(세) 칸 */
 .tf-branch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -4198,6 +4202,9 @@ body[data-equip="ald"] .wr-plasma-b { stop-color: var(--ald-film); }
 .tg-final { margin-top: 12px; padding: 14px 16px; border: 1px solid var(--c-cvd-bright); border-radius: 16px; color: var(--on-navy-muted); font-size: var(--fs-sm); line-height: 1.65; }
 .tg-final p { margin: 0 0 6px; }
 .tg-final-q { color: var(--on-navy); font-size: var(--fs-md); font-weight: 800; }
+/* 게임 마지막 칸 안 예방(PM 포인트): 왼쪽 띠로 "조치"와 구분 */
+.tg-prevent { margin: 10px 0 4px; padding: 8px 0 8px 12px; border-left: 2px solid var(--c-cvd-bright); }
+.tg-prevent a { margin-right: 10px; color: var(--on-navy); text-underline-offset: 3px; }
 .tg-final-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 8px !important; }
 .tg-all { margin-top: clamp(48px, 8vh, 96px); }
 .tg-all > h2 { margin: 0 0 8px; padding: 0; border: 0; color: var(--on-navy); font-size: var(--fs-2xl); font-weight: 800; letter-spacing: -0.03em; }

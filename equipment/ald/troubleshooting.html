@@ -59,7 +59,7 @@
               <p><strong>갑자기</strong> 생겼으면 그 시점에 바뀐 것 — 정비·부품 교체, 전구체 용기 교체, 레시피 변경, 알람 — 을 찾습니다.</p>
               <p><strong>서서히</strong> 나빠졌으면 쌓이거나 닳는 것 — 펌핑 링·벽에 쌓인 막, 줄어드는 전구체 잔량, 밸브 개폐 횟수, 배관 응축 — 을 봅니다.</p>
               <details class="sx-note"><summary>메모: 기록이 시점을 알려 준다</summary><div class="sx-note-body">
-                <p>정비 기록·알람 기록·마지막 세정 이후 처리 장 수를 증상이 시작된 날짜와 맞춰 봅니다. 날짜가 겹치는 일이 첫 번째 후보입니다.</p>
+                <p>CS 엔지니어가 현장에서 먼저 여는 기록은 ① <strong>알람 기록</strong> ② <strong>최근 PM 이력</strong>(무엇을 언제 세정·교체했나) ③ <strong>레시피 변경 여부</strong>입니다. 여기에 마지막 세정 이후 처리 장 수를 더해 증상이 시작된 날짜와 맞춰 봅니다. 날짜가 겹치는 일이 첫 번째 후보입니다.</p>
                 <p>ALD 밸브는 사이클마다 열고 닫혀 개폐 횟수가 매우 많습니다. 서서히 나빠지는 문제라면 개폐 횟수를 수명 기준과 비교합니다 <span class="verify-tag">검증 필요</span>.</p>
                 <p class="sx-links"><a href="../ald.html#part=ald-valve">ALD 밸브 패널</a><a href="../ald.html#part=pm">펌핑 링 (공정 챔버 패널)</a><a href="../ald.html#part=hmi">조작 화면 (기록)</a></p>
               </div></details>
@@ -137,7 +137,7 @@
                   <button type="button" data-tg-time="sudden" aria-pressed="false">갑자기</button>
                   <button type="button" data-tg-time="slow" aria-pressed="false">서서히</button>
                 </div></div>
-              <button type="button" class="tg-reset" data-tg-reset>처음부터</button>
+              <button type="button" class="tg-reset" data-tg-reset>처음부터 다시</button>
             </div>
             <figure class="bn-panel tg-map">
               <div class="tg-map-top">
@@ -217,6 +217,8 @@
                   <p class="tf-step-no">04 · 조치 후 확인</p>
                   <p class="tf-step-q">테스트 웨이퍼로 여러 점 두께를 다시 잰다</p>
                   <p class="tf-step-text">정상 챔버·이전 기록과 같은 균일도로 돌아왔는지 확인한 뒤 생산을 다시 시작하고, 원인과 조치를 기록합니다.</p>
+                  <!-- 예방(PM 포인트): 게임 마지막 칸에도 나옴. 내용은 부품 패널 PM 포인트와 맞춤 -->
+                  <p class="tf-step-prevent"><b>예방 (PM 포인트)</b> 펌핑 링·배기 포트 막을 정해진 기준(처리 장 수 등)마다 세정하고, 같은 압력에서 스로틀 밸브 열림 값이 커지는지 추이를 봅니다. 기준 웨이퍼로 히터 온도 분포·균일도를 주기적으로 비교하고, 정비 뒤에는 웨이퍼 놓임(로봇 티칭)을 확인합니다. 기준은 장비마다 다릅니다 <span class="verify-tag">검증 필요</span>. <a href="../ald.html#part=pm">공정 챔버 패널 PM 포인트</a></p>
                 </li>
               </ol>
             </div>
@@ -283,6 +285,7 @@
                   <p class="tf-step-no">04 · 조치 후 확인</p>
                   <p class="tf-step-q">이송만 한 웨이퍼와 공정한 웨이퍼로 다시 잰다</p>
                   <p class="tf-step-text">두 가지 모두 평소 수준이면 생산을 다시 시작합니다. 세정 주기를 바꿨다면 그 뒤 몇 주 동안 추이를 지켜봅니다.</p>
+                  <p class="tf-step-prevent"><b>예방 (PM 포인트)</b> 챔버 벽·뚜껑에 쌓인 막이 떨어지기 전에 정해진 기준마다 세정하고, 세정 뒤 더미 웨이퍼로 안정화를 확인합니다. ALD 밸브는 닫힌 상태 누설 검사를 정기적으로 하고, 퍼지 조건을 바꿀 때는 파티클을 함께 잽니다 <span class="verify-tag">검증 필요</span>. <a href="../ald.html#part=pm">공정 챔버 패널</a> <a href="../ald.html#part=ald-valve">ALD 밸브 패널</a></p>
                 </li>
               </ol>
             </div>
@@ -346,6 +349,7 @@
                   <p class="tf-step-no">04 · 조치 후 확인</p>
                   <p class="tf-step-q">사이클당 두께가 기준으로 돌아왔는지 잰다</p>
                   <p class="tf-step-text">퍼지 시간을 바꿔 가며 두께가 더 줄지 않는 지점(포화)을 확인하고, 균일도·파티클도 함께 봅니다.</p>
+                  <p class="tf-step-prevent"><b>예방 (PM 포인트)</b> 퍼지 시간·유량을 바꾸는 레시피 변경은 기록과 확인 절차를 거치게 하고, 퍼지 가스 MFC(유량 조절기) 영점·유량을 정기적으로 확인합니다. ALD 밸브 닫힘 누설 검사도 함께 합니다 <span class="verify-tag">검증 필요</span>. <a href="../ald.html#part=reactant">퍼지 공급부 패널</a> <a href="../ald.html#part=ald-valve">ALD 밸브 패널</a></p>
                 </li>
               </ol>
             </div>
@@ -412,6 +416,7 @@
                   <p class="tf-step-no">04 · 조치 후 확인</p>
                   <p class="tf-step-q">사이클당 두께가 기준으로 돌아왔는지 잰다</p>
                   <p class="tf-step-text">펄스 시간을 늘려도 두께가 더 늘지 않으면 포화된 것입니다. 용기를 바꿨다면 잔량 관리 기준도 다시 봅니다.</p>
+                  <p class="tf-step-prevent"><b>예방 (PM 포인트)</b> 전구체 용기 잔량을 기록으로 보고 바닥나기 전에 교체하며, 교체 뒤에는 누설 검사 → 배관 퍼지 → 용기 온도 안정 → 테스트 웨이퍼 순서를 지킵니다. 용기·히터 온도 기록도 주기적으로 확인합니다 <span class="verify-tag">검증 필요</span>. <a href="../ald.html#part=precursor">전구체 공급부 패널</a> <a href="../ald.html#part=pm">히터 (공정 챔버 패널)</a></p>
                 </li>
               </ol>
             </div>
@@ -475,6 +480,7 @@
                   <p class="tf-step-no">04 · 조치 후 확인</p>
                   <p class="tf-step-q">온도가 고르게 돌아온 뒤 테스트 웨이퍼를 돌린다</p>
                   <p class="tf-step-text">구간별 온도가 설정대로인지, 두께·파티클이 기준인지 확인합니다. 전구체를 다루는 작업은 안전 절차(퍼지·보호구)를 지킵니다.</p>
+                  <p class="tf-step-prevent"><b>예방 (PM 포인트)</b> 가열 배관 구간별 온도 기록을 확인하고, 히터 재킷이 끊기거나 벗겨진 곳·이음새의 차가운 곳(콜드 스팟)을 점검합니다. 정비 뒤에는 재킷을 원래대로 다시 감았는지 확인합니다. <a href="../ald.html#part=precursor">전구체 공급부 패널</a> <a href="../ald.html#part=ald-valve">밸브 블록 히터 (ALD 밸브 패널)</a></p>
                 </li>
               </ol>
             </div>
@@ -535,6 +541,7 @@
                   <p class="tf-step-no">04 · 조치 후 확인</p>
                   <p class="tf-step-q">누설 검사 → 개폐 시간 → 테스트 웨이퍼</p>
                   <p class="tf-step-text">밸브가 새지 않고 정해진 시간 안에 열리고 닫히는지 본 뒤, 두께·파티클을 재서 기준과 비교합니다.</p>
+                  <p class="tf-step-prevent"><b>예방 (PM 포인트)</b> 밸브 개폐 횟수를 세어 정해진 기준에서 미리 교체하고 <span class="verify-tag">검증 필요</span>, 개폐 응답 시간 기록이 서서히 느려지는지 추이를 봅니다. 구동 공기 압력과 솔레노이드(전기로 공기 길을 여닫는 밸브) 동작도 정기적으로 확인합니다. <a href="../ald.html#part=ald-valve">ALD 밸브 패널 PM 포인트</a></p>
                 </li>
               </ol>
             </div>

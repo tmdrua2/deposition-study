@@ -5,6 +5,7 @@
 //      단계 안에서 장면(phase)이 바뀌며 살펴볼 계통이 켜지고, 의심할 부품 자리에 고리가 생김
 //   ② 점검 게임: 증상 → 범위(한 챔버만/모든 챔버) → 시점(갑자기/서서히)을 고르면
 //      후보 목록이 좁혀지고 계통도에 번호 고리가 켜짐 → 마지막에 확인 방법·조치·조치 후 확인
+//      + 예방(PM 포인트, 증상 details 안 .tf-step-prevent) — 다시 같은 문제가 안 생기게
 //      게임 내용은 HTML의 증상별 <details data-tg-case>에서 읽음 (글은 HTML 한 곳에만)
 // 정지 화면(움직임 줄이기·?still=1): ① 단계마다 정지 그림(장면 둘을 합친 한 장) ② 게임은 그대로, 증상 목록은 모두 펼침
 // 색은 css/style.css 변수만 클래스로 씀 (JS에 색 없음)
@@ -118,7 +119,14 @@
         cands,
         branch,
         finalQ: fin ? fin.querySelector(".tf-step-q").innerHTML : "",
-        finalT: fin ? fin.querySelector(".tf-step-text").innerHTML : ""
+        finalT: fin ? fin.querySelector(".tf-step-text").innerHTML : "",
+        // 예방(PM 포인트): "예방 (PM 포인트)" 굵은 제목은 빼고 본문만 가져옴
+        finalP: (() => {
+          const p = fin && fin.querySelector(".tf-step-prevent");
+          if (!p) return "";
+          const c = p.cloneNode(true); const b = c.querySelector("b"); if (b) b.remove();
+          return c.innerHTML.trim();
+        })()
       };
     });
   }
@@ -190,6 +198,7 @@
           return `<li class="tf-cand tg-cand${out ? " is-out" : ""}"${out ? ' aria-hidden="true"' : ""}><span class="tg-no">${x.n}</span><div class="tg-cand-body">${x.html}</div></li>`;
         }).join("")}</ol>` +
         (done ? `<div class="tg-final"><p class="tf-step-no">04 · 조치 후 확인</p><p class="tg-final-q">${c.finalQ}</p><p>${c.finalT}</p>` +
+          (c.finalP ? `<div class="tg-prevent"><p class="tf-step-no">05 · 예방 (PM 포인트)</p><p>${c.finalP}</p></div>` : "") +
           `<p class="tg-final-links"><a href="#${c.id}" data-tf-go="${c.id}">이 증상의 점검 순서 전체 보기</a><button type="button" data-tg-reset>다른 증상 풀기</button></p></div>` : "");
       if (!still) { result.classList.remove("is-in"); void result.offsetWidth; result.classList.add("is-in"); }
     }
