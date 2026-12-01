@@ -91,6 +91,20 @@ const PAGES = [
 // 쓰는 곳: js/main.js(메뉴), js/sections.js(진행 표시·이전/다음·카드)
 // =============================================================
 const EQUIP_SECTIONS = {
+  // 기초 3페이지 (2026-12-01 시뮬레이션 개편): 장비 하위 페이지와 같은 머리말 진행 표시·이전/다음을 쓰려고 같은 모양으로 둠
+  //   homeLabel = 이전/다음 가운데 버튼 글자, crumb = 브레드크럼 가운데 이름 (장비가 아니라서 "○○ 장비"로 쓰지 않음)
+  basics: {
+    name: "기초",
+    home: "index.html#basics",
+    homeLabel: "목차의 기초로",
+    crumb: "기초",
+    folder: "basics/",
+    list: [
+      { id: "vacuum",            title: "진공",      en: "Vacuum",           ready: true },
+      { id: "plasma",            title: "플라즈마",   en: "Plasma",           ready: true },
+      { id: "thin-film-growth",  title: "박막 성장",  en: "Thin-film Growth", ready: true },
+    ],
+  },
   pecvd: {
     name: "PECVD",
     home: "equipment/pecvd.html",      // 사이트 맨 위 기준 경로

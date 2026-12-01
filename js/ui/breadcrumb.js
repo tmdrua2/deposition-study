@@ -30,7 +30,8 @@
   }
   if (eqHit) {
     // 장비 섹션 하위 페이지: 처음 › ALD 장비 › 원리
-    trail.push({ name: eqHit.eq.name + " 장비", href: ROOT + eqHit.eq.home + "#sections" });
+    // 기초 묶음은 eq.crumb("기초") · 표지 #basics로 (home에 #이 있으면 그대로)
+    trail.push({ name: eqHit.eq.crumb || eqHit.eq.name + " 장비", href: ROOT + eqHit.eq.home + (eqHit.eq.home.includes("#") ? "" : "#sections") });
     trail.push({ name: eqHit.s.title });
   } else {
     const page = PAGES.find((p) => path === rel(p.path));

@@ -58,12 +58,12 @@ function pagesOf(sectionId) {
 //   status: done(완성) / wip(작성 중) / soon(준비 중) — 페이지를 채우면 여기 값을 바꾼다
 const MENU_GROUPS = [
   { label: "Fundamentals", title: "기초", items: [
-    { path: "basics/vacuum.html", name: "진공", en: "Vacuum", status: "wip",
-      desc: "압력 단위, 평균자유행로, 펌프 종류 — 증착이 왜 진공에서 일어나는지" },
-    { path: "basics/plasma.html", name: "플라즈마", en: "Plasma", status: "soon",
-      desc: "전자·이온·라디칼과 쉬스 — PECVD·스퍼터의 바탕 개념" },
-    { path: "basics/thin-film-growth.html", name: "박막 성장 원리", en: "Thin-film Growth", status: "soon",
-      desc: "흡착·확산·핵생성, 그리고 단차 피복(step coverage)" },
+    { path: "basics/vacuum.html", name: "진공", en: "Vacuum", status: "done",
+      desc: "분자가 펌프로 빠져나가는 단계 그림 + 압력 손잡이 실험" },
+    { path: "basics/plasma.html", name: "플라즈마", en: "Plasma", status: "done",
+      desc: "전자 가속 → 이온화 → 글로우 → 시스 + RF 전력·압력 실험" },
+    { path: "basics/thin-film-growth.html", name: "박막 성장 원리", en: "Thin-film Growth", status: "done",
+      desc: "흡착 → 표면 확산 → 핵 생성 → 성장 방식 + 온도·공급 속도 실험" },
   ]},
   { label: "Deposition Equipment", title: "증착 장비", items: [
     // sections: 이 장비의 섹션 목록(js/pages.js EQUIP_SECTIONS) → 상태·설명을 완성 섹션 수로 자동 계산 (아래 menuState)

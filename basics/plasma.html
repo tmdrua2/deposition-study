@@ -6,39 +6,283 @@
   <title>플라즈마 | LAYER BY LAYER · 증착 공정 노트</title>
   <link rel="stylesheet" href="../css/style.css">
 </head>
-<body data-root="../">
+<!-- 기초 02 플라즈마 — 2026-12-01 시뮬레이션 중심 개편 (형식 = basics/vacuum.html과 같음)
+     ② 단계 카드 4개: 전자 가속 → 충돌(이온화·해리) → 빛(글로우) → 시스에서 이온 가속
+        그림·실험 동작 = js/sim/basics-sx.js(공용) + js/sim/basics-plasma.js
+     ③ 맨 아래 작은 실험: RF 전력·압력 손잡이 → 밝기·이온 수·이온 충돌 세기
+     ④ 면접 카드 연습(아래 #interview 목록) → 정리 → 자세히 보기 → 출처
+     이 페이지는 전에 "작성 예정" 빈 틀이었음 → 새로 쓴 글. 확인한 자료만 주소와 함께, 확실하지 않으면 [검증 필요] -->
+<body data-root="../" class="page-stage sec-page" data-equip="basics" data-section="plasma">
   <header id="site-header"></header>
 
-  <main>
-    <h1>플라즈마</h1>
-    <p class="subtitle">플라즈마의 생성과 성질, 증착·식각에서의 역할</p>
+  <section class="sec-hero">
+    <div class="sec-hero-bg" aria-hidden="true"><div class="sec-hero-glow"></div><div class="stage-reed"></div></div>
+    <div class="sec-hero-inner">
+      <a class="sec-back" href="../index.html#basics">기초 목차로 돌아가기</a>
+      <p class="sec-kicker"><span class="sec-kicker-no">02</span><span class="sec-kicker-of">/ 03</span><span class="sec-kicker-en" lang="en">Plasma</span></p>
+      <h1 class="sec-title">플라즈마</h1>
+      <p class="sec-lede">두 전극 사이에 전기를 걸면 기체가 빛나며 반응성 큰 조각들이 생깁니다. 스크롤을 내리며 전자 하나가 플라즈마를 만드는 과정을 따라가고, 맨 아래에서 전력과 압력을 바꿔 보세요.</p>
+    </div>
+    <nav class="sec-rail-wrap" aria-label="기초 페이지"><ol class="sec-rail" data-sec-rail></ol></nav>
+  </section>
 
-    <nav id="page-toc"></nav>
+  <main class="sec-main">
+    <section class="sec-band sx-band" aria-labelledby="sim"
+      data-lazy-scripts="../vendor/gsap/gsap.min.js ../vendor/gsap/ScrollTrigger.min.js ../js/sim/sx-engine.js ../js/sim/basics-sx.js ../js/sim/basics-plasma.js">
+      <div class="sec-scrolly-bg" aria-hidden="true"><div class="sec-scrolly-glow"></div><div class="stage-reed"></div></div>
+      <div class="sec-band-inner">
+        <div class="sec-scrolly-head">
+          <h2 id="sim">스크롤로 따라가는 플라즈마</h2>
+          <p><strong>플라즈마</strong>(plasma)는 전자·이온·중성 기체 분자가 섞여 있고 전체로는 전기적으로 거의 중성인 기체 상태입니다. 왼쪽 카드가 화면 가운데에 오면 그 단계 장면이 반복됩니다.</p>
+        </div>
 
-    <h2 id="concept">핵심 개념</h2>
-    <p class="todo">작성 예정</p>
+        <div class="sx sx-basics" data-sx>
+          <div class="sx-steps" data-sx-steps>
+            <article class="sx-step" data-beat="0" id="accel">
+              <p class="sx-no"><b>1</b> / 4</p>
+              <h3>전기장이 전자를 가속</h3>
+              <p>두 전극 사이에 <strong>RF</strong>(radio frequency, 아주 빠르게 방향이 바뀌는 교류) 전압을 걸면 전기장이 생깁니다. 기체 속에 조금 있던 자유 전자는 아주 가벼워서 이 전기장에 크게 흔들리며 빨라집니다.</p>
+              <div class="sx-eq">
+                <p class="sx-eq-f">전자 에너지 ↑ ⇐ 전기장 ↑</p>
+                <p class="sx-eq-d">부딪히기 전에 오래 날아갈수록(<a href="vacuum.html#mfp">평균자유행로</a>가 길수록) 더 많이 빨라짐</p>
+              </div>
+              <div class="sx-key"><span class="sx-key-k">이것만 기억하기</span><p class="sx-key-t">전기장은 가벼운 전자를 먼저, 크게 빠르게 만든다</p></div>
+              <details class="sx-note"><summary>메모: 왜 전자부터일까</summary><div class="sx-note-body">
+                <p>같은 전기장에서 받는 힘은 전자와 이온이 비슷하지만, 전자는 훨씬 가벼워서 훨씬 빨리 가속됩니다. RF처럼 방향이 빠르게 바뀌면 무거운 이온은 거의 따라오지 못하고 전자가 주로 에너지를 얻습니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p>직류(DC) 대신 RF를 쓰면 전극이나 쌓이는 막이 절연체여도 플라즈마를 유지하기 쉽습니다 <span class="verify-tag">검증 필요</span>. 장비에서는 RF 전원과 챔버 사이에 반사를 줄이는 정합기(matcher)를 둡니다.</p>
+                <p class="sx-links"><a href="../equipment/pecvd/hardware.html">PECVD 장비 구성: RF 길</a></p>
+              </div></details>
+            </article>
 
-    <h2 id="equations">주요 수식·용어</h2>
-    <p class="todo">작성 예정</p>
+            <article class="sx-step" data-beat="1" id="collide">
+              <p class="sx-no"><b>2</b> / 4</p>
+              <h3>충돌: 이온화와 해리</h3>
+              <p>빨라진 전자가 기체 분자에 부딪히면 두 가지 일이 생깁니다.</p>
+              <p><strong>이온화</strong>(ionization, 분자에서 전자를 떼어 내는 것): 양이온 하나와 전자 하나가 더 생깁니다. 늘어난 전자가 또 가속되어 부딪히므로 플라즈마가 유지됩니다.</p>
+              <p><strong>해리</strong>(dissociation, 분자를 쪼개는 것): <strong>라디칼</strong>(radical, 짝 없는 전자를 가져 반응성이 큰 조각)이 생깁니다.</p>
+              <div class="sx-eq">
+                <p class="sx-eq-f">e⁻ + A → A⁺ + 2e⁻</p>
+                <p class="sx-eq-d">이온화: 전자가 늘어남 → 플라즈마 유지</p>
+                <p class="sx-eq-f">e⁻ + AB → A· + B· + e⁻</p>
+                <p class="sx-eq-d">해리: 라디칼이 생김 → 막의 재료</p>
+              </div>
+              <div class="sx-key"><span class="sx-key-k">이것만 기억하기</span><p class="sx-key-t">이온화 = 이온·전자 늘어남(유지) · 해리 = <span data-tip="짝 없는 전자를 가져 반응성이 큰 분자 조각">라디칼</span> 생김(막 재료)</p></div>
+              <details class="sx-note"><summary>메모: 그래서 낮은 온도에서 증착</summary><div class="sx-note-body">
+                <p>열만으로 원료 분자를 쪼개려면 웨이퍼를 아주 뜨겁게 해야 하지만, 플라즈마에서는 빠른 전자가 분자를 쪼개 주므로 <a href="../equipment/pecvd/principle.html">PECVD</a>는 열 CVD보다 낮은 온도에서 막을 쌓을 수 있습니다.</p>
+                <p>기체 대부분은 이온화되지 않은 중성 분자로 남아 있습니다(약하게 이온화된 플라즈마) <span class="verify-tag">검증 필요</span>.</p>
+              </div></details>
+            </article>
 
-    <h2 id="link-to-process">증착 공정과의 연결</h2>
-    <p class="todo">작성 예정</p>
+            <article class="sx-step" data-beat="2" id="glow">
+              <p class="sx-no"><b>3</b> / 4</p>
+              <h3>빛: 글로우</h3>
+              <p>전자가 원자를 쪼개지 않고 살짝 건드리면 원자가 높은 에너지 상태로 <strong>들뜹니다</strong>. 들뜬 원자는 곧 원래 상태로 돌아오며 그 에너지를 빛으로 내보냅니다. 그래서 이런 플라즈마를 <strong>글로우 방전</strong>(glow discharge)이라고 부릅니다.</p>
+              <div class="sx-key"><span class="sx-key-k">이것만 기억하기</span><p class="sx-key-t">빛 = 들뜬 원자가 원래대로 돌아오며 내는 것. 전극 바로 앞(<span data-tip="전극·벽 바로 앞의 얇은 층. 양이온이 많고 전압 차가 커서 이온을 표면 쪽으로 가속한다">시스</span>)은 어둡다</p></div>
+              <details class="sx-note"><summary>메모: 빛으로 플라즈마를 본다</summary><div class="sx-note-body">
+                <p>기체마다 내는 빛의 색(파장)이 다릅니다. 장비는 이 빛을 분광해 플라즈마 상태나 세정이 끝난 시점을 판단하기도 합니다(발광 분광, OES) <span class="verify-tag">검증 필요</span>.</p>
+                <p>전극 가까이에는 빛이 거의 없는 어두운 영역(dark space)이 있습니다. 다음 단계의 시스입니다.</p>
+              </div></details>
+            </article>
 
-    <h2 id="interview">면접 질문</h2>
-    <details>
-      <summary>질문</summary>
-      <p class="todo">내 답변 작성 예정</p>
-    </details>
+            <article class="sx-step" data-beat="3" id="sheath">
+              <p class="sx-no"><b>4</b> / 4</p>
+              <h3>시스에서 이온 가속</h3>
+              <p>전자는 이온보다 훨씬 빨라 벽과 전극에 먼저 많이 도착합니다. 그래서 표면이 플라즈마보다 음(−)으로 대전되고, 그 앞에 양이온이 더 많은 얇은 층이 생깁니다. 이 층이 <strong>시스</strong>(sheath)입니다.</p>
+              <p>시스 안의 전압 차가 양이온을 표면 쪽으로 곧게 가속합니다. 전자는 반대로 밀려나 플라즈마 쪽으로 튕겨 나갑니다.</p>
+              <div class="sx-eq">
+                <p class="sx-eq-f">이온 충돌 세기 ↑ ⇐ 시스 전압 ↑</p>
+                <p class="sx-eq-d">압력이 높으면 시스를 건너는 동안 부딪혀 약해짐 <span class="verify-tag">검증 필요</span></p>
+              </div>
+              <div class="sx-key"><span class="sx-key-k">이것만 기억하기</span><p class="sx-key-t">시스 = 전극 앞 어두운 얇은 층. 이온을 웨이퍼 쪽으로 가속한다</p></div>
+              <details class="sx-note"><summary>메모: 이온 충돌이 하는 일</summary><div class="sx-note-body">
+                <p>웨이퍼에 부딪히는 이온은 막을 다져 치밀하게 만들기도 하고, 너무 세면 막이나 소자를 손상시킬 수 있습니다 <span class="verify-tag">검증 필요</span>. 스퍼터링(<a href="../equipment/pvd.html">PVD</a>)은 이 이온 충돌로 타깃 원자를 떼어 냅니다.</p>
+                <p>PECVD에서 아래 전극에 낮은 주파수를 더 거는 이중 주파수 방식은 이온 충돌을 따로 조절하려는 것입니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p class="sx-links"><a href="../equipment/pecvd/hardware.html">PECVD 장비 구성: 이중 주파수</a><a href="#bench">실험에서 압력 바꿔 보기</a></p>
+              </div></details>
+            </article>
+          </div>
 
-    <h2 id="sources">출처</h2>
-    <ul>
-      <li class="todo">작성 예정</li>
-    </ul>
+          <div class="sx-stage-col">
+            <figure class="sx-stage">
+              <div class="sx-top">
+                <div class="sx-where">
+                  <p class="sx-stage-name" data-sx-name aria-live="polite"></p>
+                  <ol class="sx-dots" data-sx-dots aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+                </div>
+              </div>
+              <div class="sx-svg-box" data-sx-svg></div>
+              <div class="sx-under"><p class="sx-desc" data-sx-desc></p></div>
+              <figcaption class="sx-cap">
+                <ul class="scrolly-legend" aria-label="그림 범례">
+                  <li><i style="background:var(--bx-gas)"></i>중성 기체 분자</li><li><i style="background:var(--bx-electron)"></i>전자</li>
+                  <li><i style="background:var(--bx-tracer)"></i>양이온(+)</li><li><i style="background:var(--bx-radical)"></i>라디칼</li>
+                </ul>
+                <p class="sx-cap-note">개념도: 크기·개수·속도는 실제 비율이 아닙니다. 위아래 어두운 띠가 시스입니다.</p>
+              </figcaption>
+            </figure>
+          </div>
+
+          <aside class="sx-notes-col" aria-label="보충 메모">
+            <div class="sx-notes"><div class="sx-note-live" data-sx-note aria-live="polite"></div></div>
+          </aside>
+        </div>
+
+        <div class="bn" data-bench>
+          <div class="bn-head">
+            <h2 id="bench">직접 실험해 보기: RF 전력과 압력</h2>
+            <p>두 손잡이를 움직이면 바로 바뀝니다. 가운데 빛의 밝기와, 아래 <span data-tip="전극·벽 바로 앞의 얇은 층. 양이온이 많고 전압 차가 커서 이온을 표면 쪽으로 가속한다">시스</span>를 건너 웨이퍼에 부딪히는 이온의 꼬리 길이를 보세요. 결과는 경향만 보여 주는 개념도입니다 <span class="verify-tag">검증 필요</span>.</p>
+          </div>
+          <div class="bn-grid bx-grid">
+            <section class="bn-panel bn-chamber" aria-label="플라즈마 단면">
+              <div class="bn-panel-h"><h3>플라즈마 단면</h3><p>금색 꼬리가 길수록 세게 부딪힘</p></div>
+              <div data-bn-svg></div>
+            </section>
+            <section class="bn-panel bn-knobs" aria-label="손잡이">
+              <div class="bn-panel-h"><h3>손잡이</h3></div>
+              <div class="bn-knob">
+                <label class="bn-knob-top" for="k-pw">RF 전력 <b data-kv="pw">보통</b></label>
+                <input id="k-pw" type="range" min="0" max="4" step="1" value="2" data-k="pw" data-words="아주 낮음,낮음,보통,높음,아주 높음">
+                <div class="bn-ticks" aria-hidden="true"><span>낮음</span><span>보통</span><span>높음</span></div>
+              </div>
+              <div class="bn-knob">
+                <label class="bn-knob-top" for="k-pr">압력 <b data-kv="pr">보통</b></label>
+                <input id="k-pr" type="range" min="0" max="4" step="1" value="2" data-k="pr" data-words="아주 낮음,낮음,보통,높음,아주 높음">
+                <div class="bn-ticks" aria-hidden="true"><span>낮음</span><span>보통</span><span>높음</span></div>
+              </div>
+              <div class="bn-run"><button type="button" class="bn-btn" data-reset>처음 조건</button></div>
+            </section>
+            <section class="bn-panel bn-result" aria-label="결과">
+              <div class="bn-panel-h"><h3>결과</h3><p>높고 낮음만</p></div>
+              <ul class="bx-meters">
+                <li class="bx-meter" data-meter="glow">밝기<span><i></i></span><b></b></li>
+                <li class="bx-meter" data-meter="ions">이온·라디칼 수<span><i></i></span><b></b></li>
+                <li class="bx-meter" data-meter="hit">이온 충돌 세기<span><i></i></span><b></b></li>
+              </ul>
+              <p class="bn-verdict-text" data-verdict aria-live="polite"></p>
+            </section>
+            <section class="bn-panel bn-missions" aria-label="알아낼 것">
+              <div class="bn-panel-h"><h3>알아낼 것</h3><p class="bn-mcount"><span data-done>0</span>/3</p></div>
+              <ol>
+                <li class="bn-mission" data-m="bright"><span class="bn-mbox" aria-hidden="true"></span><span class="bn-mt"><b>전력을 가장 높게</b>밝기와 이온 꼬리가 어떻게 되나요</span></li>
+                <li class="bn-mission" data-m="soft"><span class="bn-mbox" aria-hidden="true"></span><span class="bn-mt"><b>압력을 가장 높게</b>시스 안에서 이온이 지그재그로 꺾이나요</span></li>
+                <li class="bn-mission" data-m="dim"><span class="bn-mbox" aria-hidden="true"></span><span class="bn-mt"><b>압력을 가장 낮게</b>왜 플라즈마가 어두워질까요</span></li>
+              </ol>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec-band" aria-labelledby="practice">
+      <div class="sec-scrolly-bg" aria-hidden="true"><div class="sec-scrolly-glow"></div><div class="stage-reed"></div></div>
+      <div class="sec-band-inner">
+        <div class="sec-scrolly-head">
+          <h2 id="practice">면접 질문 카드 연습</h2>
+          <p>카드를 누르거나 스페이스로 뒤집고, ← → 로 넘깁니다. 그중 하나는 <strong>CS 엔지니어 관점</strong>(문제가 생겼을 때 무엇부터 점검하나) 질문입니다.</p>
+        </div>
+        <div class="ivc" data-cards data-source="page" data-equip="basics-plasma"></div>
+      </div>
+    </section>
+
+    <div class="sec-read">
+      <h2 id="summary">정리</h2>
+      <div class="sum-card">
+        <div class="sum-item">
+          <h3>한 줄씩</h3>
+          <ol>
+            <li>전기장 → 가벼운 전자가 먼저 빨라짐</li>
+            <li>빠른 전자가 부딪힘 → 이온화(유지) · 해리(라디칼)</li>
+            <li>들뜬 원자가 빛을 냄 → 글로우</li>
+            <li>전극 앞 시스 → 이온을 웨이퍼로 가속</li>
+          </ol>
+        </div>
+        <div class="sum-item">
+          <h3>다음에 볼 곳</h3>
+          <p>플라즈마를 켜는 압력은 <a href="vacuum.html">진공</a>에서, 라디칼이 표면에 붙어 막이 되는 과정은 <a href="thin-film-growth.html">박막 성장</a>에서 이어집니다. 장비로는 <a href="../equipment/pecvd/principle.html">PECVD 원리</a>를 봅니다.</p>
+        </div>
+      </div>
+
+      <h2 id="more">자세히 보기</h2>
+      <p>단계 카드에 다 담지 않은 보충입니다. 펼쳐서 읽습니다.</p>
+      <div class="basics-more">
+        <details class="ui-acc" id="more-particles"><summary>플라즈마 속 입자 네 가지</summary><div class="ui-acc-body">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>입자</th><th>특징</th><th>증착에서 하는 일</th></tr></thead>
+              <tbody>
+                <tr><td>전자</td><td>아주 가볍고 빠름. 전기장에서 에너지를 가장 많이 얻음</td><td>분자에 부딪혀 이온화·해리·들뜸을 일으킴 (플라즈마의 "엔진")</td></tr>
+                <tr><td>양이온</td><td>무겁고 느림. 시스에서 표면 쪽으로 가속됨</td><td>표면 충돌: 막을 다지거나 스퍼터링으로 원자를 떼어 냄 <span class="verify-tag">검증 필요</span></td></tr>
+                <tr><td>라디칼</td><td>전기적으로 중성이지만 반응성이 큼</td><td>표면에 붙어 반응하며 막의 재료가 됨 (PECVD의 주인공)</td></tr>
+                <tr><td>중성 기체 분자</td><td>대부분을 차지함</td><td>전자와 부딪혀 이온·라디칼의 원료가 됨</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div></details>
+
+        <details class="ui-acc" id="more-process"><summary>증착 공정과의 연결</summary><div class="ui-acc-body">
+          <h3>PECVD</h3>
+          <p>원료 기체를 플라즈마로 쪼개 라디칼을 만들고, 라디칼이 웨이퍼 표면에서 반응해 막이 됩니다. 열만 쓰는 CVD보다 낮은 온도에서 증착할 수 있습니다. <a href="../equipment/pecvd/principle.html">PECVD 원리</a>에서 단계별로 봅니다.</p>
+          <h3>스퍼터링 (PVD)</h3>
+          <p>아르곤 같은 기체의 이온을 시스에서 가속해 타깃에 부딪히게 하고, 떨어져 나온 타깃 원자가 웨이퍼에 쌓입니다. <a href="../equipment/pvd.html">PVD</a> 페이지 참고.</p>
+          <h3>PEALD · 챔버 세정</h3>
+          <p>ALD의 반응 기체 단계에서만 플라즈마를 켜는 PEALD는 더 낮은 온도에서 막을 만들 수 있습니다(<a href="../equipment/ald/principle.html">ALD 원리</a>). 챔버 벽에 쌓인 막을 플라즈마로 만든 반응성 기체로 지우는 세정도 같은 원리를 씁니다 <span class="verify-tag">검증 필요</span>.</p>
+        </div></details>
+
+        <details class="ui-acc" id="terms"><summary>함께 알아둘 용어</summary><div class="ui-acc-body">
+          <ul>
+            <li><strong>점화</strong>(ignition, strike): 기체에 처음 플라즈마가 켜지는 순간. 압력·전력 조건이 맞아야 잘 켜집니다.</li>
+            <li><strong>정합기</strong>(matcher, matching network): RF 전원에서 보낸 전력이 반사되지 않고 플라즈마로 잘 들어가도록 맞춰 주는 장치.</li>
+            <li><strong>반사 전력</strong>(reflected power): 플라즈마로 들어가지 못하고 되돌아온 전력. 커지면 정합이 맞지 않는다는 신호입니다 <span class="verify-tag">검증 필요</span>.</li>
+            <li><strong>발광 분광</strong>(OES): 플라즈마 빛을 파장별로 나눠 상태를 보는 방법.</li>
+            <li><strong>시스</strong>(sheath): 전극·벽 바로 앞의 얇은 층. 이온을 표면 쪽으로 가속합니다.</li>
+          </ul>
+        </div></details>
+      </div>
+
+      <h2 id="interview">면접 질문 전체 목록</h2>
+      <div class="iv-list" data-cards-list>
+        <details class="ui-acc" data-cat="원리" id="q-what">
+          <summary><span class="iv-sum-q">플라즈마란 무엇이고 어떻게 만들어지나요?</span></summary>
+          <div class="ui-acc-body"><p>플라즈마는 전자, 이온, 중성 기체가 섞여 있고 전체로는 거의 전기적으로 중성인 기체 상태입니다. 두 전극 사이에 RF 전압을 걸면 전기장이 가벼운 전자를 먼저 가속하고, 빨라진 전자가 기체 분자에 부딪혀 전자를 떼어 내는 이온화를 일으킵니다. 이때 전자가 하나 더 생기고 그 전자가 또 가속되어 부딪히는 과정이 반복되면서 플라즈마가 유지됩니다. 같은 충돌로 분자가 쪼개지면 라디칼이, 원자가 들뜨면 빛이 나옵니다.</p></div>
+        </details>
+        <details class="ui-acc" data-cat="원리" id="q-lowtemp">
+          <summary><span class="iv-sum-q">PECVD에서 플라즈마를 쓰면 왜 낮은 온도에서 증착할 수 있나요?</span></summary>
+          <div class="ui-acc-body"><p>열 CVD는 원료 분자를 쪼개는 에너지를 웨이퍼 온도에서 얻어야 해서 온도가 높아야 합니다. PECVD는 그 일을 플라즈마 속 빠른 전자가 대신합니다. 전자가 원료 분자에 부딪혀 반응성이 큰 라디칼로 쪼개 주면, 라디칼은 비교적 낮은 웨이퍼 온도에서도 표면에서 반응해 막이 됩니다. 그래서 이미 만든 배선처럼 높은 온도를 견디지 못하는 층 위에도 막을 쌓을 수 있습니다 <span class="verify-tag">검증 필요</span>.</p></div>
+        </details>
+        <details class="ui-acc" data-cat="원리" id="q-sheath">
+          <summary><span class="iv-sum-q">시스(sheath)란 무엇이고 공정에 어떤 영향을 주나요?</span></summary>
+          <div class="ui-acc-body"><p>시스는 전극이나 벽 바로 앞에 생기는 얇은 층입니다. 전자가 이온보다 훨씬 빨라 표면에 먼저 도착하므로 표면이 음으로 대전되고, 그 앞에 양이온이 많은 층이 생깁니다. 이 층의 전압 차가 이온을 웨이퍼 쪽으로 가속해 이온 충돌을 만듭니다. 적당한 이온 충돌은 막을 치밀하게 하지만 너무 세면 손상을 줄 수 있어서, 전력·압력·주파수로 이온 충돌 세기를 조절합니다 <span class="verify-tag">검증 필요</span>.</p></div>
+        </details>
+        <details class="ui-acc" data-cat="공정" id="q-knobs">
+          <summary><span class="iv-sum-q">RF 전력과 압력을 올리면 플라즈마가 어떻게 달라지나요?</span></summary>
+          <div class="ui-acc-body"><p>RF 전력을 올리면 전자가 더 많은 에너지를 얻어 이온화와 해리가 늘어나므로 플라즈마가 밝아지고 라디칼과 이온이 많아집니다. 증착 속도는 보통 늘지만 이온 충돌도 세져 막 스트레스나 손상이 달라질 수 있습니다. 압력을 올리면 분자가 많아 충돌이 잦아지고, 이온이 시스를 건너는 동안에도 부딪혀 웨이퍼에 닿는 충돌은 약해지는 경향이 있습니다. 압력이 너무 낮으면 부딪힐 분자가 적어 플라즈마가 잘 켜지지 않습니다. 정확한 경향은 장비와 조건마다 다릅니다 <span class="verify-tag">검증 필요</span>.</p></div>
+        </details>
+        <details class="ui-acc" data-cat="CS" id="q-cs">
+          <summary><span class="iv-sum-q">[CS 관점] 플라즈마가 켜지지 않거나 불안정하다면 무엇부터 점검하나요?</span></summary>
+          <div class="ui-acc-body"><p>먼저 장비 알람과 로그, 최근 정비 이력, 레시피 변경 여부를 확인합니다. 그다음 한 챔버만의 문제인지, 갑자기 생겼는지 서서히 나빠졌는지 나눕니다. 원인은 계통별로 나눠 봅니다. RF 쪽은 전원 출력과 반사 전력, 정합기 위치, 케이블 연결을 보고, 가스 쪽은 유량이 설정대로 들어가는지, 배기 쪽은 압력이 목표에 안정되는지와 게이지 값을 봅니다. 정비 직후라면 전극 부품 조립 상태도 확인합니다. 원인을 고친 뒤에는 점화와 반사 전력이 안정되는지, 테스트 웨이퍼의 두께와 균일도가 정상인지 확인합니다 <span class="verify-tag">검증 필요</span>.</p></div>
+        </details>
+      </div>
+
+      <h2 id="sources">출처</h2>
+      <ul class="source-list">
+        <li>Wikipedia, "Glow discharge" — <a href="https://en.wikipedia.org/wiki/Glow_discharge">https://en.wikipedia.org/wiki/Glow_discharge</a> (2026-12-01 확인). 확인한 내용: 전기장이 전자를 가속하고 전자가 이온화 충돌을 일으킴, 들뜬 원자가 에너지를 빛(광자)으로 내보냄, 전극 근처에 빛이 없는 어두운 영역(dark space)이 있음, 스퍼터링에 쓰임.</li>
+        <li>Wikipedia, "Debye sheath" — <a href="https://en.wikipedia.org/wiki/Debye_sheath">https://en.wikipedia.org/wiki/Debye_sheath</a> (2026-12-01 확인). 확인한 내용: 시스는 양이온이 더 많아 양전하가 넘치는 층, 전자가 이온보다 훨씬 빨라 표면이 플라즈마보다 음으로 대전됨, 이온이 음의 표면으로 다가가며 가속됨.</li>
+        <li>Wikipedia, "Plasma-enhanced chemical vapor deposition" — <a href="https://en.wikipedia.org/wiki/Plasma-enhanced_chemical_vapor_deposition">https://en.wikipedia.org/wiki/Plasma-enhanced_chemical_vapor_deposition</a> (2026-12-01 확인). 확인한 내용: 열분해보다 훨씬 낮은 온도에서 증착, 플라즈마가 원료 분자를 해리해 라디칼을 많이 만듦, 주파수·높은 전압이 이온 충돌에 영향. RF 전력·압력이 이온 충돌에 주는 영향은 이 자료에서 확인하지 못함.</li>
+        <li>일반 플라즈마 공학·반도체 공정 교과서 내용 (RF와 DC, 정합기, 이온화·해리·들뜸, 약하게 이온화된 플라즈마, 이중 주파수, OES, 전력·압력 경향)</li>
+        <li><span class="verify-tag">검증 필요</span> 위 교과서 내용은 일반 교과서 수준의 지식으로 정리한 것이므로, 실제 교과서와 직접 대조해 확인할 것.</li>
+        <li>그림과 실험 결과(밝기·이온 꼬리 막대)는 경향만 보여 주는 개념도이며 실제 측정값이 아닙니다.</li>
+      </ul>
+    </div>
   </main>
+
+  <nav class="sec-pager" data-sec-pager></nav>
 
   <footer><a href="../index.html">← 목차로 돌아가기</a></footer>
 
   <script src="../js/pages.js"></script>
   <script src="../js/main.js"></script>
+  <script src="../js/sections.js"></script>
+  <script src="../js/motion-pref.js"></script>      <!-- 정지 화면 판정 -->
+  <script src="../js/figs/iv-cards.js"></script>    <!-- 면접 카드 연습 (페이지 모드) -->
 </body>
 </html>

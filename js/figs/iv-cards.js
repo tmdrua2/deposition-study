@@ -17,17 +17,30 @@
   "use strict";
 
   const root = document.querySelector("[data-cards]");
-  if (!root || !window.SiteCollect) return;
+  if (!root) return;
+  // 페이지 모드 (2026-12-01, 기초 페이지): [data-cards data-source="page"]
+  //   부품 패널 대신 같은 페이지의 [data-cards-list] 안 <details data-cat="원리|장비|공정|CS" id="…">에서 질문을 읽음
+  //   (summary = 질문, 나머지 = 답변). 목록은 다시 만들지 않고 그 details에 표시 점만 붙임
+  const PAGE = root.dataset.source === "page";
+  if (!PAGE && !window.SiteCollect) return;
   const equip = root.dataset.equip || "pecvd";
-  const C = SiteCollect.make(equip);
-  if (!C) return;
+  const C = PAGE ? null : SiteCollect.make(equip);
+  if (!PAGE && !C) return;
 
   const CATS = ["원리", "장비", "공정", "CS"];
-  const own = new Set((C.eq.parts || []).map((p) => p.id));        // 이 장비 데이터 파일의 부품 (공통 플랫폼 제외)
-  const ALL = C.questions().map((q) => Object.assign(q, {
+  const own = new Set(PAGE ? [] : (C.eq.parts || []).map((p) => p.id));        // 이 장비 데이터 파일의 부품 (공통 플랫폼 제외)
+  const pageQs = () => [...document.querySelectorAll("[data-cards-list] details[data-cat]")].map((d, i) => {
+    const sum = d.querySelector("summary");
+    const body = [...d.children].filter((c) => c !== sum).map((c) => c.innerHTML).join(" ");
+    const q = sum.textContent.replace(/\s+/g, " ").trim();
+    return { key: `${location.pathname.split("/").pop()}|${q}`, q, a: "", html: body, cs: d.dataset.cat === "CS", cat: d.dataset.cat,
+      module: "page", own: true, el: d, from: { href: "#" + (d.id || ""), label: "아래 전체 목록에서 보기" } };
+  });
+  const ALL = (PAGE ? pageQs() : C.questions()).map((q) => Object.assign(q, {
     cat: CATS.includes(q.cat) ? q.cat : (q.cs ? "CS" : "장비"),
-    own: own.has(q.module)
+    own: PAGE ? true : own.has(q.module)
   }));
+  const fromText = (q) => q.from.label || `${q.from.tag} ${q.from.name} 패널 →`;
   // 분류 순서로 정렬 (같은 분류 안에서는 패널 순서 그대로)
   ALL.sort((a, b) => CATS.indexOf(a.cat) - CATS.indexOf(b.cat));
 
@@ -68,7 +81,7 @@
         ${["all"].concat(CATS).map((c) => `<button type="button" data-cat="${c}" aria-pressed="false"><span class="ivc-cat-dot" data-c="${c}"></span>${c === "all" ? "전체" : c}<span class="ivc-n"></span></button>`).join("")}
       </div>
       <div class="ivc-toggles">
-        <button type="button" class="iv-toggle" data-own aria-pressed="true">${esc(C.eq.title.replace(/ 장비$/, ""))} 질문만</button>
+        ${PAGE ? "" : `<button type="button" class="iv-toggle" data-own aria-pressed="true">${esc(C.eq.title.replace(/ 장비$/, ""))} 질문만</button>`}
         <button type="button" class="iv-toggle" data-review aria-pressed="false">다시 볼 것만</button>
         <button type="button" class="iv-toggle" data-shuffle aria-pressed="false">순서 섞기</button>
       </div>
@@ -105,8 +118,9 @@
     root.querySelectorAll("[data-cat]").forEach((b) => {
       b.setAttribute("aria-pressed", String(b.dataset.cat === st.cat));
       b.querySelector(".ivc-n").textContent = nOf(b.dataset.cat);
+      if (PAGE) b.hidden = b.dataset.cat !== "all" && !nOf(b.dataset.cat);   // 페이지 모드: 질문 없는 분류 칩은 숨김
     });
-    $("[data-own]").setAttribute("aria-pressed", String(st.ownOnly));
+    if ($("[data-own]")) $("[data-own]").setAttribute("aria-pressed", String(st.ownOnly));
     $("[data-review]").setAttribute("aria-pressed", String(st.review));
     $("[data-shuffle]").setAttribute("aria-pressed", String(st.shuffle));
 
@@ -122,9 +136,9 @@
     $(".ivc-pos").textContent = `${st.pos + 1} / ${d.length}`;
     $(".ivc-q").textContent = q.q;
     $(".ivc-q-mini").textContent = q.q;
-    $(".ivc-a").innerHTML = rich(q.a);
+    $(".ivc-a").innerHTML = q.html || rich(q.a);          // 페이지 모드: 이 페이지에 직접 쓴 답변 HTML 그대로
     const from = $(".ivc-from");
-    from.href = q.from.href; from.textContent = `${q.from.tag} ${q.from.name} 패널 →`;
+    from.href = q.from.href; from.textContent = fromText(q);
     card.classList.toggle("is-flipped", st.flipped);
     card.setAttribute("aria-pressed", String(st.flipped));
     $(".is-front").setAttribute("aria-hidden", String(st.flipped));
@@ -185,6 +199,15 @@
   let listBuilt = false;
   function renderList() {
     if (!list) return;
+    if (PAGE && !listBuilt) {
+      // 페이지 모드: 이미 있는 details에 표시 점·key만 붙임 (글은 HTML 그대로 → 출처 모으기·검색이 그대로 읽음)
+      listBuilt = true;
+      ALL.forEach((q) => {
+        q.el.classList.add("iv-item");
+        q.el.dataset.key = q.key;
+        q.el.querySelector("summary").insertAdjacentHTML("beforeend", '<span class="iv-mark-dot" aria-hidden="true"></span><span class="iv-mark-word sr-only"></span>');
+      });
+    }
     if (!listBuilt) {
       listBuilt = true;
       list.innerHTML = CATS.map((c) => {

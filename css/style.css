@@ -4345,3 +4345,102 @@ body[data-equip="pecvd"] .vt-on.is-purge { fill: var(--sim-purge); }
 /* ALD 하위 페이지: 띠 위에 바로 놓인 [검증 필요] 표시는 더 밝은 황토 (#E3B36B는 하늘색 띠 위 3.47 → #F6DCAE 5.01) */
 body.sec-page[data-equip="ald"] .sec-band .sec-scrolly-head .verify-tag, body.sec-page[data-equip="ald"] .bn-head .verify-tag,
 body.sec-page[data-equip="ald"] .tg-all-lede .verify-tag { border-color: #F6DCAE; color: #F6DCAE; }
+
+/* =============================================================
+   기초 페이지 시뮬레이션 개편 (2026-12-01) — basics/vacuum·plasma·thin-film-growth
+   형식은 장비 하위 페이지와 같음(.sec-hero · .sx · .bn). 여기는 더한 것만:
+   · .sx-key  = 단계 카드 안 "이것만 기억하기" 한 줄 카드
+   · .sx-eq   = 꼭 필요한 관계를 크게 보여 주는 수식 카드 (숫자 대신 방향)
+   · .bx-*    = js/sim/basics-*.js 그림 (SVG 안 글자 크기는 그림 좌표 단위라 토큰 예외)
+   · .bx-grid = 맨 아래 작은 실험 배치(그림 · 손잡이 · 결과 미터 · 알아낼 것)
+   ============================================================= */
+.sx-key { margin: var(--sp-2) 0 var(--sp-3); padding: var(--sp-3) var(--sp-4); border: 1px solid var(--card-border); border-left: 3px solid var(--card-border-accent);
+  border-radius: var(--r-lg); background: var(--card-surface-sunk); }
+.sx-key-k { display: block; margin: 0 0 var(--sp-1); color: var(--c-cvd-bright); font-size: var(--fs-xs); font-weight: var(--fw-bold); letter-spacing: 0.02em; }
+.sx-step .sx-key p, .sx-key-t { margin: 0; color: var(--on-navy); font-size: var(--fs-md); font-weight: var(--fw-semibold); line-height: var(--lh-snug); }
+.sx-eq { margin: var(--sp-3) 0; padding: var(--sp-4); border: 1px solid var(--card-border-accent); border-radius: var(--r-xl); background: var(--card-surface-strong); text-align: center; }
+.sx-step .sx-eq-f, .sx-eq-f { margin: 0; color: var(--on-navy); font-size: var(--fs-xl); font-weight: var(--fw-heavy); letter-spacing: -0.02em; line-height: var(--lh-tight); text-wrap: balance; }
+.sx-step .sx-eq.is-big .sx-eq-f { font-size: var(--fs-2xl); }       /* 짧은 수식(λ ∝ 1/p 등)만 크게 */
+.sx-step .sx-eq-f + .sx-eq-d + .sx-eq-f { margin-top: var(--sp-3); }   /* 수식 두 줄 카드 */
+.sx-eq-f i { font-family: Georgia, "Times New Roman", serif; font-weight: var(--fw-regular); }
+.sx-step .sx-eq-d, .sx-eq-d { margin: var(--sp-2) 0 0; color: var(--on-navy-soft); font-size: var(--fs-sm); line-height: var(--lh-snug); }
+.sx-desc .ui-term, .sx-key .ui-term { border-bottom-color: var(--on-navy-muted); }
+
+/* 그림 */
+.bx-svg { display: block; width: 100%; height: auto; }
+.bx-svg text { font-family: var(--font-sans); fill: var(--on-navy-soft); font-size: 15px; font-weight: var(--fw-semibold); }
+.bx-svg .bx-t { fill: var(--on-navy); font-size: 15px; }
+.bx-svg .bx-t-s { fill: var(--on-navy-muted); font-size: 13px; }
+.bx-svg .bx-tag { fill: var(--on-navy); font-size: 16px; font-weight: var(--fw-bold); }
+.bx-svg .bx-ev { fill: var(--on-navy); font-weight: var(--fw-bold); }
+.bx-wall { fill: rgba(12, 21, 41, 0.35); stroke: var(--on-navy-muted); stroke-width: 1.6; }
+.bx-pipe { fill: none; stroke: rgba(244, 237, 224, 0.3); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.bx-flow { fill: none; stroke: var(--c-cvd-bright); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 8; opacity: 0; }
+.bx-flow.is-on { opacity: 1; animation: sx-dash 0.7s linear infinite; }
+.bx-pump { fill: rgba(244, 237, 224, 0.08); stroke: var(--on-navy-muted); stroke-width: 1.4; }
+.bx-rotor-ring { fill: none; stroke: var(--on-navy-faint); stroke-width: 1.4; }
+.bx-blade { fill: var(--on-navy-faint); }
+.bx-rotor.is-on .bx-blade { fill: var(--c-cvd-bright); }
+.bx-gauge { fill: rgba(244, 237, 224, 0.12); }
+.bx-gauge-fill { fill: var(--bx-gas); }
+.bx-gauge-fill.is-tracer { fill: var(--bx-tracer); }
+.bx-gas { fill: var(--bx-gas); }
+.bx-gas.is-imp { fill: var(--bx-imp); stroke: var(--navy-deep); stroke-width: 1.4; stroke-dasharray: 2 2; }
+.bx-gas.is-excited { fill: var(--on-navy); }
+.bx-tracer { fill: var(--bx-tracer); stroke: var(--navy-deep); stroke-width: 1.6; }
+.bx-trail { fill: none; stroke: var(--bx-tracer); stroke-width: 2; stroke-linejoin: round; opacity: 0.85; }
+.bx-hit { fill: none; stroke: var(--on-navy); stroke-width: 1.5; }
+.bx-src, .bx-dep { fill: var(--bx-tracer); }
+.bx-wafer { fill: var(--sim-wafer); }
+.bx-film { fill: var(--bx-film); }
+.bx-glow-0 { stop-color: rgba(var(--glow-rgb), 0.7); }
+.bx-glow-1 { stop-color: rgba(var(--glow-rgb), 0); }
+.bx-sheath { fill: var(--bx-sheath); }
+.bx-sheath-edge { fill: none; stroke: var(--on-navy-faint); stroke-width: 1.2; stroke-dasharray: 4 6; }
+.bx-svg .is-sheath { fill: var(--on-navy); }
+.bx-elec { fill: var(--mat-metal); }
+.bx-rf-wave { fill: none; stroke: var(--c-cvd-bright); stroke-width: 2; }
+.bx-field { fill: none; stroke: var(--on-navy-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bx-electron { fill: var(--bx-electron); }
+.bx-e-trail { stroke: var(--bx-electron); stroke-width: 1.5; stroke-linecap: round; }
+.bx-ion circle { fill: var(--bx-tracer); stroke: var(--navy-deep); stroke-width: 1.4; }
+.bx-ion path { fill: none; stroke: var(--navy-deep); stroke-width: 2; }
+.bx-i-trail { fill: none; stroke: var(--bx-tracer); stroke-width: 3; stroke-linecap: round; }
+.bx-radical { fill: var(--bx-radical); stroke: var(--navy-deep); stroke-width: 1.2; }
+.bx-photon { fill: none; stroke: rgba(var(--glow-rgb), 0.9); stroke-width: 2; }
+.bx-sub { fill: var(--bx-sub); }
+.bx-ad, .bx-fall { fill: var(--bx-tracer); stroke: var(--navy-deep); stroke-width: 1.2; }
+.bx-fall { opacity: 0.85; }
+.bx-film-atom { fill: var(--bx-film); stroke: var(--bx-film-edge); stroke-width: 1.2; }
+.bx-ghost { fill: none; stroke: var(--bx-tracer); stroke-width: 1.4; stroke-dasharray: 3 3; }
+.bx-nuc { fill: none; stroke: var(--on-navy); stroke-width: 1.6; stroke-dasharray: 5 5; }
+.bx-panel { fill: var(--card-surface-sunk); stroke: var(--card-border); }
+.sx-basics .sx-svg-box svg { max-height: calc(100svh - var(--header-h, 72px) - 250px); min-height: 220px; margin: 6px auto 0; }
+.sx-basics .sx-desc { min-height: 2.6em; margin-top: 6px; font-weight: var(--fw-semibold); }
+.sx-basics .sx-still-fig .sx-svg-box svg { max-height: 340px; min-height: 0; }
+
+/* 맨 아래 작은 실험 */
+.bx-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); grid-template-areas: "ch knobs" "ch res" "mis res"; gap: 14px; align-items: start; }
+.bx-grid .bn-chamber { grid-area: ch; } .bx-grid .bn-knobs { grid-area: knobs; } .bx-grid .bn-result { grid-area: res; align-self: stretch; } .bx-grid .bn-missions { grid-area: mis; }
+.bx-meters { display: grid; gap: var(--sp-2); margin: 0 0 var(--sp-3); padding: 0; list-style: none; }
+.bx-meter { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 5.5em; gap: var(--sp-2); align-items: center; color: var(--on-navy-muted); font-size: var(--fs-sm); }
+.bx-meter span { height: 8px; overflow: hidden; border-radius: var(--r-pill); background: rgba(244, 237, 224, 0.12); }
+.bx-meter i { display: block; height: 100%; border-radius: inherit; background: var(--c-cvd-bright); transform: scaleX(0.5); transform-origin: 0 50%; transition: transform var(--dur-base) var(--ease-standard); }
+.bx-meter b { color: var(--on-navy); font-weight: var(--fw-bold); text-align: right; }
+.bx-eq-mini { margin: var(--sp-1) 0 0; color: var(--on-navy-muted); font-size: var(--fs-xs); line-height: 1.5; }
+
+/* 정리·자세히 보기 (크림 바탕) */
+.basics-more .ui-acc-body > :first-child { margin-top: var(--sp-2); }
+.basics-more .ui-acc-body h3 { margin: 1.2em 0 0.4em; font-size: var(--fs-md); }
+
+@media (max-width: 1099px) {
+  .bx-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "ch ch" "knobs res" "mis res"; }
+}
+@media (max-width: 699px) {
+  .bx-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "ch" "knobs" "res" "mis"; }
+  .sx-basics .sx-svg-box svg { max-height: 30svh; min-height: 0; }
+  .sx-stage .bx-svg .bx-tag { display: none; }       /* 휴대폰: 그림 속 설명 줄 대신 그림 아래 "이것만 기억하기" */
+  .sx-eq-f { font-size: var(--fs-xl); }
+  .bx-meter { grid-template-columns: 6.5em minmax(0, 1fr) 4.8em; font-size: var(--fs-xs); }
+}
+@media (prefers-reduced-motion: reduce) { .bx-flow.is-on { animation: none; stroke-dasharray: none; } .bx-meter i { transition: none; } }

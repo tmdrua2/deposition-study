@@ -38,7 +38,7 @@ docs/                 설계서·작업 계획 + ui-kit.html(디자인 시스템
 js/sections.js        장비 섹션 하위 페이지 이전/다음·진행 표시 (섹션 목록·완성 여부는 pages.js의 EQUIP_SECTIONS)
 equipment/pecvd/      PECVD 섹션 하위 페이지 7개 (principle.html 등, data-root="../../")
 vendor/gsap/          GSAP 라이브러리 파일 + LICENSE.txt
-basics/               기초: 진공, 플라즈마, 박막 성장 원리
+basics/               기초: 진공, 플라즈마, 박막 성장 원리 — 장비 하위 페이지와 같은 스크롤 단계 체험(js/sim/basics-*.js, 면접 = iv-cards 페이지 모드)
   _template.html      기초 페이지 틀
 equipment/            공정·장비: PVD, CVD/PECVD, ALD, Epi, ECD
   _template.html      장비 페이지 틀

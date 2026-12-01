@@ -6,352 +6,350 @@
   <title>진공 | LAYER BY LAYER · 증착 공정 노트</title>
   <link rel="stylesheet" href="../css/style.css">
 </head>
-<body data-root="../">
+<!-- 기초 01 진공 — 2026-12-01 시뮬레이션 중심 개편 (형식 = 장비 하위 페이지 "스크롤 단계 체험", 기준 equipment/ald/principle.html)
+     ① 머리말: 장비 하위 페이지와 같은 큰 제목 + 남색·코랄 배경 + 진행 표시(기초 3페이지, js/sections.js · pages.js EQUIP_SECTIONS.basics)
+     ② 스크롤 단계 체험 [data-sx]: 단계 카드 4개(카드마다 "이것만 기억하기" + 필요한 곳만 수식 카드) · 고정 그림 · 사이드 노트
+        그림·실험 동작 = js/sim/basics-sx.js(공용) + js/sim/basics-vacuum.js. 화면에 가까워지면 불러옴(data-lazy-scripts)
+     ③ 맨 아래 작은 실험 [data-bench]: 압력 손잡이 → 분자 수 · 날아가는 거리
+     ④ 면접 카드 연습(js/figs/iv-cards.js 페이지 모드: 아래 #interview 목록에서 질문을 읽음) → 정리 → 자세히 보기(아코디언) → 출처
+     예전 글(표·용어·공정 연결)은 지우지 않고 사이드 노트와 "자세히 보기"로 옮김. 움직임 줄이기·?still=1 → 단계마다 정지 그림 -->
+<body data-root="../" class="page-stage sec-page" data-equip="basics" data-section="vacuum">
   <header id="site-header"></header>
 
-  <main>
-    <h1>진공</h1>
-    <p class="subtitle">압력, 평균자유행로, 펌프 — 증착이 왜 진공에서 일어나는가</p>
-
-    <nav id="page-toc"></nav>
-
-    <!-- ===== 1. 핵심 개념 ===== -->
-    <h2 id="concept">핵심 개념</h2>
-
-    <h3>진공이란</h3>
-    <p>
-      진공은 "아무것도 없는 상태"가 아니라 <strong>대기압보다 압력이 낮은 상태</strong>를 말한다.
-      압력이 낮다는 것은 같은 부피 안에 들어 있는 기체 분자 수가 적다는 뜻이다.
-      압력이 낮아질수록 보통 저진공 → 중진공 → 고진공 → 초고진공 순으로 부르며,
-      각 구간의 경계는 자료마다 조금씩 다르게 정의된다 [검증 필요].
-    </p>
-    <p>
-      압력 단위로는 Torr, Pa(파스칼), mbar 등이 함께 쓰인다.
-      장비 화면·문서마다 쓰는 단위가 다르므로 서로 환산하는 데 익숙해야 한다.
-    </p>
-
-    <h3>증착에서 진공이 필요한 세 가지 이유</h3>
-    <ol>
-      <li>
-        <strong>입자가 멀리 날아가게</strong> — 기체 분자가 적으면 원료 입자가 중간에 덜 부딪히고
-        웨이퍼까지 곧게 날아간다. 이 거리를 <strong>평균자유행로</strong>(mean free path, 분자가 다른 분자와
-        부딪히기 전까지 평균적으로 날아가는 거리)라고 한다.
-      </li>
-      <li>
-        <strong>막을 깨끗하게</strong> — 챔버에 남은 산소·수분 같은 <strong>잔류 기체</strong>(배기 후에도
-        남아 있는 원치 않는 기체)는 막 속에 불순물로 들어가거나 막을 산화시킨다.
-      </li>
-      <li>
-        <strong>공정 조건을 정확히 맞추게</strong> — 먼저 깨끗하게 비운 뒤 필요한 가스만 정해진 양 넣어야
-        압력·가스 조성을 재현성 있게 맞출 수 있다. <a href="plasma.html">플라즈마</a>를 켜는 조건도
-        압력에 크게 좌우된다.
-      </li>
-    </ol>
-
-    <h3>베이스 압력과 공정 압력</h3>
-    <ul>
-      <li>
-        <strong>베이스 압력</strong>(base pressure): 공정 가스를 넣기 전, 챔버를 최대한 비웠을 때 도달하는 압력.
-        챔버가 얼마나 깨끗하고 새는 곳이 없는지 보여주는 지표다.
-      </li>
-      <li>
-        <strong>공정 압력</strong>(process pressure): 공정 가스를 넣고 실제로 막을 쌓는 동안 유지하는 압력.
-        보통 베이스 압력보다 높다.
-      </li>
-    </ul>
-    <p>
-      즉 "일단 아주 깨끗하게 비우고 → 필요한 가스만 넣어서 원하는 압력으로 맞춘다"가 기본 순서다.
-    </p>
-
-    <h3>기체 흐름의 두 가지 영역</h3>
-    <ul>
-      <li>
-        <strong>점성류</strong>(viscous flow): 압력이 높아 분자끼리 자주 부딪히는 영역.
-        기체가 유체처럼 덩어리로 흐른다.
-      </li>
-      <li>
-        <strong>분자류</strong>(molecular flow): 압력이 낮아 분자가 주로 벽과 부딪히는 영역.
-        분자 하나하나가 따로 날아다니므로 배관이 가늘거나 길면 기체가 잘 빠지지 않는다.
-      </li>
-    </ul>
-    <p>
-      어느 영역인지는 평균자유행로와 배관(챔버) 크기의 비율로 판단한다 (아래 크누센 수 참고).
-    </p>
-
-    <h3>진공 펌프</h3>
-    <p>
-      한 종류의 펌프로 대기압부터 고진공까지 모두 뽑을 수는 없어서, 보통 두 단계로 나눠 쓴다.
-    </p>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>구분</th>
-            <th>대표 펌프</th>
-            <th>원리(간단히)</th>
-            <th>특징</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>러핑 펌프<br>(rough pump, 초기 배기용)</td>
-            <td>드라이 펌프, 로터리 펌프</td>
-            <td>기체를 공간에 가둔 뒤 압축해 밖으로 밀어낸다.</td>
-            <td>대기압에서 바로 작동 가능. 고진공까지는 못 내려간다.
-              로터리 펌프는 오일을 쓰므로 오일 역류 오염 우려가 있어, 반도체 공정에는 오일 없는 드라이 펌프를
-              주로 쓴다 [검증 필요].</td>
-          </tr>
-          <tr>
-            <td>고진공 펌프</td>
-            <td>터보분자펌프(TMP)</td>
-            <td>아주 빠르게 도는 날개가 기체 분자를 쳐서 배기 쪽으로 보낸다.</td>
-            <td>분자류 영역에서 잘 동작. 대기압에서는 돌릴 수 없어 뒤에 러핑 펌프(백킹 펌프)가 꼭 필요하다.
-              고속 회전체라 진동·충격에 주의.</td>
-          </tr>
-          <tr>
-            <td>고진공 펌프</td>
-            <td>크라이오 펌프</td>
-            <td>극저온 면에 기체를 얼려 붙이거나 흡착시켜 잡아 둔다.</td>
-            <td>수분 같은 기체를 잘 잡는다. 잡아 둔 기체가 쌓이면 데워서 빼내는
-              <strong>재생</strong>(regeneration)이 주기적으로 필요하다.</td>
-          </tr>
-        </tbody>
-      </table>
+  <section class="sec-hero">
+    <div class="sec-hero-bg" aria-hidden="true"><div class="sec-hero-glow"></div><div class="stage-reed"></div></div>
+    <div class="sec-hero-inner">
+      <a class="sec-back" href="../index.html#basics">기초 목차로 돌아가기</a>
+      <p class="sec-kicker"><span class="sec-kicker-no">01</span><span class="sec-kicker-of">/ 03</span><span class="sec-kicker-en" lang="en">Vacuum</span></p>
+      <h1 class="sec-title">진공</h1>
+      <p class="sec-lede">챔버에서 기체 분자를 빼내면 무엇이 달라질까요? 스크롤을 내리며 분자가 줄어드는 모습과 남은 분자가 날아가는 거리를 보고, 맨 아래에서 압력을 직접 바꿔 보세요.</p>
     </div>
+    <nav class="sec-rail-wrap" aria-label="기초 페이지"><ol class="sec-rail" data-sec-rail></ol></nav>
+  </section>
 
-    <h3>압력 게이지</h3>
-    <p>압력 구간마다 측정 원리가 다른 게이지를 쓴다.</p>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>게이지</th>
-            <th>원리(간단히)</th>
-            <th>특징</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>피라니 게이지</td>
-            <td>가열된 선이 기체에 열을 빼앗기는 정도로 압력을 잰다.</td>
-            <td>러핑 구간용. 기체 종류에 따라 읽는 값이 달라진다.</td>
-          </tr>
-          <tr>
-            <td>커패시턴스 마노미터</td>
-            <td>얇은 막(다이어프램)이 압력에 눌려 휘는 정도를 전기용량 변화로 잰다.</td>
-            <td>기체 종류와 상관없이 실제 압력을 재므로 공정 압력 제어에 주로 쓴다 [검증 필요].</td>
-          </tr>
-          <tr>
-            <td>이온 게이지</td>
-            <td>기체를 이온화시켜 흐르는 이온 전류로 압력을 잰다.</td>
-            <td>고진공 구간용. 압력이 높을 때 켜면 손상될 수 있다.</td>
-          </tr>
-        </tbody>
-      </table>
+  <main class="sec-main">
+    <section class="sec-band sx-band" aria-labelledby="sim"
+      data-lazy-scripts="../vendor/gsap/gsap.min.js ../vendor/gsap/ScrollTrigger.min.js ../js/sim/sx-engine.js ../js/sim/basics-sx.js ../js/sim/basics-vacuum.js">
+      <div class="sec-scrolly-bg" aria-hidden="true"><div class="sec-scrolly-glow"></div><div class="stage-reed"></div></div>
+      <div class="sec-band-inner">
+        <div class="sec-scrolly-head">
+          <h2 id="sim">스크롤로 따라가는 진공</h2>
+          <p>왼쪽 카드가 화면 가운데에 오면 그 단계 장면이 저절로 반복됩니다. 내리면 다음 단계, 올리면 이전 단계로 바뀝니다.</p>
+        </div>
+
+        <div class="sx sx-basics" data-sx>
+          <div class="sx-steps" data-sx-steps>
+            <article class="sx-step" data-beat="0" id="concept">
+              <p class="sx-no"><b>1</b> / 4</p>
+              <h3>진공이란</h3>
+              <p>진공은 "아무것도 없는 상태"가 아니라 <strong>대기압보다 압력이 낮은 상태</strong>입니다. 압력이 낮다는 것은 같은 부피 안에 든 기체 분자 수가 적다는 뜻입니다.</p>
+              <div class="sx-eq is-big">
+                <p class="sx-eq-f"><i>p</i> = <i>n k T</i></p>
+                <p class="sx-eq-d">온도가 같으면 압력은 분자 수(<i>n</i>)에 비례 → <strong>분자를 빼낼수록 압력이 낮아짐</strong></p>
+              </div>
+              <div class="sx-key"><span class="sx-key-k">이것만 기억하기</span><p class="sx-key-t">진공 = 대기압보다 압력이 낮은 상태 = 분자가 적은 상태</p></div>
+              <details class="sx-note"><summary>메모: 진공의 구분과 압력 단위</summary><div class="sx-note-body">
+                <p>압력이 낮아질수록 보통 저진공 → 중진공 → 고진공 → 초고진공 순으로 부르며, 각 구간의 경계는 자료마다 조금씩 다르게 정의됩니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p>압력 단위로는 Torr, Pa(파스칼), mbar 등이 함께 쓰입니다. 장비 화면·문서마다 쓰는 단위가 다르므로 서로 환산하는 데 익숙해야 합니다.</p>
+                <p><strong>베이스 압력</strong>(base pressure, 공정 가스를 넣기 전 최대한 비웠을 때 도달하는 압력)은 챔버가 얼마나 깨끗하고 새는 곳이 없는지 보여 주는 지표입니다. <strong>공정 압력</strong>(process pressure, 공정 가스를 넣고 막을 쌓는 동안 유지하는 압력)은 보통 베이스 압력보다 높습니다. 즉 "아주 깨끗하게 비우고 → 필요한 가스만 넣어 원하는 압력으로 맞춘다"가 기본 순서입니다.</p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="1" id="mfp">
+              <p class="sx-no"><b>2</b> / 4</p>
+              <h3>분자가 덜 부딪힘</h3>
+              <p>분자가 적으면 다른 분자와 부딪히기 전까지 더 멀리 날아갑니다. 이 평균 거리를 <strong>평균자유행로</strong>(mean free path, 분자가 다른 분자와 부딪히기 전까지 평균적으로 날아가는 거리)라고 합니다.</p>
+              <div class="sx-eq is-big">
+                <p class="sx-eq-f">λ ∝ 1 / <i>p</i></p>
+                <p class="sx-eq-d">압력이 낮을수록 → <strong>더 멀리 날아감</strong> (온도가 같을 때)</p>
+              </div>
+              <div class="sx-key"><span class="sx-key-k">이것만 기억하기</span><p class="sx-key-t">압력 ↓ → <span data-tip="분자가 다른 분자와 부딪히기 전까지 평균적으로 날아가는 거리">평균자유행로</span> ↑ (분자가 덜 부딪힘)</p></div>
+              <details class="sx-note"><summary>메모: 점성류와 분자류</summary><div class="sx-note-body">
+                <p>정확한 식은 λ = <em>k</em><em>T</em> / (√2 π <em>d</em>² <em>p</em>)이고 <em>d</em>는 분자 지름입니다. 외우기보다 "압력에 반비례"를 기억합니다.</p>
+                <p><strong>점성류</strong>(viscous flow): 압력이 높아 분자끼리 자주 부딪히는 영역. 기체가 유체처럼 덩어리로 흐릅니다.</p>
+                <p><strong>분자류</strong>(molecular flow): 압력이 낮아 분자가 주로 벽과 부딪히는 영역. 분자 하나하나가 따로 날아다니므로 배관이 가늘거나 길면 기체가 잘 빠지지 않습니다.</p>
+                <p>어느 영역인지는 평균자유행로와 배관(챔버) 크기의 비율인 크누센 수(Kn = λ / <em>L</em>)로 판단합니다. Kn이 작으면 점성류, 크면 분자류입니다.</p>
+                <p class="sx-links"><a href="#bench">실험에서 압력 바꿔 보기</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="2" id="why">
+              <p class="sx-no"><b>3</b> / 4</p>
+              <h3>왜 증착에 진공이 필요한가</h3>
+              <p><strong>입자가 멀리</strong>: 원료 입자가 중간에 덜 부딪혀 웨이퍼까지 곧게 날아갑니다.</p>
+              <p><strong>막을 깨끗하게</strong>: 챔버에 남은 산소·수분 같은 <strong>잔류 기체</strong>(배기 후에도 남아 있는 원치 않는 기체)는 막 속에 불순물로 들어가거나 막을 산화시킵니다.</p>
+              <p><strong>조건을 정확히</strong>: 먼저 깨끗하게 비운 뒤 필요한 가스만 정해진 양 넣어야 압력·가스 조성을 재현성 있게 맞출 수 있습니다. <a href="plasma.html">플라즈마</a>를 켜는 조건도 압력에 크게 좌우됩니다.</p>
+              <div class="sx-eq is-big">
+                <p class="sx-eq-f">Φ ∝ <i>p</i></p>
+                <p class="sx-eq-d">표면에 부딪히는 분자 수는 압력에 비례 → <strong>잔류 기체가 적을수록 오염이 늦게 쌓임</strong></p>
+              </div>
+              <div class="sx-key"><span class="sx-key-k">이것만 기억하기</span><p class="sx-key-t">진공 = 충돌 감소(곧게 도착) + 오염 감소(깨끗한 막) + 조건 재현</p></div>
+              <details class="sx-note"><summary>메모: 공정마다 진공이 하는 일</summary><div class="sx-note-body">
+                <p><a href="../equipment/pvd.html">PVD</a>는 원료 입자가 날아가 쌓이는 방식이라 평균자유행로가 직접 영향을 줍니다. 압력이 낮으면 덜 산란되어 방향성이 좋아지고(깊은 구멍 바닥까지 닿기 유리), 높으면 퍼지지만 측면까지 덮는 데는 유리할 수 있습니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p><a href="../equipment/pecvd.html">CVD</a>는 PVD보다 높은 압력에서 하는 경우가 많지만, 공정 전 베이스 압력을 낮게 만들어 잔류 기체를 없애는 것은 똑같이 중요합니다.</p>
+                <p><a href="../equipment/ald.html">ALD</a>는 퍼지·배기가 부족하면 두 가스가 기체 상태에서 섞여 원치 않는 CVD 같은 성장이 생깁니다.</p>
+                <p class="sx-links"><a href="#more-process">자세히 보기: 증착 공정과의 연결</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="3" id="pumps">
+              <p class="sx-no"><b>4</b> / 4</p>
+              <h3>펌프로 단계별로 낮춤</h3>
+              <p>한 종류의 펌프로 대기압부터 고진공까지 모두 뽑을 수는 없어서 두 단계로 나눕니다.</p>
+              <p><strong>1단계 러핑 펌프</strong>(rough pump, 초기 배기용 — 반도체에서는 주로 드라이 펌프): 대기압에서 바로 작동해 압력을 크게 낮춥니다.</p>
+              <p><strong>2단계 고진공 펌프</strong>(터보분자펌프·크라이오 펌프): 남은 분자까지 빼냅니다. 터보분자펌프는 대기압에서 돌릴 수 없어 뒤에 러핑 펌프(백킹 펌프)가 꼭 필요합니다.</p>
+              <div class="sx-key"><span class="sx-key-k">이것만 기억하기</span><p class="sx-key-t">드라이 펌프로 먼저 → 고진공 펌프로 넘김. 드라이 펌프는 그 뒤에서 계속 받쳐 줌</p></div>
+              <details class="sx-note"><summary>메모: 압력이 더 안 내려가는 이유</summary><div class="sx-note-body">
+                <p>챔버에는 누설(틈으로 들어오는 공기)·탈기체(벽에 붙어 있던 수분이 빠져나옴) 같은 기체가 계속 들어옵니다. 펌프가 빼내는 양과 들어오는 양이 같아지는 지점에서 압력이 더 내려가지 않고, 이것이 베이스 압력이 정해지는 원리입니다.</p>
+                <p>압력 구간마다 다른 게이지를 씁니다: 러핑 구간은 피라니 게이지, 고진공은 이온 게이지, 공정 압력 제어는 커패시턴스 마노미터 <span class="verify-tag">검증 필요</span>.</p>
+                <p class="sx-links"><a href="#more-pumps">자세히 보기: 펌프 표</a><a href="#more-load">자세히 보기: 가스 부하</a></p>
+              </div></details>
+            </article>
+          </div>
+
+          <div class="sx-stage-col">
+            <figure class="sx-stage">
+              <div class="sx-top">
+                <div class="sx-where">
+                  <p class="sx-stage-name" data-sx-name aria-live="polite"></p>
+                  <ol class="sx-dots" data-sx-dots aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+                </div>
+              </div>
+              <div class="sx-svg-box" data-sx-svg></div>
+              <div class="sx-under"><p class="sx-desc" data-sx-desc></p></div>
+              <figcaption class="sx-cap">
+                <ul class="scrolly-legend" aria-label="그림 범례">
+                  <li><i style="background:var(--bx-gas)"></i>기체 분자</li><li><i style="background:var(--bx-imp)"></i>오염 분자(산소·수분)</li>
+                  <li><i style="background:var(--bx-tracer)"></i>따라가 보는 분자 · 원료 입자</li><li><i style="background:var(--c-cvd-bright)"></i>지금 배기하는 길</li>
+                </ul>
+                <p class="sx-cap-note">개념도: 크기·개수·속도는 실제 비율이 아닙니다.</p>
+              </figcaption>
+            </figure>
+          </div>
+
+          <aside class="sx-notes-col" aria-label="보충 메모">
+            <div class="sx-notes"><div class="sx-note-live" data-sx-note aria-live="polite"></div></div>
+          </aside>
+        </div>
+
+        <!-- 맨 아래 작은 실험 -->
+        <div class="bn" data-bench>
+          <div class="bn-head">
+            <h2 id="bench">직접 실험해 보기: 압력 손잡이</h2>
+            <p>손잡이로 상자 안 압력을 바꿔 보세요. 숫자 없이 높고 낮음만 있습니다. 금색 분자 하나의 길을 따라가 보면 <span data-tip="분자가 다른 분자와 부딪히기 전까지 평균적으로 날아가는 거리">평균자유행로</span>가 보입니다.</p>
+          </div>
+          <div class="bn-grid bx-grid">
+            <section class="bn-panel bn-chamber" aria-label="실험 상자">
+              <div class="bn-panel-h"><h3>실험 상자</h3><p>흰 고리 = 다른 분자와 부딪힌 자리</p></div>
+              <div data-bn-svg></div>
+            </section>
+            <section class="bn-panel bn-knobs" aria-label="손잡이">
+              <div class="bn-panel-h"><h3>손잡이</h3></div>
+              <div class="bn-knob">
+                <label class="bn-knob-top" for="k-p">챔버 압력 <b data-kv="p">보통</b></label>
+                <input id="k-p" type="range" min="0" max="4" step="1" value="2" data-k="p" data-words="아주 높음,높음,보통,낮음,아주 낮음">
+                <div class="bn-ticks" aria-hidden="true"><span>높음</span><span>보통</span><span>낮음</span></div>
+              </div>
+              <p class="bx-eq-mini">관계: λ ∝ 1 / <i>p</i> · Φ ∝ <i>p</i></p>
+              <div class="bn-run"><button type="button" class="bn-btn" data-reset>처음 조건</button></div>
+            </section>
+            <section class="bn-panel bn-result" aria-label="결과">
+              <div class="bn-panel-h"><h3>결과</h3><p>높고 낮음만</p></div>
+              <ul class="bx-meters">
+                <li class="bx-meter" data-meter="count">분자 수<span><i></i></span><b></b></li>
+                <li class="bx-meter" data-meter="path">날아가는 거리<span><i></i></span><b></b></li>
+                <li class="bx-meter" data-meter="hit">부딪히는 횟수<span><i></i></span><b></b></li>
+                <li class="bx-meter" data-meter="dirty">오염이 덮는 빠르기<span><i></i></span><b></b></li>
+              </ul>
+              <p class="bn-verdict-text" data-verdict aria-live="polite"></p>
+            </section>
+            <section class="bn-panel bn-missions" aria-label="알아낼 것">
+              <div class="bn-panel-h"><h3>알아낼 것</h3><p class="bn-mcount"><span data-done>0</span>/2</p></div>
+              <ol>
+                <li class="bn-mission" data-m="hi"><span class="bn-mbox" aria-hidden="true"></span><span class="bn-mt"><b>압력을 가장 높게</b>금색 분자는 얼마나 가다 부딪히나요</span></li>
+                <li class="bn-mission" data-m="lo"><span class="bn-mbox" aria-hidden="true"></span><span class="bn-mt"><b>압력을 가장 낮게</b>분자끼리 부딪히는 일이 거의 없어지나요</span></li>
+              </ol>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 면접 카드 연습 (질문은 아래 #interview 목록에서 읽음) -->
+    <section class="sec-band" aria-labelledby="practice">
+      <div class="sec-scrolly-bg" aria-hidden="true"><div class="sec-scrolly-glow"></div><div class="stage-reed"></div></div>
+      <div class="sec-band-inner">
+        <div class="sec-scrolly-head">
+          <h2 id="practice">면접 질문 카드 연습</h2>
+          <p>카드를 누르거나 스페이스로 뒤집고, ← → 로 넘깁니다. "다시 볼 것 / 알겠음" 표시는 이 브라우저에 저장됩니다. 그중 하나는 <strong>CS 엔지니어 관점</strong>(문제가 생겼을 때 무엇부터 점검하나) 질문입니다.</p>
+        </div>
+        <div class="ivc" data-cards data-source="page" data-equip="basics-vacuum"></div>
+      </div>
+    </section>
+
+    <div class="sec-read">
+      <h2 id="summary">정리</h2>
+      <div class="sum-card">
+        <div class="sum-item">
+          <h3>한 줄씩</h3>
+          <ol>
+            <li>진공 = 대기압보다 압력이 낮은 상태 (분자가 적음)</li>
+            <li>압력 ↓ → 평균자유행로 ↑ (덜 부딪힘)</li>
+            <li>진공이 필요한 이유: 충돌 감소 · 오염 감소 · 조건 재현</li>
+            <li>드라이 펌프 → 고진공 펌프 두 단계</li>
+          </ol>
+        </div>
+        <div class="sum-item">
+          <h3>다음에 볼 곳</h3>
+          <p>압력은 <a href="plasma.html">플라즈마</a>를 켜는 조건을 정하고, 표면이 깨끗해야 원자가 제대로 붙고 자라므로 <a href="thin-film-growth.html">박막 성장</a>과도 직접 연결됩니다.</p>
+        </div>
+      </div>
+
+      <h2 id="more">자세히 보기</h2>
+      <p>예전 정리 글입니다. 펼쳐서 읽습니다.</p>
+      <div class="basics-more">
+        <details class="ui-acc" id="more-pumps"><summary>진공 펌프 표</summary><div class="ui-acc-body">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>구분</th><th>대표 펌프</th><th>원리(간단히)</th><th>특징</th></tr></thead>
+              <tbody>
+                <tr><td>러핑 펌프<br>(rough pump, 초기 배기용)</td><td>드라이 펌프, 로터리 펌프</td><td>기체를 공간에 가둔 뒤 압축해 밖으로 밀어낸다.</td>
+                  <td>대기압에서 바로 작동 가능. 고진공까지는 못 내려간다. 로터리 펌프는 오일을 쓰므로 오일 역류 오염 우려가 있어, 반도체 공정에는 오일 없는 드라이 펌프를 주로 쓴다 <span class="verify-tag">검증 필요</span>.</td></tr>
+                <tr><td>고진공 펌프</td><td>터보분자펌프(TMP)</td><td>아주 빠르게 도는 날개가 기체 분자를 쳐서 배기 쪽으로 보낸다.</td>
+                  <td>분자류 영역에서 잘 동작. 대기압에서는 돌릴 수 없어 뒤에 러핑 펌프(백킹 펌프)가 꼭 필요하다. 고속 회전체라 진동·충격에 주의.</td></tr>
+                <tr><td>고진공 펌프</td><td>크라이오 펌프</td><td>극저온 면에 기체를 얼려 붙이거나 흡착시켜 잡아 둔다.</td>
+                  <td>수분 같은 기체를 잘 잡는다. 잡아 둔 기체가 쌓이면 데워서 빼내는 <strong>재생</strong>(regeneration)이 주기적으로 필요하다.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div></details>
+
+        <details class="ui-acc" id="more-gauges"><summary>압력 게이지 표</summary><div class="ui-acc-body">
+          <p>압력 구간마다 측정 원리가 다른 게이지를 쓴다.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>게이지</th><th>원리(간단히)</th><th>특징</th></tr></thead>
+              <tbody>
+                <tr><td>피라니 게이지</td><td>가열된 선이 기체에 열을 빼앗기는 정도로 압력을 잰다.</td><td>러핑 구간용. 기체 종류에 따라 읽는 값이 달라진다.</td></tr>
+                <tr><td>커패시턴스 마노미터</td><td>얇은 막(다이어프램)이 압력에 눌려 휘는 정도를 전기용량 변화로 잰다.</td><td>기체 종류와 상관없이 실제 압력을 재므로 공정 압력 제어에 주로 쓴다 <span class="verify-tag">검증 필요</span>.</td></tr>
+                <tr><td>이온 게이지</td><td>기체를 이온화시켜 흐르는 이온 전류로 압력을 잰다.</td><td>고진공 구간용. 압력이 높을 때 켜면 손상될 수 있다.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div></details>
+
+        <details class="ui-acc" id="more-load"><summary>진공을 방해하는 기체의 출처 (가스 부하)</summary><div class="ui-acc-body">
+          <ul>
+            <li><strong>누설</strong>(leak): O-링·플랜지(배관 연결부) 같은 실링부 틈으로 바깥 공기가 들어오는 것.</li>
+            <li><strong>탈기체</strong>(outgassing): 챔버 벽·부품 표면에 붙어 있던 수분 등이 진공에서 조금씩 빠져나오는 것. 챔버를 대기에 열었다 닫은 직후에 특히 많다.</li>
+            <li><strong>투과</strong>(permeation): 기체가 O-링 같은 고무 재질을 통과해 스며드는 것.</li>
+            <li><strong>가상 누설</strong>(virtual leak): 나사 구멍처럼 막힌 틈에 갇힌 기체가 천천히 새어 나오는 것. 실제로 바깥과 연결된 구멍은 없어서 누설 검출기로 찾기 어렵다.</li>
+          </ul>
+          <p>펌프는 이 기체들을 계속 빼내고, 결국 <strong>들어오는 양과 빼내는 양이 같아지는 지점</strong>에서 압력이 더 이상 내려가지 않는다. 이것이 베이스 압력이 정해지는 원리다.</p>
+        </div></details>
+
+        <details class="ui-acc" id="equations"><summary>주요 수식 표</summary><div class="ui-acc-body">
+          <p>수식은 외우기보다 "무엇이 커지면 무엇이 작아지는지" 관계를 이해하는 것이 중요하다.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>이름</th><th>수식</th><th>뜻 / 기억할 점</th></tr></thead>
+              <tbody>
+                <tr><td>이상기체 법칙</td><td><em>p</em> = <em>n</em><em>k</em><em>T</em></td><td><em>n</em>: 단위 부피당 분자 수, <em>k</em>: 볼츠만 상수, <em>T</em>: 온도. 온도가 같으면 <strong>압력 ∝ 분자 수</strong>. 압력을 낮춘다 = 분자를 줄인다.</td></tr>
+                <tr><td>평균자유행로</td><td>λ = <em>k</em><em>T</em> / (√2 π <em>d</em>² <em>p</em>)</td><td><em>d</em>: 분자 지름. <strong>압력에 반비례</strong> — 압력을 낮추면 분자가 더 멀리 날아간다.</td></tr>
+                <tr><td>크누센 수</td><td>Kn = λ / <em>L</em></td><td><em>L</em>: 배관·챔버 크기. Kn이 작으면 점성류(분자끼리 충돌 위주), 크면 분자류(벽 충돌 위주).</td></tr>
+                <tr><td>입사 플럭스<br>(표면에 부딪히는 분자 수)</td><td>Φ = <em>p</em> / √(2π<em>m</em><em>k</em><em>T</em>)</td><td><em>m</em>: 분자 질량. <strong>압력에 비례</strong> — 잔류 기체 압력이 높으면 불순물 분자가 웨이퍼 표면을 더 빨리 덮는다. 베이스 압력이 중요한 이유.</td></tr>
+                <tr><td>처리량<br>(throughput)</td><td><em>Q</em> = <em>S</em> · <em>p</em></td><td><em>S</em>: 배기 속도(펌프가 단위 시간에 빼내는 기체 부피). 정상 상태에서는 들어오는 가스량 = <em>Q</em>.</td></tr>
+                <tr><td>컨덕턴스</td><td>직렬: 1/<em>C</em> = 1/<em>C</em>₁ + 1/<em>C</em>₂</td><td>컨덕턴스(배관이 기체를 얼마나 잘 흘려보내는지). 전기의 저항 역수처럼 직렬로 이으면 작아진다. 배관이 길고 가늘수록 작다.</td></tr>
+                <tr><td>유효 배기 속도</td><td>1/<em>S</em><sub>eff</sub> = 1/<em>S</em> + 1/<em>C</em></td><td>펌프가 아무리 커도 <strong>배관 컨덕턴스가 작으면 챔버에서 실제로 빠지는 속도는 작다</strong>. 그래서 고진공 펌프는 챔버에 최대한 가깝게, 굵은 입구로 붙인다.</td></tr>
+                <tr><td>펌프다운 시간 상수</td><td>τ = <em>V</em> / <em>S</em></td><td><em>V</em>: 챔버 부피. 가스 부하가 없다고 가정한 단순 모델. 실제로는 저압으로 갈수록 탈기체 때문에 이 모델보다 느려진다.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div></details>
+
+        <details class="ui-acc" id="terms"><summary>함께 알아둘 용어</summary><div class="ui-acc-body">
+          <ul>
+            <li><strong>로드락</strong>(load lock): 웨이퍼를 넣고 뺄 때 쓰는 작은 중간 챔버. 공정 챔버를 대기에 열지 않아도 된다.</li>
+            <li><strong>게이트 밸브</strong>(gate valve): 챔버와 고진공 펌프 사이, 또는 챔버와 챔버 사이를 여닫는 큰 밸브.</li>
+            <li><strong>스로틀 밸브</strong>(throttle valve): 열린 정도를 조절해 배기 속도를 바꾸고, 그것으로 공정 압력을 맞추는 밸브.</li>
+            <li><strong>벤트</strong>(vent): 챔버에 질소 등을 넣어 대기압으로 되돌리는 것.</li>
+            <li><strong>베이크아웃</strong>(bake-out): 챔버를 가열해 벽에 붙은 수분 등의 탈기체를 빨리 빼내는 작업.</li>
+            <li><strong>상승률 시험</strong>(rate-of-rise test): 펌프 쪽 밸브를 닫고 시간에 따라 압력이 얼마나 오르는지 보는 시험. 누설 여부 판단에 쓴다.</li>
+            <li><strong>헬륨 누설 검출기</strong>(He leak detector): 의심 부위 바깥에 헬륨을 뿌리고 챔버 안으로 들어오는 헬륨을 감지해 새는 곳을 찾는 장비.</li>
+          </ul>
+        </div></details>
+
+        <details class="ui-acc" id="more-process"><summary>증착 공정과의 연결</summary><div class="ui-acc-body">
+          <h3>PVD (스퍼터링·증발)</h3>
+          <p><a href="../equipment/pvd.html">PVD</a>는 원료 입자가 타겟(또는 증발원)에서 웨이퍼까지 날아가서 쌓이는 방식이라 평균자유행로가 직접 영향을 준다.</p>
+          <ul>
+            <li>압력이 낮으면 → 입자가 덜 산란되어 곧게 날아감 → 방향성이 좋아짐 (깊은 구멍 바닥까지 닿기 유리).</li>
+            <li>압력이 높으면 → 입자가 자주 산란되어 퍼짐 → 방향성은 떨어지지만 측면까지 덮는 데는 유리할 수 있음 <span class="verify-tag">검증 필요</span>.</li>
+            <li>스퍼터링은 플라즈마가 켜질 만큼의 가스 압력도 필요하므로, 압력을 무작정 낮출 수는 없다 → <a href="plasma.html">플라즈마</a> 페이지 참고.</li>
+          </ul>
+          <h3>CVD / PECVD</h3>
+          <p><a href="../equipment/pecvd.html">CVD</a>는 PVD보다 높은 압력에서 하는 경우가 많지만, 공정 전 베이스 압력을 낮게 만들어 잔류 기체를 없애는 것은 똑같이 중요하다. 저압 CVD(LPCVD)는 압력을 낮춰 가스가 웨이퍼 사이로 잘 퍼지게 해서 균일도를 높인다 <span class="verify-tag">검증 필요</span>.</p>
+          <h3>ALD</h3>
+          <p><a href="../equipment/ald.html">ALD</a>는 원료 가스 주입 → 퍼지(불활성 가스로 남은 가스를 밀어내는 단계) → 반응 가스 주입 → 퍼지를 반복한다. 퍼지·배기가 충분하지 않으면 두 가스가 기체 상태에서 섞여 반응해 원치 않는 CVD 같은 성장이 생긴다. 배기 성능과 컨덕턴스가 사이클 시간에 직접 영향을 준다.</p>
+          <h3>막질(막의 품질)</h3>
+          <p>잔류 산소·수분이 많으면 금속막이 산화되거나 불순물이 섞여 저항·밀착력 같은 막질이 나빠진다. 표면이 깨끗해야 원자가 제대로 붙고 자라므로 <a href="thin-film-growth.html">박막 성장</a>과도 직접 연결된다.</p>
+          <h3>장비 운영 관점</h3>
+          <ul>
+            <li><strong>로드락</strong>을 쓰면 공정 챔버는 계속 진공으로 유지되어 오염이 줄고, 매번 다시 배기할 필요가 없어 생산성이 높아진다.</li>
+            <li>공정 압력은 <strong>압력 게이지 측정값 → 스로틀 밸브 열림 조절</strong>로 계속 되먹임 제어된다. 게이지가 틀리면 압력 제어 전체가 틀어진다.</li>
+            <li>정비(PM)로 챔버를 열었다 닫으면 탈기체가 많아 베이스 압력 회복에 시간이 걸린다.</li>
+          </ul>
+        </div></details>
+      </div>
+
+      <!-- 면접 질문 전체 목록 (장비 페이지 틀: 질문 하나당 details) — 위 카드 연습이 data-cat으로 분류해 읽음 -->
+      <h2 id="interview">면접 질문 전체 목록</h2>
+      <div class="iv-list" data-cards-list>
+        <details class="ui-acc" data-cat="원리" id="q-why-vacuum">
+          <summary><span class="iv-sum-q">증착 공정을 왜 진공에서 하나요?</span></summary>
+          <div class="ui-acc-body"><p>크게 세 가지 이유가 있습니다. 첫째, 기체 분자를 줄여 평균자유행로를 늘리면 원료 입자가 중간에 산란되지 않고 웨이퍼까지 도달합니다. 둘째, 산소나 수분 같은 잔류 기체가 막에 섞이거나 막을 산화시키는 것을 막아 막질을 지킵니다. 셋째, 먼저 깨끗하게 비운 뒤 필요한 가스만 넣어야 압력과 가스 조성을 재현성 있게 제어할 수 있고, 플라즈마도 안정적으로 켤 수 있습니다.</p></div>
+        </details>
+        <details class="ui-acc" data-cat="원리" id="q-mfp">
+          <summary><span class="iv-sum-q">평균자유행로란 무엇이고, 증착에 어떤 영향을 주나요?</span></summary>
+          <div class="ui-acc-body"><p>평균자유행로는 기체 분자가 다른 분자와 부딪히기 전까지 평균적으로 날아가는 거리로, 압력에 반비례합니다. PVD에서는 압력이 낮을수록 입자가 곧게 날아가 방향성이 좋아져서 깊은 구조 바닥까지 막을 쌓기 유리합니다. 반대로 압력이 높으면 산란이 많아져 방향성은 떨어지고 증착 속도도 줄 수 있습니다. 다만 스퍼터링은 플라즈마 유지에 가스가 필요하므로 압력은 두 요구 사이에서 절충해서 정합니다.</p></div>
+        </details>
+        <details class="ui-acc" data-cat="장비" id="q-pumps">
+          <summary><span class="iv-sum-q">러핑 펌프와 고진공 펌프를 왜 함께 쓰나요?</span></summary>
+          <div class="ui-acc-body"><p>한 펌프로 대기압부터 고진공까지 모두 담당할 수 없기 때문입니다. 드라이 펌프 같은 러핑 펌프는 대기압에서 바로 작동하지만 고진공까지는 못 내려갑니다. 터보분자펌프 같은 고진공 펌프는 분자류 영역에서 성능이 좋지만 대기압에서는 돌릴 수 없고, 배기 쪽을 러핑 펌프가 받쳐줘야 합니다. 그래서 러핑 펌프로 먼저 압력을 낮춘 뒤 고진공 펌프로 넘기고, 이후에도 러핑 펌프는 고진공 펌프의 백킹 펌프로 계속 동작합니다.</p></div>
+        </details>
+        <details class="ui-acc" data-cat="CS" id="q-base">
+          <summary><span class="iv-sum-q">[CS 관점] 챔버가 평소 베이스 압력까지 내려가지 않는다면 무엇부터 점검하나요?</span></summary>
+          <div class="ui-acc-body"><p>먼저 최근 정비나 부품 교체, 챔버 오픈 이력을 확인합니다. 열었던 직후라면 탈기체 때문일 수 있습니다. 다음으로 펌프와 밸브 상태, 즉 터보펌프 회전수나 에러, 게이트 밸브가 제대로 열렸는지 보고, 게이지 값이 다른 게이지와 맞는지 확인해 측정 자체의 문제를 배제합니다. 그다음 상승률 시험을 해서 압력이 계속 일정하게 오르면 누설, 점점 완만해지면 탈기체로 보고 구분합니다. 누설이면 헬륨 누설 검출기로 최근에 분해했던 O-링과 플랜지부터 확인하고, 탈기체면 베이크아웃이나 추가 배기로 대응합니다.</p></div>
+        </details>
+        <details class="ui-acc" data-cat="장비" id="q-loadlock">
+          <summary><span class="iv-sum-q">로드락(load lock)은 왜 필요한가요?</span></summary>
+          <div class="ui-acc-body"><p>로드락은 웨이퍼를 넣고 뺄 때 쓰는 작은 중간 챔버입니다. 웨이퍼가 들어올 때마다 공정 챔버를 대기에 열면 공기와 수분이 들어와 오염되고, 다시 베이스 압력까지 배기하는 데 오래 걸립니다. 로드락만 대기와 진공 사이를 오가게 하면 공정 챔버는 항상 진공으로 유지되어 막질이 안정되고, 배기 시간이 줄어 생산성도 높아집니다.</p></div>
+        </details>
+      </div>
+
+      <!-- 출처 (실제로 연 자료만 주소·확인 날짜와 함께, 나머지는 종류만) -->
+      <h2 id="sources">출처</h2>
+      <ul class="source-list">
+        <li>Wikipedia, "Mean free path" — <a href="https://en.wikipedia.org/wiki/Mean_free_path">https://en.wikipedia.org/wiki/Mean_free_path</a> (2026-12-01 확인). 확인한 내용: 평균자유행로 = 다른 입자와 부딪히기 전까지 평균적으로 날아가는 거리, 식 λ = <em>k</em><em>T</em> / (√2 π <em>d</em>² <em>p</em>)(압력이 분모 → 압력에 반비례), 진공 등급별 평균자유행로 표.</li>
+        <li>Wikipedia, "Turbomolecular pump" — <a href="https://en.wikipedia.org/wiki/Turbomolecular_pump">https://en.wikipedia.org/wiki/Turbomolecular_pump</a> (2026-12-01 확인). 확인한 내용: 배기 쪽을 보통 기계식 백킹 펌프에 연결함, 대기로 바로 배기하면 펌핑이 멈춤(대기압에서 바로 쓸 수 없음).</li>
+        <li>일반 진공 공학 교과서 내용 (진공 영역, 펌프·게이지 원리, 가스 부하, 컨덕턴스·배기 속도)</li>
+        <li>일반 물리·물리화학 교과서의 기체 운동론 내용 (이상기체 법칙, 평균자유행로, 입사 플럭스)</li>
+        <li>일반 반도체 공정 교과서 내용 (증착 공정과 진공의 관계, 로드락)</li>
+        <li><span class="verify-tag">검증 필요</span> 위 교과서 내용은 일반 교과서 수준의 지식으로 정리한 것이므로, 실제 교과서와 직접 대조해 확인할 것.</li>
+        <li>그림과 실험 결과(분자 수·거리 막대)는 경향만 보여 주는 개념도이며 실제 측정값이 아닙니다.</li>
+      </ul>
     </div>
-
-    <h3>진공을 방해하는 기체의 출처 (가스 부하)</h3>
-    <ul>
-      <li><strong>누설</strong>(leak): O-링·플랜지(배관 연결부) 같은 실링부 틈으로 바깥 공기가 들어오는 것.</li>
-      <li><strong>탈기체</strong>(outgassing): 챔버 벽·부품 표면에 붙어 있던 수분 등이 진공에서 조금씩 빠져나오는 것.
-        챔버를 대기에 열었다 닫은 직후에 특히 많다.</li>
-      <li><strong>투과</strong>(permeation): 기체가 O-링 같은 고무 재질을 통과해 스며드는 것.</li>
-      <li><strong>가상 누설</strong>(virtual leak): 나사 구멍처럼 막힌 틈에 갇힌 기체가 천천히 새어 나오는 것.
-        실제로 바깥과 연결된 구멍은 없어서 누설 검출기로 찾기 어렵다.</li>
-    </ul>
-    <p>
-      펌프는 이 기체들을 계속 빼내고, 결국 <strong>들어오는 양과 빼내는 양이 같아지는 지점</strong>에서
-      압력이 더 이상 내려가지 않는다. 이것이 베이스 압력이 정해지는 원리다.
-    </p>
-
-    <!-- ===== 2. 주요 수식·용어 ===== -->
-    <h2 id="equations">주요 수식·용어</h2>
-    <p>수식은 외우기보다 "무엇이 커지면 무엇이 작아지는지" 관계를 이해하는 것이 중요하다.</p>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>이름</th>
-            <th>수식</th>
-            <th>뜻 / 기억할 점</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>이상기체 법칙</td>
-            <td><em>p</em> = <em>n</em><em>k</em><em>T</em></td>
-            <td><em>n</em>: 단위 부피당 분자 수, <em>k</em>: 볼츠만 상수, <em>T</em>: 온도.
-              온도가 같으면 <strong>압력 ∝ 분자 수</strong>. 압력을 낮춘다 = 분자를 줄인다.</td>
-          </tr>
-          <tr>
-            <td>평균자유행로</td>
-            <td>λ = <em>k</em><em>T</em> / (√2 π <em>d</em>² <em>p</em>)</td>
-            <td><em>d</em>: 분자 지름. <strong>압력에 반비례</strong> — 압력을 낮추면 분자가 더 멀리 날아간다.</td>
-          </tr>
-          <tr>
-            <td>크누센 수</td>
-            <td>Kn = λ / <em>L</em></td>
-            <td><em>L</em>: 배관·챔버 크기. Kn이 작으면 점성류(분자끼리 충돌 위주),
-              크면 분자류(벽 충돌 위주).</td>
-          </tr>
-          <tr>
-            <td>입사 플럭스<br>(표면에 부딪히는 분자 수)</td>
-            <td>Φ = <em>p</em> / √(2π<em>m</em><em>k</em><em>T</em>)</td>
-            <td><em>m</em>: 분자 질량. <strong>압력에 비례</strong> — 잔류 기체 압력이 높으면 불순물 분자가
-              웨이퍼 표면을 더 빨리 덮는다. 베이스 압력이 중요한 이유.</td>
-          </tr>
-          <tr>
-            <td>처리량<br>(throughput)</td>
-            <td><em>Q</em> = <em>S</em> · <em>p</em></td>
-            <td><em>S</em>: 배기 속도(펌프가 단위 시간에 빼내는 기체 부피).
-              정상 상태에서는 들어오는 가스량 = <em>Q</em>.</td>
-          </tr>
-          <tr>
-            <td>컨덕턴스</td>
-            <td>직렬: 1/<em>C</em> = 1/<em>C</em>₁ + 1/<em>C</em>₂</td>
-            <td>컨덕턴스(배관이 기체를 얼마나 잘 흘려보내는지). 전기의 저항 역수처럼
-              직렬로 이으면 작아진다. 배관이 길고 가늘수록 작다.</td>
-          </tr>
-          <tr>
-            <td>유효 배기 속도</td>
-            <td>1/<em>S</em><sub>eff</sub> = 1/<em>S</em> + 1/<em>C</em></td>
-            <td>펌프가 아무리 커도 <strong>배관 컨덕턴스가 작으면 챔버에서 실제로 빠지는 속도는 작다</strong>.
-              그래서 고진공 펌프는 챔버에 최대한 가깝게, 굵은 입구로 붙인다.</td>
-          </tr>
-          <tr>
-            <td>펌프다운 시간 상수</td>
-            <td>τ = <em>V</em> / <em>S</em></td>
-            <td><em>V</em>: 챔버 부피. 가스 부하가 없다고 가정한 단순 모델.
-              실제로는 저압으로 갈수록 탈기체 때문에 이 모델보다 느려진다.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h3>함께 알아둘 용어</h3>
-    <ul>
-      <li><strong>로드락</strong>(load lock): 웨이퍼를 넣고 뺄 때 쓰는 작은 중간 챔버. 공정 챔버를 대기에 열지 않아도 된다.</li>
-      <li><strong>게이트 밸브</strong>(gate valve): 챔버와 고진공 펌프 사이, 또는 챔버와 챔버 사이를 여닫는 큰 밸브.</li>
-      <li><strong>스로틀 밸브</strong>(throttle valve): 열린 정도를 조절해 배기 속도를 바꾸고, 그것으로 공정 압력을 맞추는 밸브.</li>
-      <li><strong>벤트</strong>(vent): 챔버에 질소 등을 넣어 대기압으로 되돌리는 것.</li>
-      <li><strong>베이크아웃</strong>(bake-out): 챔버를 가열해 벽에 붙은 수분 등의 탈기체를 빨리 빼내는 작업.</li>
-      <li><strong>상승률 시험</strong>(rate-of-rise test): 펌프 쪽 밸브를 닫고 시간에 따라 압력이 얼마나 오르는지 보는 시험. 누설 여부 판단에 쓴다.</li>
-      <li><strong>헬륨 누설 검출기</strong>(He leak detector): 의심 부위 바깥에 헬륨을 뿌리고 챔버 안으로 들어오는 헬륨을 감지해 새는 곳을 찾는 장비.</li>
-    </ul>
-
-    <!-- ===== 3. 증착 공정과의 연결 ===== -->
-    <h2 id="link-to-process">증착 공정과의 연결</h2>
-
-    <h3>PVD (스퍼터링·증발)</h3>
-    <p>
-      <a href="../equipment/pvd.html">PVD</a>는 원료 입자가 타겟(또는 증발원)에서 웨이퍼까지 날아가서 쌓이는 방식이라
-      평균자유행로가 직접 영향을 준다.
-    </p>
-    <ul>
-      <li>압력이 낮으면 → 입자가 덜 산란되어 곧게 날아감 → 방향성이 좋아짐 (깊은 구멍 바닥까지 닿기 유리).</li>
-      <li>압력이 높으면 → 입자가 자주 산란되어 퍼짐 → 방향성은 떨어지지만 측면까지 덮는 데는 유리할 수 있음 [검증 필요].</li>
-      <li>스퍼터링은 플라즈마가 켜질 만큼의 가스 압력도 필요하므로, 압력을 무작정 낮출 수는 없다 →
-        <a href="plasma.html">플라즈마</a> 페이지 참고.</li>
-    </ul>
-
-    <h3>CVD / PECVD</h3>
-    <p>
-      <a href="../equipment/pecvd.html">CVD</a>는 PVD보다 높은 압력에서 하는 경우가 많지만,
-      공정 전 베이스 압력을 낮게 만들어 잔류 기체를 없애는 것은 똑같이 중요하다.
-      저압 CVD(LPCVD)는 압력을 낮춰 가스가 웨이퍼 사이로 잘 퍼지게 해서 균일도를 높인다 [검증 필요].
-    </p>
-
-    <h3>ALD</h3>
-    <p>
-      <a href="../equipment/ald.html">ALD</a>는 원료 가스 주입 → 퍼지(불활성 가스로 남은 가스를 밀어내는 단계) →
-      반응 가스 주입 → 퍼지를 반복한다. 퍼지·배기가 충분하지 않으면 두 가스가 기체 상태에서 섞여 반응해
-      원치 않는 CVD 같은 성장이 생긴다. 배기 성능과 컨덕턴스가 사이클 시간에 직접 영향을 준다.
-    </p>
-
-    <h3>막질(막의 품질)</h3>
-    <p>
-      잔류 산소·수분이 많으면 금속막이 산화되거나 불순물이 섞여 저항·밀착력 같은 막질이 나빠진다.
-      표면이 깨끗해야 원자가 제대로 붙고 자라므로 <a href="thin-film-growth.html">박막 성장</a>과도 직접 연결된다.
-    </p>
-
-    <h3>장비 운영 관점</h3>
-    <ul>
-      <li><strong>로드락</strong>을 쓰면 공정 챔버는 계속 진공으로 유지되어 오염이 줄고, 매번 다시 배기할 필요가 없어 생산성이 높아진다.</li>
-      <li>공정 압력은 <strong>압력 게이지 측정값 → 스로틀 밸브 열림 조절</strong>로 계속 되먹임 제어된다.
-        게이지가 틀리면 압력 제어 전체가 틀어진다.</li>
-      <li>정비(PM)로 챔버를 열었다 닫으면 탈기체가 많아 베이스 압력 회복에 시간이 걸린다.</li>
-    </ul>
-
-    <!-- ===== 4. 면접 질문 (5개, 각 30초 답변) ===== -->
-    <h2 id="interview">면접 질문</h2>
-
-    <details>
-      <summary>증착 공정을 왜 진공에서 하나요?</summary>
-      <p>
-        크게 세 가지 이유가 있습니다. 첫째, 기체 분자를 줄여 평균자유행로를 늘리면 원료 입자가 중간에
-        산란되지 않고 웨이퍼까지 도달합니다. 둘째, 산소나 수분 같은 잔류 기체가 막에 섞이거나 막을
-        산화시키는 것을 막아 막질을 지킵니다. 셋째, 먼저 깨끗하게 비운 뒤 필요한 가스만 넣어야
-        압력과 가스 조성을 재현성 있게 제어할 수 있고, 플라즈마도 안정적으로 켤 수 있습니다.
-      </p>
-    </details>
-
-    <details>
-      <summary>평균자유행로란 무엇이고, 증착에 어떤 영향을 주나요?</summary>
-      <p>
-        평균자유행로는 기체 분자가 다른 분자와 부딪히기 전까지 평균적으로 날아가는 거리로,
-        압력에 반비례합니다. PVD에서는 압력이 낮을수록 입자가 곧게 날아가 방향성이 좋아져서
-        깊은 구조 바닥까지 막을 쌓기 유리합니다. 반대로 압력이 높으면 산란이 많아져 방향성은 떨어지고
-        증착 속도도 줄 수 있습니다. 다만 스퍼터링은 플라즈마 유지에 가스가 필요하므로
-        압력은 두 요구 사이에서 절충해서 정합니다.
-      </p>
-    </details>
-
-    <details>
-      <summary>러핑 펌프와 고진공 펌프를 왜 함께 쓰나요?</summary>
-      <p>
-        한 펌프로 대기압부터 고진공까지 모두 담당할 수 없기 때문입니다. 드라이 펌프 같은 러핑 펌프는
-        대기압에서 바로 작동하지만 고진공까지는 못 내려갑니다. 터보분자펌프 같은 고진공 펌프는
-        분자류 영역에서 성능이 좋지만 대기압에서는 돌릴 수 없고, 배기 쪽을 러핑 펌프가 받쳐줘야 합니다.
-        그래서 러핑 펌프로 먼저 압력을 낮춘 뒤 고진공 펌프로 넘기고, 이후에도 러핑 펌프는
-        고진공 펌프의 백킹 펌프로 계속 동작합니다.
-      </p>
-    </details>
-
-    <details>
-      <summary>[CS 관점] 챔버가 평소 베이스 압력까지 내려가지 않는다면 무엇부터 점검하나요?</summary>
-      <p>
-        먼저 최근 정비나 부품 교체, 챔버 오픈 이력을 확인합니다. 열었던 직후라면 탈기체 때문일 수 있습니다.
-        다음으로 펌프와 밸브 상태, 즉 터보펌프 회전수나 에러, 게이트 밸브가 제대로 열렸는지 보고,
-        게이지 값이 다른 게이지와 맞는지 확인해 측정 자체의 문제를 배제합니다.
-        그다음 상승률 시험을 해서 압력이 계속 일정하게 오르면 누설, 점점 완만해지면 탈기체로 보고
-        구분합니다. 누설이면 헬륨 누설 검출기로 최근에 분해했던 O-링과 플랜지부터 확인하고,
-        탈기체면 베이크아웃이나 추가 배기로 대응합니다.
-      </p>
-    </details>
-
-    <details>
-      <summary>로드락(load lock)은 왜 필요한가요?</summary>
-      <p>
-        로드락은 웨이퍼를 넣고 뺄 때 쓰는 작은 중간 챔버입니다. 웨이퍼가 들어올 때마다 공정 챔버를
-        대기에 열면 공기와 수분이 들어와 오염되고, 다시 베이스 압력까지 배기하는 데 오래 걸립니다.
-        로드락만 대기와 진공 사이를 오가게 하면 공정 챔버는 항상 진공으로 유지되어
-        막질이 안정되고, 배기 시간이 줄어 생산성도 높아집니다.
-      </p>
-    </details>
-
-    <!-- ===== 5. 출처 (종류만 적음, 책·논문 이름을 지어내지 않음) ===== -->
-    <h2 id="sources">출처</h2>
-    <ul>
-      <li>일반 진공 공학 교과서 내용 (진공 영역, 펌프·게이지 원리, 가스 부하, 컨덕턴스·배기 속도)</li>
-      <li>일반 물리·물리화학 교과서의 기체 운동론 내용 (이상기체 법칙, 평균자유행로, 입사 플럭스)</li>
-      <li>일반 반도체 공정 교과서 내용 (증착 공정과 진공의 관계, 로드락)</li>
-      <li>[검증 필요] 위 내용은 일반 교과서 수준의 지식으로 정리한 것이므로, 실제 교과서와 직접 대조해 확인할 것.</li>
-    </ul>
   </main>
+
+  <nav class="sec-pager" data-sec-pager></nav>
 
   <footer><a href="../index.html">← 목차로 돌아가기</a></footer>
 
   <script src="../js/pages.js"></script>
   <script src="../js/main.js"></script>
+  <script src="../js/sections.js"></script>
+  <script src="../js/motion-pref.js"></script>      <!-- 정지 화면 판정 -->
+  <script src="../js/figs/iv-cards.js"></script>    <!-- 면접 카드 연습 (페이지 모드) -->
+  <!-- 시뮬레이션 스크립트는 위 sx-band의 data-lazy-scripts가 화면에 가까워지면 불러옴 -->
 </body>
 </html>

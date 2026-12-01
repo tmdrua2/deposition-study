@@ -72,7 +72,7 @@
     nav.innerHTML = `
       <div class="sec-pager-inner">
         ${card(prev, idx - 1, "prev")}
-        <a class="sec-pager-home" href="${root + eq.home}#sections">${eq.name} 장비 페이지로</a>
+        <a class="sec-pager-home" href="${root + eq.home}${eq.home.includes("#") ? "" : "#sections"}">${eq.homeLabel || eq.name + " 장비 페이지로"}</a>
         ${card(next, idx + 1, "next")}
       </div>`;
   });
