@@ -4335,7 +4335,51 @@ body[data-equip="ald"] .wr-plasma-b { stop-color: var(--ald-film); }
 .pb-meter-v { color: var(--on-navy-muted); font-size: var(--fs-xs); font-weight: 700; }
 .pb-meter-v.is-up, .pb-meter-v.is-down { color: var(--on-navy); }
 .pb-meter-v.is-up::after { content: " ↑"; } .pb-meter-v.is-down::after { content: " ↓"; }
+/* ---------- PECVD 장비 구성 (2026-12-01): 계통도 단계 체험(.hx) + 단일·이중 주파수 비교(.hd) — js/sim/pecvd-hw-sx.js ---------- */
+.hx-box svg { aspect-ratio: 1120 / 596; max-height: calc(100svh - var(--header-h, 72px) - 300px); min-height: 240px; }   /* 줌해도 칸 크기 그대로 */
+.hx-dot.is-gas { fill: var(--sys-gas); } .hx-dot.is-rf { fill: var(--sys-rf); }
+.hx-dot.is-exh { fill: var(--sys-exh); } .hx-dot.is-wafer { fill: var(--sys-wafer); }
+.hx-dot { stroke: var(--navy-deep); stroke-width: 2; pointer-events: none; }
+.hx-dot.is-wafer-disc { fill: var(--c-cvd-bright); stroke: var(--sys-wafer); stroke-width: 3; }
+.hx-glow { fill: var(--coral); pointer-events: none; mix-blend-mode: screen; }
+.hm.is-meet .hm-pm rect { stroke: var(--c-cvd-bright); stroke-width: 2.4; }
+.hx-chip[data-sys="gas"] { border-color: var(--sys-gas); color: var(--on-navy); }
+.hx-chip[data-sys="rf"] { border-color: var(--sys-rf); color: var(--on-navy); }
+.hx-chip[data-sys="exh"] { border-color: var(--sys-exh); color: var(--on-navy); }
+.hx-chip[data-sys="wafer"] { border-color: var(--sys-wafer); color: var(--on-navy); }
+.hx-chip[data-sys="all"] { border-color: var(--c-cvd-bright); background: rgba(92, 194, 184, 0.16); color: var(--on-navy); }
+.hx-legend .sys-key { width: 18px; }
+.hx-still .hx-box svg { max-height: 340px; min-height: 0; }
+.hd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 980px; }
+.hd-fig { margin: 0; }
+.hd-svg-el { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; }
+.hd-svg-el text { font-family: Pretendard, -apple-system, sans-serif; }
+.hd-fig figcaption { margin-top: 8px; color: var(--on-navy-muted); font-size: var(--fs-sm); line-height: 1.6; }
+.hd-fig figcaption strong { display: block; color: var(--on-navy); font-size: var(--fs-md); }
+.hd-t { fill: var(--on-navy-muted); font-size: 13px; font-weight: 600; }
+.hd-t.is-strong { fill: var(--on-navy); font-weight: 800; }
+.hd-wall { fill: rgba(12, 21, 41, 0.35); stroke: var(--on-navy-muted); stroke-width: 1.4; }
+.hd-plate { fill: var(--sim-wafer); }
+.hd-wafer { fill: var(--c-cvd-bright); }
+.hd-box { fill: rgba(12, 21, 41, 0.7); stroke: var(--sys-rf); stroke-width: 1.8; }
+.hd-box.is-match { stroke-width: 1.2; stroke-dasharray: 4 3; }
+.hd-rf { fill: none; stroke: var(--sys-rf); stroke-width: 2.2; stroke-linejoin: round; stroke-dasharray: 10 4 2 4; }
+.hd-ground { fill: none; stroke: var(--on-navy-muted); stroke-width: 1.6; stroke-linecap: round; }
+.hd-plasma { animation: hd-pulse 2.4s ease-in-out infinite; }
+.hd-ion { stroke: var(--on-navy); stroke-width: 1.6; stroke-linecap: round; animation: hd-ion 1.5s ease-in infinite; }
+.hd-ion.is-strong { stroke-width: 2.6; animation-duration: 0.95s; }
+.hd-arr { fill: none; stroke: var(--on-navy); stroke-width: 1.6; }
+.hd-legend { margin-top: 10px; }
+.hd-legend .hd-k-ion { width: 16px; height: 0; border-radius: 0; border-top: 2px solid var(--on-navy); }
+@keyframes hd-pulse { 50% { opacity: 0.65; } }
+@keyframes hd-ion { 0% { transform: translateY(-10px); opacity: 0; } 35% { opacity: 1; } 100% { transform: translateY(0); opacity: 0.25; } }
+.hd.is-still .hd-plasma, .hd.is-still .hd-ion { animation: none; }
+@media (prefers-reduced-motion: reduce) { .hd-plasma, .hd-ion { animation: none; } }
+
 @media (max-width: 760px) {
+  .hx-box svg { aspect-ratio: auto; height: 22svh; max-height: none; min-height: 0; }   /* 휴대폰: 높이 고정, 길만 잘라 크게 */
+  .hx-still .hx-box svg { height: 150px; }
+  .hd-grid { grid-template-columns: minmax(0, 1fr); }
   .pr-canvas { height: 30svh; }
   .sx-still-fig .pr-canvas { height: 230px; }
   .pb-meter { grid-template-columns: 6.5em auto minmax(0, 1fr); gap: 8px; }

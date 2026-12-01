@@ -6,119 +6,207 @@
   <title>장비 구성 | PECVD 장비 | LAYER BY LAYER · 증착 공정 노트</title>
   <link rel="stylesheet" href="../../css/style.css">
 </head>
-<!-- PECVD 섹션 하위 페이지 (02 장비 구성). 공통 틀: 남색 머리(큰 제목) → 크림 본문 → 이전/다음 (js/sections.js)
-     이 페이지 역할 = 장비 전체 "지도". 부품 하나하나의 자세한 설명은 장비 페이지의 부품 패널(#part=)로 보냄 (중복 금지) -->
+<!-- PECVD 섹션 하위 페이지 (02 장비 구성) — 형식 표준(2026-12-01): ALD 장비 구성과 같은 "스크롤 단계 체험"
+     ① 스크롤 단계 체험 [data-sx]: 단계 5개 = 네 개의 길(가스 · RF · 배기 · 웨이퍼) + 네 길이 만나는 곳: 공정 챔버
+        고정 그림 = 기존 계통도(js/figs/hardware-map.js의 HwMap.build 재사용). 지금 길만 또렷, 흐름 점이 반복해서 지나감
+     ② 맨 아래 작은 비교 그림: 단일 주파수 · 이중 주파수 RF 연결
+     동작은 js/sim/pecvd-hw-sx.js. 이 페이지 역할 = 장비 전체 "지도". 부품 하나하나의 자세한 설명은 부품 패널(#part=)로 보냄 (중복 금지)
+     움직임 줄이기·?still=1 → 단계마다 정지 계통도를 세로로 나열 -->
 <body data-root="../../" data-process="cvd" class="page-stage sec-page" data-equip="pecvd" data-section="hardware">
   <header id="site-header"></header>
 
-  <!-- 섹션 머리: 남색 + 코랄 빛 + 세로 골유리, 큰 제목이 배경 위에 얹힘 -->
   <section class="sec-hero">
     <div class="sec-hero-bg" aria-hidden="true"><div class="sec-hero-glow"></div><div class="stage-reed"></div></div>
     <div class="sec-hero-inner">
       <a class="sec-back" href="../pecvd.html#sections">PECVD 장비로 돌아가기</a>
       <p class="sec-kicker"><span class="sec-kicker-no">02</span><span class="sec-kicker-of">/ 07</span><span class="sec-kicker-en">Hardware</span></p>
       <h1 class="sec-title">장비 구성</h1>
-      <p class="sec-lede">PECVD 장비는 가스·RF·배기·웨이퍼, 네 개의 길로 나눠 보면 한눈에 들어옵니다. 네 길은 모두 공정 챔버에서 만납니다.</p>
+      <p class="sec-lede">PECVD 장비는 가스·RF·배기·웨이퍼, 네 개의 길로 나눠 보면 한눈에 들어옵니다. 스크롤하면 그 길만 켜지고, 네 길은 모두 공정 챔버에서 만납니다.</p>
     </div>
     <nav class="sec-rail-wrap" aria-label="PECVD 섹션"><ol class="sec-rail" data-sec-rail></ol></nav>
   </section>
 
   <main class="sec-main">
-    <!-- 1) 들어가며 (크림 바탕, 읽기 폭) -->
-    <div class="sec-read">
-      <h2 id="overview">네 개의 길로 보는 장비</h2>
-      <p>장비 페이지의 분해 그림은 부품이 <em>어디에</em> 있는지 보여 줍니다. 이 페이지는 부품들이 <em>무엇으로 이어져</em> 있는지를 봅니다. 장비 안에는 네 가지가 흐릅니다.</p>
-      <ul class="sys-list">
-        <li><span class="sys-key is-gas" aria-hidden="true"></span><strong>가스</strong> — 원료 가스가 정해진 양만큼 챔버로 들어가는 길</li>
-        <li><span class="sys-key is-rf" aria-hidden="true"></span><strong>RF</strong> — 전력이 플라즈마로 들어가는 길</li>
-        <li><span class="sys-key is-exh" aria-hidden="true"></span><strong>배기</strong> — 남은 가스와 부산물이 빠져나가며 압력을 맞추는 길</li>
-        <li><span class="sys-key is-wafer" aria-hidden="true"></span><strong>웨이퍼</strong> — 웨이퍼가 대기에서 진공 챔버까지 오가는 길</li>
-      </ul>
-      <p>현장에서 문제가 생겼을 때도 "어느 길에서 생긴 문제인가"부터 나누면 점검할 곳이 좁혀집니다. 아래 계통도는 대표적인 300mm 장비 구성을 단순하게 그린 것이고, 실제 연결은 장비마다 다를 수 있습니다 <span class="verify-tag">검증 필요</span>.</p>
-    </div>
-
-    <!-- 2) 계통도 (남색 띠, 원리 페이지의 단면 애니메이션 구간과 같은 배경). 그림: js/figs/hardware-map.js -->
-    <section class="sec-band" aria-labelledby="map">
+    <section class="sec-band sx-band" aria-labelledby="overview">
       <div class="sec-scrolly-bg" aria-hidden="true"><div class="sec-scrolly-glow"></div><div class="stage-reed"></div></div>
       <div class="sec-band-inner">
         <div class="sec-scrolly-head">
-          <h2 id="map">계통도</h2>
-          <p>계통 버튼이나 선·모듈에 마우스를 올리면 그 길만 또렷해집니다(휴대폰은 버튼을 누르세요). 모듈을 누르면 장비 페이지에서 그 부품 패널이 열립니다.</p>
+          <h2 id="overview">네 개의 길로 보는 장비</h2>
+          <p>장비 페이지의 분해 그림은 부품이 <em>어디에</em> 있는지, 이 계통도는 부품이 <em>무엇으로 이어져</em> 있는지 보여 줍니다. 현장에서 문제가 생겼을 때도 "어느 길에서 생긴 문제인가"부터 나누면 점검할 곳이 좁혀집니다. 대표적인 300mm 장비 구성을 단순하게 그린 것이고, 실제 연결은 장비마다 다를 수 있습니다 <span class="verify-tag">검증 필요</span>.</p>
         </div>
-        <figure class="hm" data-hw-map data-part-base="../pecvd.html#part=">
-          <div class="hm-legend" role="group" aria-label="계통 골라 보기">
-            <button type="button" data-sys="gas" aria-pressed="false"><i class="sys-key is-gas" aria-hidden="true"></i>가스</button>
-            <button type="button" data-sys="rf" aria-pressed="false"><i class="sys-key is-rf" aria-hidden="true"></i>RF</button>
-            <button type="button" data-sys="exh" aria-pressed="false"><i class="sys-key is-exh" aria-hidden="true"></i>배기</button>
-            <button type="button" data-sys="wafer" aria-pressed="false"><i class="sys-key is-wafer" aria-hidden="true"></i>웨이퍼</button>
+
+        <!-- ① 스크롤 단계 체험 -->
+        <div class="sx sx-hw" data-sx id="map">
+          <div class="sx-steps" data-sx-steps>
+            <article class="sx-step" data-beat="0" id="gas">
+              <p class="sx-no"><b>1</b> / 5</p>
+              <h3>가스: 원료가 정한 양만큼 들어가는 길</h3>
+              <p><strong>가스 박스</strong> 안에서 가스마다 MFC(질량 유량 제어기, 흐르는 가스의 양을 재며 맞추는 장치)와 밸브가 레시피대로 유량을 맞춥니다.</p>
+              <p>가스는 <strong>가스 라인</strong>을 지나 <strong>샤워헤드</strong>에서 웨이퍼 위로 고르게 퍼집니다.</p>
+              <details class="sx-note"><summary>메모: 세정 때만 쓰는 길</summary><div class="sx-note-body">
+                <p>챔버를 세정할 때는 <strong>RPS</strong>(원격 플라즈마 소스)에서 NF<sub>3</sub>를 분해해 만든 불소 라디칼이 챔버로 들어갑니다(그림의 점선). RPS가 어디에 이어지는지는 장비마다 다릅니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p>PECVD는 원료 가스를 <strong>함께</strong> 섞어 넣습니다. 기체를 하나씩 번갈아 넣는 ALD와 가장 다른 점입니다(<a href="../ald/hardware.html">ALD 장비 구성</a>).</p>
+                <p class="sx-links"><a href="../pecvd.html#part=gas-box">가스 박스 패널</a><a href="../pecvd.html#part=showerhead">샤워헤드 패널</a><a href="../pecvd.html#part=pm">RPS (공정 챔버 패널)</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="1" id="rf">
+              <p class="sx-no"><b>2</b> / 5</p>
+              <h3>RF: 전력이 플라즈마로 들어가는 길</h3>
+              <p><strong>RF 제너레이터</strong>가 만든 고주파 전력이 <strong>매칭</strong>을 거쳐 샤워헤드(위 전극)로 들어가고, 접지된 히터(아래 전극)와의 사이에서 <a href="../../basics/plasma.html">플라즈마</a>가 켜집니다.</p>
+              <p>샤워헤드는 가스 길과 RF 길이 만나는 부품입니다.</p>
+              <details class="sx-note"><summary>메모: 매칭은 왜 있나</summary><div class="sx-note-body">
+                <p>매칭은 전원과 플라즈마의 임피던스(교류에서 전류를 막는 정도)를 맞춰, 전력이 되돌아오지(반사) 않고 플라즈마로 들어가게 합니다.</p>
+                <p>RF를 히터 쪽에도 거는 구성(이중 주파수)은 맨 아래 <a href="#dual">비교 그림</a>에 있습니다.</p>
+                <p class="sx-links"><a href="../pecvd.html#part=rf-generator">RF 전원 장치 패널</a><a href="../pecvd.html#part=rf-match">RF 매칭 박스 패널</a><a href="principle.html#plasma">원리: 플라즈마 속 분해</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="2" id="exh">
+              <p class="sx-no"><b>3</b> / 5</p>
+              <h3>배기: 압력을 맞추고 남은 가스를 빼는 길</h3>
+              <p>히터 둘레의 <strong>펌핑 링</strong>이 가스를 모든 방향으로 고르게 빨아내고, <strong>스로틀 밸브</strong>가 열림 정도를 바꿔 챔버 압력을 목표값에 맞춥니다.</p>
+              <p>가스는 <strong>포어라인</strong>(챔버와 펌프를 잇는 배관)을 따라 아래층의 <strong>드라이 펌프</strong>로 가고, 마지막으로 <strong>스크러버</strong>에서 독성·가연성 가스가 처리됩니다.</p>
+              <details class="sx-note"><summary>메모: 진공도 압력도 이 길</summary><div class="sx-note-body">
+                <p><a href="../../basics/vacuum.html">진공</a>을 만드는 것도, 증착 중 압력을 맞추는 것도 이 길입니다. 펌프는 일정하게 돌고 스로틀 밸브가 조절합니다.</p>
+                <p>펌프는 소음·진동 때문에 보통 아래층(서브팹)에 둡니다.</p>
+                <p class="sx-links"><a href="../pecvd.html#part=pump">드라이 펌프 패널 (포어라인·스크러버)</a><a href="../pecvd.html#part=pm">펌핑 링·스로틀 밸브 (공정 챔버 패널)</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="3" id="wafer">
+              <p class="sx-no"><b>4</b> / 5</p>
+              <h3>웨이퍼: 대기에서 진공 챔버까지</h3>
+              <p><strong>대기 쪽</strong>: FOUP(웨이퍼 운반 용기)와 EFEM(장비 전방 모듈)은 대기압입니다. EFEM의 대기 로봇이 웨이퍼를 꺼내 얼라이너로 방향을 맞춥니다.</p>
+              <p><strong>진공 쪽</strong>: LL(로드락)이 공기를 빼고 넣으며 대기와 진공을 잇고, TM(트랜스퍼 모듈)의 진공 로봇이 웨이퍼를 PM(공정 챔버)에 넣습니다.</p>
+              <details class="sx-note"><summary>메모: 경계는 로드락</summary><div class="sx-note-body">
+                <p>그림의 세로 점선이 대기와 진공의 경계입니다. 로드락은 양쪽 문 중 하나만 열리는 작은 방이라 웨이퍼만 넘기고 공기는 넘기지 않습니다.</p>
+                <p>PM 안에서는 리프트 핀이 웨이퍼를 받아 히터 위에 내려놓습니다. 어떤 순서로 지나가는지는 <a href="flow.html">공정 흐름</a>에서 봅니다.</p>
+                <p class="sx-links"><a href="../pecvd.html#part=foup">FOUP 패널</a><a href="../pecvd.html#part=efem">EFEM 패널</a><a href="../pecvd.html#part=loadlock">로드락 패널</a><a href="../pecvd.html#part=tm">트랜스퍼 모듈 패널</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="4" id="meet">
+              <p class="sx-no"><b>5</b> / 5</p>
+              <h3>네 길이 만나는 곳: 공정 챔버</h3>
+              <p><strong>위</strong>에서는 가스(샤워헤드 구멍)와 RF(위 전극)가 같은 판으로 들어오고, <strong>옆</strong>의 슬릿 밸브로 웨이퍼가 들어와 <strong>아래</strong> 히터에 놓이며, 남은 가스는 히터 <strong>둘레</strong>를 돌아 아래 배기구로 빠집니다.</p>
+              <p>원리 페이지의 단면 그림이 바로 이 배치입니다.</p>
+              <details class="sx-note"><summary>메모: 길로 나눠 점검하기</summary><div class="sx-note-body">
+                <p>막 두께가 웨이퍼 안에서 고르지 않을 때도 가스 분포(샤워헤드), 플라즈마 분포(RF·전극 간격), 배기 쏠림(펌핑 링), 웨이퍼 위치·온도(히터·리프트 핀) 중 어느 길의 문제인지 나눠 볼 수 있습니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p>점검 순서(한 곳만인지 → 갑자기인지 → 원인 나누기 → 조치)는 <a href="troubleshooting.html">문제와 점검</a>에서 다룹니다.</p>
+                <p class="sx-links"><a href="../pecvd.html#part=pm">공정 챔버 패널</a><a href="principle.html">원리: 챔버 단면</a></p>
+              </div></details>
+            </article>
           </div>
-          <div class="hm-svg"></div>
-          <p class="hm-info" aria-live="polite">모듈에 마우스를 올리면 여기에 하는 일이 나옵니다.</p>
-          <figcaption class="hm-note">개념도 — 위치·크기는 실제 비율이 아니며, 화살표는 흐르는 방향(웨이퍼는 오가므로 양쪽)입니다.</figcaption>
-        </figure>
+
+          <!-- 가운데: 고정 그림 (진행 표시 + 켜진 길 칩 + 계통도). class="hm" → 계통 강조 CSS를 그대로 씀 -->
+          <div class="sx-stage-col">
+            <figure class="sx-stage hm" data-part-base="../pecvd.html#part=">
+              <div class="sx-top">
+                <div class="sx-where">
+                  <p class="sx-stage-name" data-sx-name aria-live="polite"></p>
+                  <ol class="sx-dots" data-sx-dots aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>
+                </div>
+                <p class="sx-zone hx-chip" data-sx-zone></p>
+              </div>
+              <div class="sx-svg-box hx-box" data-sx-svg></div>
+              <p class="sx-desc" data-sx-desc></p>
+              <figcaption class="sx-cap">
+                <ul class="scrolly-legend hx-legend" aria-label="그림 범례">
+                  <li><i class="sys-key is-gas"></i>가스</li><li><i class="sys-key is-rf"></i>RF</li><li><i class="sys-key is-exh"></i>배기</li><li><i class="sys-key is-wafer"></i>웨이퍼</li>
+                </ul>
+                <p class="sx-cap-note">개념도: 위치·크기는 실제 비율이 아니며, 점은 흐르는 방향(웨이퍼는 오가므로 양쪽)입니다. 모듈을 누르면 부품 패널이 열립니다.</p>
+              </figcaption>
+            </figure>
+          </div>
+
+          <aside class="sx-notes-col" aria-label="보충 메모">
+            <div class="sx-notes"><div class="sx-note-live" data-sx-note aria-live="polite"></div></div>
+          </aside>
+        </div>
+
+        <!-- ② 맨 아래 작은 비교 그림: 단일 주파수 · 이중 주파수 RF 연결 -->
+        <div class="bn hd" data-dual>
+          <div class="bn-head">
+            <h2 id="dual">RF 연결 비교: 단일 주파수 · 이중 주파수</h2>
+            <p>RF를 어디에 거느냐가 다릅니다. 단일 주파수는 샤워헤드에만 걸고 히터를 접지합니다. 이중 주파수는 고주파(HF)를 샤워헤드에, 저주파(LF)를 히터에 겁니다. 어떤 구성을 쓰는지는 장비와 막 종류마다 다릅니다 <span class="verify-tag">검증 필요</span>.</p>
+          </div>
+          <div class="hd-grid">
+            <figure class="bn-panel hd-fig">
+              <div class="hd-svg" data-hd="single"></div>
+              <figcaption><strong>단일 주파수</strong><span>HF 하나 → 샤워헤드. 히터는 접지(⏚). 플라즈마를 켜고 원료를 쪼개는 일과 이온이 웨이퍼를 때리는 세기가 함께 정해짐</span></figcaption>
+            </figure>
+            <figure class="bn-panel hd-fig">
+              <div class="hd-svg" data-hd="dual"></div>
+              <figcaption><strong>이중 주파수</strong><span>HF → 샤워헤드, LF → 히터. LF는 무거운 이온이 따라 움직일 만큼 느려서, 이온 충돌 세기를 따로 조절하는 손잡이가 됨 <span class="verify-tag">검증 필요</span></span></figcaption>
+            </figure>
+          </div>
+          <ul class="scrolly-legend hd-legend" aria-label="그림 범례">
+            <li><i class="sys-key is-rf"></i>RF 연결</li><li><i class="hd-k-ion"></i>웨이퍼로 가는 이온 (길수록 세게)</li><li><i class="k-film"></i>웨이퍼·막</li>
+          </ul>
+        </div>
       </div>
     </section>
 
-    <!-- 3) 계통별 한두 문장 + 부품 패널 연결 (자세한 내용은 패널에) -->
     <div class="sec-read">
-      <h2 id="systems">계통마다 하는 일</h2>
-      <div class="sys-cards">
-        <article class="sys-card is-gas">
-          <h3><span class="sys-key is-gas" aria-hidden="true"></span>가스 계통</h3>
-          <p><strong>가스 박스</strong> 안에서 가스마다 MFC(질량 유량 제어기, 흐르는 가스의 양을 재며 맞추는 장치)와 밸브가 레시피대로 유량을 맞춥니다. 가스는 <strong>가스 라인</strong>을 지나 <strong>샤워헤드</strong>에서 웨이퍼 위로 고르게 퍼집니다.</p>
-          <p>챔버를 세정할 때는 <strong>RPS</strong>(원격 플라즈마 소스)에서 NF<sub>3</sub>를 분해해 만든 불소 라디칼이 챔버로 들어갑니다. RPS가 어디에 이어지는지는 장비마다 다릅니다 <span class="verify-tag">검증 필요</span>.</p>
-          <p class="sys-links"><a href="../pecvd.html#part=gas-box">가스 박스 패널</a><a href="../pecvd.html#part=showerhead">샤워헤드 패널</a><a href="../pecvd.html#part=pm">RPS (공정 챔버 패널)</a></p>
-        </article>
-        <article class="sys-card is-rf">
-          <h3><span class="sys-key is-rf" aria-hidden="true"></span>RF 계통</h3>
-          <p><strong>RF 제너레이터</strong>가 만든 고주파 전력이 <strong>매칭</strong>을 거쳐 샤워헤드(위 전극)로 들어가고, 접지된 히터(아래 전극)와의 사이에서 <a href="../../basics/plasma.html">플라즈마</a>가 켜집니다.</p>
-          <p>매칭은 전원과 플라즈마의 임피던스(교류에서 전류를 막는 정도)를 맞춰, 전력이 되돌아오지(반사) 않고 플라즈마로 들어가게 합니다.</p>
-          <p class="sys-links"><a href="../pecvd.html#part=rf-generator">RF 전원 장치 패널</a><a href="principle.html#steps">원리: 플라즈마 속 분해</a></p>
-        </article>
-        <article class="sys-card is-exh">
-          <h3><span class="sys-key is-exh" aria-hidden="true"></span>배기 계통</h3>
-          <p>히터 둘레의 <strong>펌핑 링</strong>이 가스를 모든 방향으로 고르게 빨아내고, <strong>스로틀 밸브</strong>가 열림 정도를 바꿔 챔버 압력을 목표값에 맞춥니다.</p>
-          <p>가스는 <strong>포어라인</strong>(챔버와 펌프를 잇는 배관)을 따라 아래층의 <strong>드라이 펌프</strong>로 가고, 마지막으로 <strong>스크러버</strong>에서 독성·가연성 가스가 처리됩니다. <a href="../../basics/vacuum.html">진공</a>을 만드는 것도, 압력을 맞추는 것도 이 길입니다.</p>
-          <p class="sys-links"><a href="../pecvd.html#part=pump">드라이 펌프 패널 (포어라인·스크러버)</a><a href="../pecvd.html#part=pm">펌핑 링·스로틀 밸브 (공정 챔버 패널)</a></p>
-        </article>
-        <article class="sys-card is-wafer">
-          <h3><span class="sys-key is-wafer" aria-hidden="true"></span>웨이퍼 계통</h3>
-          <p><strong>대기 쪽</strong>: FOUP(웨이퍼 운반 용기)와 EFEM(장비 전방 모듈)은 대기압입니다. EFEM의 대기 로봇이 웨이퍼를 꺼내 얼라이너로 방향을 맞춥니다.</p>
-          <p><strong>진공 쪽</strong>: LL(로드락)이 공기를 빼고 넣으며 대기와 진공을 잇는 문 역할을 하고, TM(트랜스퍼 모듈)의 진공 로봇이 웨이퍼를 PM(공정 챔버)에 넣습니다. PM 안에서는 리프트 핀이 웨이퍼를 받아 히터 위에 내려놓습니다.</p>
-          <p class="sys-links"><a href="../pecvd.html#part=foup">FOUP 패널</a><a href="../pecvd.html#part=efem">EFEM 패널</a><a href="../pecvd.html#part=loadlock">로드락 패널</a><a href="../pecvd.html#part=tm">트랜스퍼 모듈 패널</a></p>
-        </article>
+      <h2 id="summary">정리</h2>
+      <div class="sum-card">
+        <div class="sum-item is-wide" id="systems">
+          <h3>길마다 모듈과 부품 패널</h3>
+          <p>이름을 누르면 장비 페이지에서 그 부품 패널이 열립니다. <strong>대기 쪽</strong>(공기 중)과 <strong>진공 쪽</strong>은 로드락을 경계로 나뉩니다.</p>
+          <div class="hw-mods">
+            <div><p class="hw-mods-h">가스</p>
+              <p><a href="../pecvd.html#part=gas-box">가스 박스 (MFC·밸브)</a> <a href="../pecvd.html#part=showerhead">샤워헤드</a> <a href="../pecvd.html#part=pm">RPS (세정)</a></p></div>
+            <div><p class="hw-mods-h">RF</p>
+              <p><a href="../pecvd.html#part=rf-generator">RF 제너레이터</a> <a href="../pecvd.html#part=rf-match">매칭</a> <a href="../pecvd.html#part=showerhead">샤워헤드 (위 전극)</a></p></div>
+            <div><p class="hw-mods-h">배기</p>
+              <p><a href="../pecvd.html#part=pm">펌핑 링·스로틀 밸브</a> <a href="../pecvd.html#part=pump">드라이 펌프·포어라인·스크러버</a></p></div>
+            <div><p class="hw-mods-h">웨이퍼 · 대기 쪽 → 진공 쪽</p>
+              <p><a href="../pecvd.html#part=foup">FOUP</a> <a href="../pecvd.html#part=efem">EFEM</a> <a href="../pecvd.html#part=loadlock">LL 로드락</a> <a href="../pecvd.html#part=tm">TM 트랜스퍼 모듈</a> <a href="../pecvd.html#part=pm">PM 히터·리프트 핀</a></p></div>
+          </div>
+        </div>
+        <div class="sum-item" id="four-ways">
+          <h3>네 길과 점검</h3>
+          <ul>
+            <li><strong>가스</strong> — 유량·비율: 증착 속도, 막 조성, 샤워헤드 분포</li>
+            <li><strong>RF</strong> — 전력·반사 전력: 플라즈마 안정, 막 밀도·응력</li>
+            <li><strong>배기</strong> — 압력·흐름 쏠림: 균일도, 파티클</li>
+            <li><strong>웨이퍼</strong> — 위치·온도: 가장자리 두께, 이송 정지</li>
+          </ul>
+          <p>증상과 길의 연결은 경향입니다 <span class="verify-tag">검증 필요</span>. 점검 순서는 <a href="troubleshooting.html">문제와 점검</a>에서 이어집니다.</p>
+        </div>
+        <div class="sum-item" id="meet-sum">
+          <h3>공정 챔버 한 장 요약</h3>
+          <p><strong>위</strong> 샤워헤드 = 가스 + RF, <strong>아래</strong> 히터 = 웨이퍼 받침 + 접지 전극(이중 주파수면 LF 전극), <strong>옆</strong> 슬릿 밸브 = 웨이퍼 출입, <strong>둘레</strong> 펌핑 링 = 배기.</p>
+          <p>웨이퍼가 이 길들을 어떤 순서로 지나는지는 다음 섹션 <a href="flow.html">공정 흐름</a>에서 봅니다.</p>
+        </div>
+        <div class="sum-item is-wide" id="dual-table">
+          <h3>단일 · 이중 주파수 비교</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>구성</th><th>RF를 거는 곳</th><th>좋은 점</th><th>따져 볼 점</th></tr></thead>
+              <tbody>
+                <tr><td><strong>단일 주파수</strong></td><td>샤워헤드(HF), 히터는 접지</td><td>구성이 간단함</td><td>분해량과 이온 충돌 세기를 따로 조절하기 어려움 <span class="verify-tag">검증 필요</span></td></tr>
+                <tr><td><strong>이중 주파수</strong></td><td>샤워헤드(HF) + 히터(LF)</td><td>LF로 이온 충돌을 조절해 막 밀도·응력을 맞추는 데 씀 <span class="verify-tag">검증 필요</span></td><td>RF 전원·매칭이 둘이라 점검할 곳이 늘어남</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>공개 특허에는 LF를 샤워헤드 대신 히터에 걸면 샤워헤드 구멍 안의 이상 방전(할로 캐소드 효과)을 피해 결함을 줄일 수 있다는 설명이 있습니다(<a href="../pecvd.html#part=pm">공정 챔버 패널</a> 원리 ④, 출처는 패널 참고) <span class="verify-tag">검증 필요</span>. 변수로서의 차이는 <a href="parameters.html#dual-freq">공정변수: 단일·이중 주파수</a>에서 봅니다.</p>
+        </div>
       </div>
-
-      <h2 id="meet">네 길이 만나는 곳: 공정 챔버</h2>
-      <p>공정 챔버(PM) 하나를 위에서 아래로 보면 네 길이 겹칩니다. <strong>위</strong>에서는 가스(샤워헤드 구멍)와 RF(위 전극)가 같은 판으로 들어오고, <strong>옆</strong>의 슬릿 밸브로 웨이퍼가 들어와 <strong>아래</strong> 히터에 놓이며, 남은 가스는 히터 <strong>둘레</strong>를 돌아 아래 배기구로 빠집니다. 원리 페이지의 단면 그림이 바로 이 배치입니다.</p>
-      <p>그래서 막 두께가 웨이퍼 안에서 고르지 않을 때도 가스 분포(샤워헤드), 플라즈마 분포(RF·전극 간격), 배기 쏠림(펌핑 링), 웨이퍼 위치·온도(히터·리프트 핀) 중 어느 길의 문제인지 나눠 볼 수 있습니다 <span class="verify-tag">검증 필요</span>. 점검 순서는 "문제와 점검" 섹션에서 다룹니다.</p>
-
-      <h2 id="related">자세히 보기: 부품 패널</h2>
-      <p>장비 페이지의 분해 그림에서 해당 부품 설명 패널이 열린 채로 시작합니다.</p>
-      <ul class="related-links">
-        <li><a href="../pecvd.html#part=pm"><span class="related-name">공정 챔버 (PM)</span><span class="related-desc">히터·리프트 핀·펌핑 링·스로틀 밸브·RPS</span></a></li>
-        <li><a href="../pecvd.html#part=showerhead"><span class="related-name">샤워헤드</span><span class="related-desc">가스 분배판이자 위쪽 RF 전극</span></a></li>
-        <li><a href="../pecvd.html#part=gas-box"><span class="related-name">가스 박스</span><span class="related-desc">MFC·밸브로 가스 유량 제어</span></a></li>
-        <li><a href="../pecvd.html#part=rf-generator"><span class="related-name">RF 전원 장치</span><span class="related-desc">고주파 전력과 매칭</span></a></li>
-        <li><a href="../pecvd.html#part=pump"><span class="related-name">드라이 펌프</span><span class="related-desc">포어라인·스크러버까지 배기의 끝</span></a></li>
-        <li><a href="../pecvd.html#part=loadlock"><span class="related-name">로드락 (LL)</span><span class="related-desc">대기와 진공을 잇는 압력 전환 방</span></a></li>
-        <li><a href="../pecvd.html#part=tm"><span class="related-name">트랜스퍼 모듈 (TM)</span><span class="related-desc">진공 로봇과 슬릿 밸브</span></a></li>
-        <li><a href="../pecvd.html#part=efem"><span class="related-name">EFEM</span><span class="related-desc">대기 로봇·얼라이너</span></a></li>
-      </ul>
-      <p>웨이퍼가 이 길들을 어떤 순서로 지나는지는 다음 섹션 <a href="flow.html">공정 흐름</a>에서 애니메이션으로 봅니다.</p>
 
       <h2 id="page-sources">이 페이지의 출처</h2>
       <ul class="source-list">
         <li>Wikipedia, "Plasma-enhanced chemical vapor deposition" —
           <a href="https://en.wikipedia.org/wiki/Plasma-enhanced_chemical_vapor_deposition">https://en.wikipedia.org/wiki/Plasma-enhanced_chemical_vapor_deposition</a>
           (2026-11-22 확인, 원리 페이지와 같은 자료). 확인한 내용: 평행판 전극 사이에서 플라즈마를 만드는 구성.</li>
-        <li>일반 교과서 내용 — MFC 유량 제어, 임피던스 매칭, 스로틀 밸브 압력 제어, 로드락의 역할</li>
-        <li>이 사이트의 부품 패널 내용 — 공정 챔버·샤워헤드·가스 박스·RF 전원 장치·드라이 펌프·FOUP·EFEM·로드락·트랜스퍼 모듈 (각 패널의 출처 칸 참고)</li>
+        <li>일반 교과서 내용 — MFC 유량 제어, 임피던스 매칭, 스로틀 밸브 압력 제어, 로드락의 역할, 이중 주파수에서 저주파가 이온 충돌을 조절한다는 경향</li>
+        <li>이 사이트의 부품 패널 내용 — 공정 챔버(이중 주파수 구성·공개 특허 언급)·샤워헤드·가스 박스·RF 전원 장치·RF 매칭 박스·드라이 펌프·FOUP·EFEM·로드락·트랜스퍼 모듈 (각 패널의 출처 칸 참고)</li>
+        <li>계통도와 비교 그림은 연결 관계만 보여 주는 개념도이며 실제 장비 배치·속도가 아닙니다.</li>
       </ul>
     </div>
   </main>
 
-  <!-- 이전/다음 섹션 + 장비 페이지로 (js/sections.js가 채움) -->
   <nav class="sec-pager" data-sec-pager></nav>
 
   <footer><a href="../../index.html">← 목차로 돌아가기</a></footer>
@@ -126,6 +214,11 @@
   <script src="../../js/pages.js"></script>
   <script src="../../js/main.js"></script>
   <script src="../../js/sections.js"></script>
-  <script src="../../js/figs/hardware-map.js"></script>  <!-- 계통도 그리기·강조 -->
+  <script src="../../js/motion-pref.js"></script>                 <!-- 정지 화면 판정 -->
+  <script src="../../vendor/gsap/gsap.min.js"></script>            <!-- 시계 -->
+  <script src="../../vendor/gsap/ScrollTrigger.min.js"></script>   <!-- 스크롤 위치 → 단계 -->
+  <script src="../../js/sim/sx-engine.js"></script>               <!-- 단계 전환 + 자동 반복 재생 (공용) -->
+  <script src="../../js/figs/hardware-map.js"></script>           <!-- 계통도 그리기 (window.HwMap) -->
+  <script src="../../js/sim/pecvd-hw-sx.js"></script>             <!-- 계통도 단계 체험 + 비교 그림 -->
 </body>
 </html>

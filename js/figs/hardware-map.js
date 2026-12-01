@@ -36,7 +36,7 @@
                 desc: "전원과 플라즈마의 임피던스를 맞춰, 전력이 되돌아오지 않고 플라즈마로 잘 들어가게 합니다. RF 전원 장치 패널에서 함께 설명합니다." },
     sh:       { sys: "gas rf", name: "샤워헤드", sub: "가스 분배 · 위 전극", part: "showerhead",
                 desc: "가스 라인으로 온 가스를 작은 구멍들로 고르게 뿌리고, 동시에 RF가 걸리는 위쪽 전극입니다. 가스 계통과 RF 계통이 만나는 곳입니다." },
-    plasma:   { sys: "rf", name: "플라즈마", sub: "가스가 쪼개지는 곳", href: "principle.html#steps", glow: true,
+    plasma:   { sys: "rf", name: "플라즈마", sub: "가스가 쪼개지는 곳", href: "principle.html#plasma", glow: true,
                 desc: "샤워헤드와 히터 사이에서 켜지는 플라즈마. 원료 가스가 라디칼로 쪼개집니다. 원리 페이지의 단면 애니메이션으로 이어집니다." },
     heater:   { sys: "wafer", name: "웨이퍼 · 히터", sub: "서셉터 · 리프트 핀", part: "pm",
                 desc: "웨이퍼를 올려 데우는 받침대이자 아래쪽(접지) 전극. 리프트 핀이 웨이퍼를 들어 올려 로봇과 주고받습니다." },
@@ -257,6 +257,9 @@
     if ("ResizeObserver" in window) new ResizeObserver(render).observe(holder);
     else window.addEventListener("resize", render);
   }
+
+  // 다른 그림(PECVD 장비 구성 스크롤 체험 js/sim/pecvd-hw-sx.js)이 같은 계통도를 다시 쓰도록 내보냄
+  window.HwMap = { build, NODES, SYS, LAYOUTS };
 
   // data-sys 속성 선택자 "~="는 공백으로 나뉜 값 중 하나와 맞음 → 샤워헤드(gas rf)는 두 계통 모두에서 또렷
   document.addEventListener("DOMContentLoaded", () => {
