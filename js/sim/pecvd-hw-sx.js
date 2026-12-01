@@ -200,8 +200,12 @@
     if (still) root.classList.add("is-still");
   }
 
+  // 문제와 점검 페이지(js/sim/pecvd-trouble-sx.js)가 같은 계통도·흐름 점을 다시 쓰도록 내보냄
+  window.PecvdHwMap = { mountMap, drawDots, CHAINS, BEATS, FULL };
+
   document.addEventListener("DOMContentLoaded", () => {
-    document.querySelectorAll("[data-sx]").forEach(setupStory);
+    // 문제와 점검 페이지의 단계 체험([data-sx-trouble])은 자기 JS가 맡으므로 뺌
+    document.querySelectorAll("[data-sx]:not([data-sx-trouble])").forEach(setupStory);
     document.querySelectorAll("[data-dual]").forEach(setupDual);
   });
 })();

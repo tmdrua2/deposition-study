@@ -6,7 +6,11 @@
   <title>출처 | PECVD 장비 | LAYER BY LAYER · 증착 공정 노트</title>
   <link rel="stylesheet" href="../../css/style.css">
 </head>
-<!-- PECVD 섹션 하위 페이지 (07 출처). 공통 틀: 남색 머리(큰 제목) → 크림 본문 → 이전/다음 (js/sections.js) -->
+<!-- PECVD 섹션 하위 페이지 (07 출처) — 표준 형식 "자동 모음" (ALD 출처 페이지와 같은 틀)
+     내용은 직접 쓰지 않고 데이터에서 모음 (js/figs/collect.js → js/figs/sources-index.js, body의 data-equip="pecvd")
+       · 부품 패널: data/platform.js + data/pecvd.js 의 sources · [검증 필요]
+       · 하위 페이지·기초 페이지: data/pecvd-pages.js (node tools/collect-pages.js가 HTML에서 뽑음)
+     ① 한눈에 보기(숫자) ② 종류별 출처 ③ 페이지·패널별 출처 ④ [검증 필요] 모음(문장마다 원래 위치 링크) -->
 <body data-root="../../" data-process="cvd" class="page-stage sec-page" data-equip="pecvd" data-section="sources">
   <header id="site-header"></header>
 
@@ -50,8 +54,13 @@
       <p>종류별로 나눴습니다. <strong>공개 특허</strong>는 Google Patents에서 직접 열어 본 것, <strong>일반 교과서</strong>는 확인하지 않은 교과서 수준 지식의 주제, <strong>기타</strong>는 위키백과·시험기관 공개 글·일반 현장 지식입니다.</p>
       <div class="src-list" data-src-list></div>
 
+      <!-- 페이지·패널별 묶음 (ALD 출처 페이지와 같은 칸) -->
+      <h2 id="by-page">페이지·패널별 출처</h2>
+      <p>같은 출처를 "어디에서 썼나" 기준으로 묶었습니다. 누르면 그 페이지·패널에서 쓴 자료와 확인한 내용이 펼쳐집니다.</p>
+      <div class="vf src-bypage" data-src-bypage></div>
+
       <h2 id="verify">[검증 필요] 모음</h2>
-      <p>사이트 전체에서 <span class="verify-tag">검증 필요</span>를 붙인 문장을 모듈·페이지별로 모았습니다. 교과서와 대조해 확인했으면 "대조함"에 표시해 두세요(이 브라우저에 저장). 확인이 끝난 문장은 원래 위치에서 표시를 떼면 이 목록에서도 사라집니다.</p>
+      <p>PECVD 패널·페이지에서 <span class="verify-tag">검증 필요</span>를 붙인 문장을 모듈·페이지별로 모았습니다. "원래 위치 →"를 누르면 그 문장이 있는 단계·칸으로 갑니다. 교과서와 대조했으면 "대조함"에 표시해 두세요(이 브라우저에 저장). 확인이 끝난 문장은 원래 위치에서 표시를 떼면 이 목록에서도 사라집니다.</p>
       <div class="vf" data-verify-list></div>
     </div>
   </main>

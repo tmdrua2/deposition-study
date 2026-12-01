@@ -6,10 +6,16 @@
   <title>문제와 점검 | PECVD 장비 | LAYER BY LAYER · 증착 공정 노트</title>
   <link rel="stylesheet" href="../../css/style.css">
 </head>
-<!-- PECVD 섹션 하위 페이지 (05 문제와 점검). 공통 틀: 남색 머리(큰 제목) → 크림 본문 → 이전/다음 (js/sections.js)
-     장비 페이지 틀 규칙: 문제 하나당 <details> 하나, 안에 점검 순서 <ol>.
-     js/figs/trouble-flow.js가 위쪽에 "증상 고르기" 버튼을 만들고, 고른 증상의 흐름도만 펼침 (정지 화면이면 모두 펼침)
-     원인 후보의 "확인" 문장은 부품 패널(data/pecvd.js · data/platform.js의 issues)과 같게 유지할 것 -->
+<!-- PECVD 섹션 하위 페이지 (05 문제와 점검) — 표준 형식(기준: equipment/ald/troubleshooting.html)
+     ① 스크롤 단계 체험 [data-sx data-sx-trouble]: 네 칸 점검 틀 카드 4장 (한 곳만인가 → 갑자기인가 → 원인 나누기 → 조치)
+        가운데 고정 그림 = 장비 구성 페이지의 PECVD 계통도를 그대로 빌려 씀(hardware-map.js + pecvd-hw-sx.js의 PecvdHwMap)
+     ② 점검 게임 [data-tg]: 증상 → 한 챔버만/모든 챔버 → 갑자기/서서히 → 계통도 번호 고리 + 후보가 좁혀짐 → 조치 후 확인·예방
+        게임 내용은 아래 ③ 증상별 <details>에서 JS가 읽어 씀 (내용은 한 곳에만 씀)
+        후보 <li class="tf-cand">의 data-scope(one·all·any) · data-time(sudden·slow·any) · data-spot(계통도 자리) · data-sys(gas·rf·exh·wafer)
+     ③ 증상별 점검 순서 (장비 페이지 틀: 문제 하나당 <details>, 안에 점검 순서 <ol>)
+     원인 후보의 "확인" 문장은 부품 패널(data/pecvd.js · data/platform.js의 issues)과 같게 유지할 것
+     동작: js/sim/pecvd-trouble-sx.js (단계 전환·반복 재생은 js/sim/sx-engine.js)
+     움직임 줄이기·?still=1 → 단계마다 정지 그림 세로 나열, 게임은 그대로 누를 수 있음, 증상 목록은 모두 펼침 -->
 <body data-root="../../" data-process="cvd" class="page-stage sec-page" data-equip="pecvd" data-section="troubleshooting">
   <header id="site-header"></header>
 
@@ -20,39 +26,141 @@
       <a class="sec-back" href="../pecvd.html#sections">PECVD 장비로 돌아가기</a>
       <p class="sec-kicker"><span class="sec-kicker-no">05</span><span class="sec-kicker-of">/ 07</span><span class="sec-kicker-en">Troubleshooting</span></p>
       <h1 class="sec-title">문제와 점검</h1>
-      <p class="sec-lede">증상에서 출발해 범위 → 시점 → 원인 후보 → 확인 → 조치 순서로 좁혀 갑니다. 현장 CS 엔지니어가 머릿속으로 그리는 점검 흐름도입니다.</p>
+      <p class="sec-lede">부품부터 뜯어보지 않습니다. 범위 → 시점 → 원인 나누기 → 조치 순서로 의심할 곳을 좁힙니다. 위에서 현장 CS 엔지니어의 점검 틀을 익히고, 맨 아래 점검 게임에서 직접 좁혀 보세요.</p>
     </div>
     <nav class="sec-rail-wrap" aria-label="PECVD 섹션"><ol class="sec-rail" data-sec-rail></ol></nav>
   </section>
 
   <main class="sec-main">
-    <!-- 1) 공통 점검 틀 -->
-    <div class="sec-read">
-      <h2 id="frame">모든 문제에 쓰는 네 칸 점검 틀</h2>
-      <p>증상이 달라도 처음 몇 단계는 같습니다. 부품부터 뜯어보지 않고, 먼저 <em>범위와 시점</em>으로 의심할 곳을 좁힙니다.</p>
-      <ol class="tf-frame">
-        <li><strong>한 곳만인가?</strong> 한 챔버(PM)에서만 생기면 그 챔버의 부품, 여러 챔버에서 함께 생기면 함께 쓰는 것(레시피·가스 공급·이송 경로·측정 장비)을 봅니다.</li>
-        <li><strong>갑자기인가, 서서히인가?</strong> 갑자기 생겼으면 그 시점에 있었던 일(정비·부품 교체·세정·레시피 변경·알람)을, 서서히 나빠졌으면 쌓이거나 닳는 것(막 쌓임·막힘·마모·센서 드리프트)을 봅니다.</li>
-        <li><strong>원인 나누기</strong> — 가스·RF·배기·웨이퍼 중 어느 길의 문제인지(<a href="hardware.html#map">장비 구성의 계통도</a>), 로그와 측정 결과로 후보를 하나씩 지웁니다.</li>
-        <li><strong>조치와 확인</strong> — 고친 뒤 테스트 웨이퍼로 결과가 돌아왔는지 확인하고, 원인과 조치를 기록합니다.</li>
-      </ol>
-      <p>웨이퍼가 지나는 길은 <strong>진공 쪽</strong>(PM·TM·LL)과 <strong>대기 쪽</strong>(EFEM·FOUP)이 다릅니다. 파티클처럼 길 전체가 원인이 될 수 있는 문제는 두 쪽을 따로 나눠서 봅니다. 아래 흐름도는 대표적인 점검 순서이고, 실제 순서와 판단 기준은 장비·회사마다 다릅니다 <span class="verify-tag">검증 필요</span>.</p>
-    </div>
-
-    <!-- 2) 증상별 점검 흐름도 (남색 띠). 증상 고르기 버튼은 js/figs/trouble-flow.js가 .tf-pick에 만듦 -->
-    <section class="sec-band" aria-labelledby="troubleshooting">
+    <section class="sec-band sx-band" aria-labelledby="frame">
       <div class="sec-scrolly-bg" aria-hidden="true"><div class="sec-scrolly-glow"></div><div class="stage-reed"></div></div>
       <div class="sec-band-inner">
         <div class="sec-scrolly-head">
-          <h2 id="troubleshooting">문제와 점검 순서</h2>
-          <p>증상을 누르면 점검 흐름도가 펼쳐집니다. 원인 후보의 부품 이름을 누르면 장비 페이지에서 그 부품 패널이 열립니다.</p>
+          <h2 id="frame">모든 문제에 쓰는 네 칸 점검 틀</h2>
+          <p>증상이 달라도 처음 몇 단계는 같습니다. 스크롤하면 단계마다 <em>살펴볼 계통</em>이 계통도에서 켜지고, 고리가 의심할 부품을 가리킵니다. 대표적인 점검 순서이고, 실제 순서와 판단 기준은 장비·회사마다 다릅니다 <span class="verify-tag">검증 필요</span>.</p>
         </div>
 
-        <div class="tf-wrap" data-trouble>
-          <div class="tf-pick" role="group" aria-label="증상 고르기"></div>
+        <!-- ① 스크롤 단계 체험 -->
+        <div class="sx sx-tr" data-sx data-sx-trouble>
+          <div class="sx-steps" data-sx-steps>
+            <article class="sx-step" data-beat="0" id="scope">
+              <p class="sx-no"><b>1</b> / 4</p>
+              <h3>한 곳만인가?</h3>
+              <p><strong>한 챔버(PM)만</strong> 이상하면 그 챔버의 부품 — 히터·샤워헤드·간격·펌핑 링, 그 챔버로 가는 가스 라인(MFC)과 RF — 을 먼저 봅니다.</p>
+              <p><strong>여러 챔버</strong>에서 함께 생기면 함께 쓰는 것 — 레시피·가스 공급·이송 경로·측정 장비 — 을 봅니다.</p>
+              <details class="sx-note"><summary>메모: 비교 대상과 진공·대기 나누기</summary><div class="sx-note-body">
+                <p>같은 레시피를 쓰는 다른 PM이 정상이면 그것이 가장 좋은 기준입니다. 이상한 PM과 정상 PM의 로그(압력·스로틀 밸브 열림·유량·RF 반사 전력·매칭 튜닝 위치)를 나란히 놓고 다른 값을 찾습니다.</p>
+                <p>웨이퍼가 지나는 길은 <strong>진공 쪽</strong>(PM·TM·LL)과 <strong>대기 쪽</strong>(EFEM·FOUP)이 다릅니다. 파티클처럼 길 전체가 원인이 될 수 있는 문제는 두 쪽을 따로 나눠서 봅니다.</p>
+                <p class="sx-links"><a href="../pecvd.html#part=pm">공정 챔버 패널</a><a href="../pecvd.html#part=gas-box">가스 박스 패널</a><a href="hardware.html#map">장비 구성 계통도</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="1" id="timing">
+              <p class="sx-no"><b>2</b> / 4</p>
+              <h3>갑자기인가, 서서히인가?</h3>
+              <p><strong>갑자기</strong> 생겼으면 그 시점에 있었던 일 — 정비·부품 교체·세정·레시피 변경·알람 — 을 찾습니다.</p>
+              <p><strong>서서히</strong> 나빠졌으면 쌓이거나 닳는 것 — 막 쌓임·막힘·마모·센서 드리프트(시간이 지나며 값이 어긋남) — 을 봅니다.</p>
+              <details class="sx-note"><summary>메모: 기록이 시점을 알려 준다</summary><div class="sx-note-body">
+                <p>CS 엔지니어가 현장에서 먼저 여는 기록은 ① <strong>알람 기록</strong> ② <strong>최근 PM 이력</strong>(무엇을 언제 세정·교체했나) ③ <strong>레시피 변경 여부</strong>입니다. 여기에 마지막 RPS 세정 이후 처리 장 수를 더해 증상이 시작된 날짜와 맞춰 봅니다.</p>
+                <p>매칭 튜닝 위치나 스로틀 밸브 열림 값이 조금씩 한쪽 끝으로 움직이면 챔버 상태(쌓인 막·배기 막힘)가 변하고 있다는 신호일 수 있습니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p class="sx-links"><a href="../pecvd.html#part=rf-generator">RF 전원 장치 패널</a><a href="../pecvd.html#part=pm">공정 챔버 패널</a><a href="flow.html#clean">세정·시즈닝</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="2" id="split">
+              <p class="sx-no"><b>3</b> / 4</p>
+              <h3>원인 나누기: 어느 길의 문제인가</h3>
+              <p>장비를 <strong>가스 · RF · 배기 · 웨이퍼</strong> 네 길로 나누고(<a href="hardware.html#map">장비 구성의 계통도</a>), 로그와 측정 결과로 후보를 하나씩 지웁니다.</p>
+              <p>예: 굴절률이 벗어났다 → 가스(비율). 응력이 벗어났다 → RF(이온 충돌)와 온도. 한쪽 치우친 균일도 → 간격·평행, 펌핑 링.</p>
+              <details class="sx-note"><summary>메모: 무엇이 벗어났나로 변수를 거꾸로 찾기</summary><div class="sx-note-body">
+                <p>굴절률은 막 조성(실리콘과 질소의 비)을 따라가고, 응력은 이온 충돌을 따라갑니다. 그래서 막질 이상은 <a href="parameters.html#lab">공정변수</a>의 경향을 거꾸로 읽어 의심할 변수를 고릅니다.</p>
+                <p>변수는 서로 얽혀 있어서 하나를 고치면 다른 값이 움직일 수 있습니다(<a href="parameters.html#tradeoff">공정변수: 얽힘</a>).</p>
+                <p class="sx-links"><a href="../pecvd.html#part=gas-box">가스 박스 패널</a><a href="../pecvd.html#part=rf-generator">RF 전원 장치 패널</a><a href="parameters.html">공정변수</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="3" id="fix">
+              <p class="sx-no"><b>4</b> / 4</p>
+              <h3>조치와 확인</h3>
+              <p>고친 뒤 <strong>테스트 웨이퍼</strong>로 결과가 돌아왔는지 확인합니다. 같은 레시피의 다른 PM·이전 기록과 같은 수준인지 봅니다.</p>
+              <p>돌아온 것을 확인하고 생산을 다시 시작하며, 원인과 조치를 기록합니다.</p>
+              <details class="sx-note"><summary>메모: 챔버를 열었다면</summary><div class="sx-note-body">
+                <p>챔버를 열었다면 리크 체크(누설 점검)와 시즈닝(벽에 막을 얇게 다시 입혀 챔버 상태를 안정화)을 마친 뒤 확인합니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p>RF 쪽을 손으로 점검할 때는 전원 차단·잠금(LOTO) 뒤에 합니다. 같은 증상이 다시 나오면 고친 부품이 원인이 아니었을 수 있으니, 지운 후보와 남은 후보를 기록해 둡니다.</p>
+                <p class="sx-links"><a href="#game">아래 점검 게임</a><a href="flow.html">공정 흐름 (웨이퍼 경로)</a></p>
+              </div></details>
+            </article>
+          </div>
+
+          <div class="sx-stage-col">
+            <!-- class="hm" → 계통 강조 CSS(data-focus)를 계통도와 같이 씀 -->
+            <figure class="sx-stage hm" data-part-base="../pecvd.html#part=">
+              <div class="sx-top">
+                <div class="sx-where">
+                  <p class="sx-stage-name" data-sx-name aria-live="polite"></p>
+                  <ol class="sx-dots" data-sx-dots aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+                </div>
+                <p class="sx-zone hx-chip" data-sx-zone></p>
+              </div>
+              <div class="sx-svg-box hx-box" data-sx-svg></div>
+              <p class="sx-desc" data-sx-desc></p>
+              <figcaption class="sx-cap">
+                <ul class="scrolly-legend hx-legend" aria-label="그림 범례">
+                  <li><i class="sys-key is-gas"></i>가스</li><li><i class="sys-key is-rf"></i>RF</li><li><i class="sys-key is-exh"></i>배기</li><li><i class="sys-key is-wafer"></i>웨이퍼</li>
+                  <li><i class="k-mark"></i>의심할 부품</li>
+                </ul>
+                <p class="sx-cap-note">개념도: 장비 구성 페이지와 같은 계통도입니다. 위치·크기는 실제 비율이 아닙니다. 모듈을 누르면 부품 패널이 열립니다.</p>
+              </figcaption>
+            </figure>
+          </div>
+
+          <aside class="sx-notes-col" aria-label="보충 메모">
+            <div class="sx-notes"><div class="sx-note-live" data-sx-note aria-live="polite"></div></div>
+          </aside>
+        </div>
+
+        <!-- ② 점검 게임 -->
+        <div class="bn tg" data-tg id="game">
+          <div class="bn-head">
+            <h2 id="game-title">점검 게임: 후보를 좁혀 보세요</h2>
+            <p>고객사에서 증상을 알려 왔습니다. 증상 → 범위 → 시점을 차례로 고르면 계통도에 후보 부품이 번호 고리로 켜지고 목록이 좁혀집니다. 마지막에 조치 후 확인과 예방(PM 포인트)을 봅니다.</p>
+          </div>
+          <noscript><p class="tg-noscript">점검 게임은 스크립트가 켜져 있어야 동작합니다. 아래 "증상별 점검 순서"에 같은 내용이 모두 있습니다.</p></noscript>
+          <div class="tg-grid" hidden data-tg-ui>
+            <div class="bn-panel tg-ctl">
+              <div class="tg-q" data-tg-q="sym"><p class="tg-q-h"><b>1</b>어떤 증상인가요?</p>
+                <div class="tg-syms" data-tg-syms role="group" aria-label="증상 고르기"></div></div>
+              <div class="tg-q" data-tg-q="scope"><p class="tg-q-h"><b>2</b>어디서 생기나요?</p>
+                <div class="tg-opts" role="group" aria-label="범위 고르기">
+                  <button type="button" data-tg-scope="one" aria-pressed="false">한 챔버만</button>
+                  <button type="button" data-tg-scope="all" aria-pressed="false">모든 챔버</button>
+                </div></div>
+              <div class="tg-q" data-tg-q="time"><p class="tg-q-h"><b>3</b>언제부터인가요?</p>
+                <div class="tg-opts" role="group" aria-label="시점 고르기">
+                  <button type="button" data-tg-time="sudden" aria-pressed="false">갑자기</button>
+                  <button type="button" data-tg-time="slow" aria-pressed="false">서서히</button>
+                </div></div>
+              <button type="button" class="tg-reset" data-tg-reset>처음부터 다시</button>
+            </div>
+            <figure class="bn-panel tg-map">
+              <div class="tg-map-top">
+                <p class="tg-funnel" data-tg-funnel aria-live="polite"></p>
+              </div>
+              <div class="tg-svg hm tg-hm" data-tg-svg data-part-base="../pecvd.html#part="></div>
+              <figcaption class="tg-cap" data-tg-cap>번호 고리 = 아래 후보 번호. 켜진 계통 = 후보가 있는 길.</figcaption>
+            </figure>
+          </div>
+          <div class="tg-result" data-tg-result aria-live="polite" hidden></div>
+        </div>
+
+        <!-- ③ 증상별 점검 순서 (게임이 이 내용을 읽음) -->
+        <div class="tg-all">
+          <h2 id="troubleshooting">증상별 점검 순서</h2>
+          <p class="tg-all-lede">게임에서 본 내용을 증상마다 한 번에 펼쳐 봅니다. 원인 후보의 부품 이름을 누르면 장비 페이지에서 그 부품 패널이 열립니다. 후보 옆 작은 표시는 "어떤 범위·시점일 때 의심하나"입니다.</p>
+          <div class="tf-wrap" data-tf-all>
 
           <!-- ===================== A. 두께·균일도 ===================== -->
-          <details class="tf" id="tf-thickness">
+          <details class="tf" id="tf-thickness" data-tg-case>
             <summary><span class="tf-key">A</span><span class="tf-sum"><span class="tf-sum-name">막 두께 이상 · 균일도 나쁨</span><span class="tf-sum-hint">두께가 목표에서 벗어남, 웨이퍼 안 두께 차이가 큼</span></span></summary>
             <div class="tf-body">
               <div class="tf-ask">
@@ -86,40 +194,48 @@
                   <p class="tf-step-no">03 · 원인 후보 → 확인 → 조치</p>
                   <p class="tf-step-q">균일도 맵의 모양과 최근 PM·세정 이력을 함께 보고 좁힌다</p>
                   <ul class="tf-cands">
-                    <li class="tf-cand"><a class="tf-part" href="../pecvd.html#part=pm">샤워헤드–히터 간격·평행 <span>공정 챔버 패널</span></a>
+                    <li class="tf-cand" data-scope="one" data-time="sudden" data-spot="heater sh" data-sys="wafer gas"><a class="tf-part" href="../pecvd.html#part=pm">샤워헤드–히터 간격·평행 <span>공정 챔버 패널</span></a>
                       <p><b>확인</b> 한쪽 치우침 맵이면 가장 먼저 의심. 간격과 평행(레벨링)을 잰다</p>
                       <p><b>조치</b> 레벨링 다시 맞춘 뒤 테스트 웨이퍼 <span class="verify-tag">검증 필요</span></p></li>
-                    <li class="tf-cand"><a class="tf-part" href="../pecvd.html#part=pm">히터 온도 분포 <span>공정 챔버 패널</span></a>
+                    <li class="tf-cand" data-scope="one" data-time="any" data-spot="heater" data-sys="wafer"><a class="tf-part" href="../pecvd.html#part=pm">히터 온도 분포 <span>공정 챔버 패널</span></a>
                       <p><b>확인</b> 영역별 온도 읽음값과 열전대(온도 센서) 상태</p>
                       <p><b>조치</b> 센서·히터 점검, 필요하면 교체 <span class="verify-tag">검증 필요</span></p></li>
-                    <li class="tf-cand"><a class="tf-part" href="../pecvd.html#part=showerhead">샤워헤드 구멍 막힘 <span>샤워헤드 패널</span></a>
+                    <li class="tf-cand" data-scope="one" data-time="slow" data-spot="sh" data-sys="gas"><a class="tf-part" href="../pecvd.html#part=showerhead">샤워헤드 구멍 막힘 <span>샤워헤드 패널</span></a>
                       <p><b>확인</b> 얇아진 영역이 특정 구멍 영역과 겹치는지, 마지막 세정 이후 처리량, 떼어서 육안·빛 투과 검사 <span class="verify-tag">검증 필요</span></p>
                       <p><b>조치</b> 세정, 복구되지 않으면 샤워헤드 교체</p></li>
-                    <li class="tf-cand"><a class="tf-part" href="../pecvd.html#part=pm">펌핑 링 막힘 (배기 쏠림) <span>공정 챔버 패널</span></a>
+                    <li class="tf-cand" data-scope="one" data-time="slow" data-spot="ring throttle" data-sys="exh"><a class="tf-part" href="../pecvd.html#part=pm">펌핑 링 막힘 (배기 쏠림) <span>공정 챔버 패널</span></a>
                       <p><b>확인</b> 배기가 한쪽으로 쏠리지 않았는지, 스로틀 밸브 열림 값이 평소보다 많이 열려 있는지</p>
                       <p><b>조치</b> 펌핑 링·배기 경로의 쌓인 부산물 제거 <span class="verify-tag">검증 필요</span></p></li>
-                    <li class="tf-cand"><a class="tf-part" href="../pecvd.html#part=gas-box">MFC 유량 <span>가스 박스 패널</span></a>
+                    <li class="tf-cand" data-scope="one" data-time="slow" data-spot="gasbox" data-sys="gas"><a class="tf-part" href="../pecvd.html#part=gas-box">MFC 유량 <span>가스 박스 패널</span></a>
                       <p><b>확인</b> 표시값과 셋포인트(목표값) 차이, 밸브 구동 값 추이, 가스를 끈 상태의 영점, 유량 검증(압력 상승 속도로 실제 유량 재기) <span class="verify-tag">검증 필요</span></p>
                       <p><b>조치</b> MFC 보정 또는 교체 후 테스트 웨이퍼</p></li>
-                    <li class="tf-cand"><a class="tf-part" href="../pecvd.html#part=rf-generator">RF 반사 전력 <span>RF 전원 장치 패널</span></a>
+                    <li class="tf-cand" data-scope="any" data-time="any" data-spot="match" data-sys="rf"><a class="tf-part" href="../pecvd.html#part=rf-generator">RF 반사 전력 <span>RF 전원 장치 패널</span></a>
                       <p><b>확인</b> 반사 전력과 매칭 튜닝 위치가 평소와 다른지</p>
                       <p><b>조치</b> 다르면 <a href="#tf-plasma" data-tf-go="tf-plasma">C. 플라즈마 이상</a> 흐름으로</p></li>
-                    <li class="tf-cand"><a class="tf-part" href="../pecvd.html#part=pm">세정 직후 첫 몇 장만 다름 <span>공정 챔버 패널</span></a>
+                    <li class="tf-cand" data-scope="one" data-time="sudden" data-spot="rps" data-sys="gas"><a class="tf-part" href="../pecvd.html#part=pm">세정 직후 첫 몇 장만 다름 <span>공정 챔버 패널</span></a>
                       <p><b>확인</b> 시즈닝을 정해진 대로 했는지, 세정 종료 판정이 정상이었는지, 몇 장 뒤 평소 값으로 돌아오는지 <span class="verify-tag">검증 필요</span></p>
                       <p><b>조치</b> 시즈닝 레시피 확인, 같은 레시피의 다른 PM과 세정 직후 첫 장 비교</p></li>
+                    <li class="tf-cand" data-scope="all" data-time="any" data-spot="gasbox" data-sys="gas"><a class="tf-part" href="../pecvd.html#part=gas-box">공용 가스 공급 압력 <span>가스 박스 패널</span></a>
+                      <p><b>확인</b> 여러 PM이 함께 나빠졌다면 레귤레이터 공급 압력이 안정적인지, 같은 가스를 쓰는 PM끼리 비교 <span class="verify-tag">검증 필요</span></p>
+                      <p><b>조치</b> 공급 압력 원인 해결 후 PM마다 테스트 웨이퍼</p></li>
+                    <li class="tf-cand" data-scope="all" data-time="sudden" data-spot="" data-sys=""><a class="tf-part" href="../pecvd.html#part=pm">레시피 변경·측정 장비 <span>공정 챔버 패널</span></a>
+                      <p><b>확인</b> 여러 PM이 같은 날부터라면 레시피 변경 이력, 측정 장비 자체(같은 측정 장비로 잰 값인지)</p>
+                      <p><b>조치</b> 변경 전 레시피와 비교, 측정 장비를 기준 웨이퍼로 확인 <span class="verify-tag">검증 필요</span></p></li>
                   </ul>
                 </li>
-                <li class="tf-step" style="--i:3">
+                <li class="tf-step" style="--i:3" data-tg-final>
                   <p class="tf-step-no">04 · 조치 후 확인</p>
                   <p class="tf-step-q">테스트 웨이퍼로 두께·균일도를 다시 잰다</p>
                   <p class="tf-step-text">같은 레시피의 다른 PM과 비교해 평소 수준으로 돌아온 것을 확인한 뒤 생산을 다시 시작하고, 원인과 조치를 기록합니다.</p>
+                  <!-- 예방(PM 포인트): 게임 마지막 칸에도 나옴. 내용은 부품 패널 PM 포인트와 맞춤 -->
+                  <p class="tf-step-prevent"><b>예방 (PM 포인트)</b> 펌핑 링·배기 배관·스로틀 밸브의 부산물을 정해진 주기마다 청소하고, 같은 압력에서 스로틀 밸브 열림 값이 커지는지 추이를 봅니다. 샤워헤드는 세정 뒤 구멍·표면 상태를 점검하고, 장착할 때 히터와의 간격·평행을 확인합니다. MFC 영점·유량 검증도 주기적으로 합니다. 주기와 기준은 장비마다 다릅니다 <span class="verify-tag">검증 필요</span>. <a href="../pecvd.html#part=pm">공정 챔버 PM 포인트</a><a href="../pecvd.html#part=showerhead">샤워헤드 PM 포인트</a><a href="../pecvd.html#part=gas-box">가스 박스 PM 포인트</a></p>
                 </li>
               </ol>
             </div>
           </details>
 
           <!-- ===================== B. 파티클 ===================== -->
-          <details class="tf" id="tf-particle">
+          <details class="tf" id="tf-particle" data-tg-case>
             <summary><span class="tf-key">B</span><span class="tf-sum"><span class="tf-sum-name">파티클 증가</span><span class="tf-sum-hint">웨이퍼 위 입자·결함 수가 평소보다 많음</span></span></summary>
             <div class="tf-body">
               <div class="tf-ask">
@@ -153,43 +269,44 @@
                   <p class="tf-step-no">03 · 원인 후보 → 확인 → 조치</p>
                   <p class="tf-step-q">파티클이 몰리는 위치와 "어디를 거친 웨이퍼인지"로 좁힌다</p>
                   <ul class="tf-cands">
-                    <li class="tf-cand"><a class="tf-part" href="../pecvd.html#part=showerhead">벽·샤워헤드에 쌓인 막 벗겨짐 <span>샤워헤드 패널</span></a>
+                    <li class="tf-cand" data-scope="one" data-time="slow" data-spot="sh wall" data-sys="gas"><a class="tf-part" href="../pecvd.html#part=showerhead">벽·샤워헤드에 쌓인 막 벗겨짐 <span>샤워헤드 패널</span></a>
                       <p><b>확인</b> 마지막 RPS 세정 이후 처리량 — 벽·샤워헤드에 쌓인 막이 벗겨지는지</p>
                       <p><b>조치</b> RPS 세정, 세정 주기 조정 <span class="verify-tag">검증 필요</span></p></li>
-                    <li class="tf-cand"><a class="tf-part" href="parameters.html#lab">기체 속 반응 조건 <span>공정변수 페이지</span></a>
+                    <li class="tf-cand" data-scope="any" data-time="any" data-spot="plasma" data-sys="gas rf"><a class="tf-part" href="parameters.html#lab">기체 속 반응 조건 <span>공정변수 페이지</span></a>
                       <p><b>확인</b> 압력·전력 조건이 기체 속 반응으로 파티클이 생기기 쉬운 쪽인지, 레시피와 같은지</p>
                       <p><b>조치</b> 레시피 값, 스로틀 밸브·MFC 실제값 점검</p></li>
-                    <li class="tf-cand"><a class="tf-part" href="../pecvd.html#part=pm">리프트 핀·이송 긁힘 <span>공정 챔버 패널</span></a>
+                    <li class="tf-cand" data-scope="one" data-time="slow" data-spot="heater" data-sys="wafer"><a class="tf-part" href="../pecvd.html#part=pm">리프트 핀·이송 긁힘 <span>공정 챔버 패널</span></a>
                       <p><b>확인</b> 리프트 핀·웨이퍼 이송 중 긁힘, 웨이퍼 뒷면 상태</p>
                       <p><b>조치</b> 핀 높이·끝 마모 점검, 필요하면 교체 <span class="verify-tag">검증 필요</span></p></li>
-                    <li class="tf-cand"><a class="tf-part" href="../pecvd.html#part=pm">슬릿 밸브·뚜껑 오링 <span>공정 챔버 패널</span></a>
+                    <li class="tf-cand" data-scope="one" data-time="any" data-spot="slit" data-sys="wafer"><a class="tf-part" href="../pecvd.html#part=pm">슬릿 밸브·뚜껑 오링 <span>공정 챔버 패널</span></a>
                       <p><b>확인</b> 오링 마모, 여닫을 때 닿는 면</p>
                       <p><b>조치</b> 오링 교체 뒤 리크 체크(누설 점검)</p></li>
-                    <li class="tf-cand"><a class="tf-part" href="../pecvd.html#part=tm">진공 쪽 이송: TM <span>트랜스퍼 모듈 패널</span></a>
+                    <li class="tf-cand" data-scope="all" data-time="any" data-spot="tm" data-sys="wafer"><a class="tf-part" href="../pecvd.html#part=tm">진공 쪽 이송: TM <span>트랜스퍼 모듈 패널</span></a>
                       <p><b>확인</b> TM에 들어갔다 나오기만 한 웨이퍼로 재서 이송 탓인지 공정 탓인지 나눔, 블레이드 패드 오염</p>
                       <p><b>조치</b> 블레이드 패드·표면 청소, 슬릿 밸브 오링 점검</p></li>
-                    <li class="tf-cand"><a class="tf-part" href="../pecvd.html#part=loadlock">진공 쪽 이송: LL <span>로드락 패널</span></a>
+                    <li class="tf-cand" data-scope="all" data-time="sudden" data-spot="ll" data-sys="wafer"><a class="tf-part" href="../pecvd.html#part=loadlock">진공 쪽 이송: LL <span>로드락 패널</span></a>
                       <p><b>확인</b> LL을 거치기만 한 웨이퍼로 확인, 벤트·펌핑 속도 설정, 벤트 N<sub>2</sub> 필터·디퓨저</p>
                       <p><b>조치</b> 속도 설정 복구, LL 바닥·선반 청소</p></li>
-                    <li class="tf-cand"><a class="tf-part" href="../pecvd.html#part=efem">대기 쪽: EFEM <span>EFEM 패널</span></a>
+                    <li class="tf-cand" data-scope="all" data-time="any" data-spot="efem" data-sys="wafer"><a class="tf-part" href="../pecvd.html#part=efem">대기 쪽: EFEM <span>EFEM 패널</span></a>
                       <p><b>확인</b> EFEM만 돌린 웨이퍼로 확인, EFEM 내부 차압(양압), FFU 팬·필터</p>
                       <p><b>조치</b> 멈춘 팬·막힌 필터 교체, 문·패널 닫힘 확인</p></li>
-                    <li class="tf-cand"><a class="tf-part" href="../pecvd.html#part=gas-box">가스 라인 <span>가스 박스 패널</span></a>
+                    <li class="tf-cand" data-scope="all" data-time="sudden" data-spot="gasbox gasline" data-sys="gas"><a class="tf-part" href="../pecvd.html#part=gas-box">가스 라인 <span>가스 박스 패널</span></a>
                       <p><b>확인</b> 특정 가스를 켤 때만 늘어나는지(가스 스틱을 하나씩 좁혀 감), 필터 앞뒤 압력 차이, 배관 작업 뒤 퍼지</p>
                       <p><b>조치</b> 필터 교체, 충분히 퍼지</p></li>
                   </ul>
                 </li>
-                <li class="tf-step" style="--i:3">
+                <li class="tf-step" style="--i:3" data-tg-final>
                   <p class="tf-step-no">04 · 조치 후 확인</p>
                   <p class="tf-step-q">파티클 측정용 웨이퍼로 다시 잰다</p>
                   <p class="tf-step-text">장비에 넣기 전과 뒤를 비교해 늘어난 양을 확인합니다. 챔버를 열었다면 리크 체크와 시즈닝을 마친 뒤 확인합니다 <span class="verify-tag">검증 필요</span>. 아킹 흔적이 보이면 <a href="#tf-plasma" data-tf-go="tf-plasma">C. 플라즈마 이상</a>도 함께 봅니다.</p>
+                  <p class="tf-step-prevent"><b>예방 (PM 포인트)</b> 정해진 주기마다 RPS 세정 뒤 시즈닝을 하고 <span class="verify-tag">검증 필요</span>, 슬릿 밸브·뚜껑 오링은 교체 뒤 리크 체크를 합니다. 리프트 핀 마모를 점검하고, 가스 라인 필터는 교체 주기를 관리하며 부품 교체 뒤에는 퍼지 → 리크 체크 → 가스 재공급 순서를 지킵니다. <a href="../pecvd.html#part=pm">공정 챔버 PM 포인트</a><a href="../pecvd.html#part=gas-box">가스 박스 PM 포인트</a></p>
                 </li>
               </ol>
             </div>
           </details>
 
           <!-- ===================== C. 플라즈마 ===================== -->
-          <details class="tf" id="tf-plasma">
+          <details class="tf" id="tf-plasma" data-tg-case>
             <summary><span class="tf-key">C</span><span class="tf-sum"><span class="tf-sum-name">플라즈마 이상</span><span class="tf-sum-hint">점화 실패 · 반사 전력 높음 · 아킹(불꽃 방전)</span></span></summary>
             <div class="tf-body">
               <div class="tf-ask">
@@ -215,57 +332,58 @@
                 <li class="tf-step" style="--i:1">
                   <p class="tf-step-no">02 · 시점</p>
                   <p class="tf-step-q">언제 나는가, 갑자기인가 서서히인가</p>
-                  <div class="tf-branch is-three">
-                    <p><strong>점화 순간</strong> → 점화 단계의 압력·가스, 매칭 시작 위치(프리셋) <span class="verify-tag">검증 필요</span></p>
-                    <p><strong>공정 중간 · 특정 단계</strong> → 그 단계의 압력·가스 변화, 챔버 안 쌓인 막</p>
-                    <p><strong>갑자기 / 서서히</strong> → 갑자기: 부품 교체 뒤 체결·정합 범위 / 서서히: 튜닝 위치가 조금씩 끝으로 움직임(챔버 상태 변화)</p>
+                  <div class="tf-branch">
+                    <p><strong>갑자기</strong> → 부품 교체 뒤 체결·정합 범위</p>
+                    <p><strong>서서히</strong> → 튜닝 위치가 조금씩 끝으로 움직임(챔버 상태 변화)</p>
                   </div>
+                  <p class="tf-step-text"><strong>점화 순간</strong>이면 점화 단계의 압력·가스, 매칭 시작 위치(프리셋) <span class="verify-tag">검증 필요</span> · <strong>공정 중간·특정 단계</strong>면 그 단계의 압력·가스 변화, 챔버 안 쌓인 막을 봅니다.</p>
                 </li>
                 <li class="tf-step" style="--i:2">
                   <p class="tf-step-no">03 · 원인 후보 → 확인 → 조치</p>
                   <p class="tf-step-q">챔버 조건 → RF 연결 → 챔버 안 → 마지막에 RF 장치 자체 순서로</p>
                   <ul class="tf-cands">
-                    <li class="tf-cand"><a class="tf-part" href="../pecvd.html#part=gas-box">압력·가스 조건 <span>가스 박스 패널</span></a>
+                    <li class="tf-cand" data-scope="any" data-time="any" data-spot="gasbox throttle" data-sys="gas exh"><a class="tf-part" href="../pecvd.html#part=gas-box">압력·가스 조건 <span>가스 박스 패널</span></a>
                       <p class="tf-tags"><i>점화 실패</i><i>반사 전력</i><i>아킹</i></p>
                       <p><b>확인</b> 압력·가스 유량이 레시피대로인지 — 챔버 조건이 바뀌면 플라즈마 임피던스가 바뀜</p>
                       <p><b>조치</b> 압력(스로틀 밸브)·유량(MFC) 쪽 원인부터 해결</p></li>
-                    <li class="tf-cand"><a class="tf-part" href="../pecvd.html#part=rf-generator">매칭 튜닝 위치 <span>RF 전원 장치 패널</span></a>
+                    <li class="tf-cand" data-scope="one" data-time="slow" data-spot="match" data-sys="rf"><a class="tf-part" href="../pecvd.html#part=rf-generator">매칭 튜닝 위치 <span>RF 전원 장치 패널</span></a>
                       <p class="tf-tags"><i>반사 전력</i><i>점화 실패</i></p>
                       <p><b>확인</b> 커패시터 위치가 평소 값·다른 PM과 비교해 끝에 붙어 있는지(정합 범위를 벗어남), 왔다 갔다 하는지(헌팅)</p>
                       <p><b>조치</b> 끝에 붙었으면 챔버 조건 변화부터, 헌팅이면 플라즈마 안정성·튜닝 속도 설정, 모터·커패시터 구동 점검</p></li>
-                    <li class="tf-cand"><a class="tf-part" href="../pecvd.html#part=rf-generator">RF 케이블·커넥터 <span>RF 전원 장치 패널</span></a>
+                    <li class="tf-cand" data-scope="one" data-time="sudden" data-spot="rfcable" data-sys="rf"><a class="tf-part" href="../pecvd.html#part=rf-generator">RF 케이블·커넥터 <span>RF 전원 장치 패널</span></a>
                       <p class="tf-tags"><i>점화 실패</i><i>반사 전력</i></p>
                       <p><b>확인</b> 케이블·커넥터 체결, 매칭 박스와 전극 연결부의 풀림·탄 흔적</p>
                       <p><b>조치</b> 다시 체결하거나 교체</p></li>
-                    <li class="tf-cand"><a class="tf-part" href="../pecvd.html#part=rf-generator">제너레이터 출력·인터록 <span>RF 전원 장치 패널</span></a>
+                    <li class="tf-cand" data-scope="one" data-time="sudden" data-spot="rfgen" data-sys="rf"><a class="tf-part" href="../pecvd.html#part=rf-generator">제너레이터 출력·인터록 <span>RF 전원 장치 패널</span></a>
                       <p class="tf-tags"><i>점화 실패</i></p>
                       <p><b>확인</b> 제너레이터가 실제로 포워드 전력을 내보냈는지, 인터록(뚜껑·냉각수 등)으로 막히지 않았는지</p>
                       <p><b>조치</b> 인터록이 걸린 원인부터 해결</p></li>
-                    <li class="tf-cand"><a class="tf-part" href="../pecvd.html#part=showerhead">샤워헤드 구멍·가장자리 아킹 <span>샤워헤드 패널</span></a>
+                    <li class="tf-cand" data-scope="one" data-time="slow" data-spot="sh" data-sys="rf gas"><a class="tf-part" href="../pecvd.html#part=showerhead">샤워헤드 구멍·가장자리 아킹 <span>샤워헤드 패널</span></a>
                       <p class="tf-tags"><i>아킹</i><i>반사 전력</i></p>
                       <p><b>확인</b> 반사 전력·전압 로그에 순간적으로 튀는 값, 구멍 가장자리 변색·침식, 파티클·결함 증가 시점과 겹치는지</p>
                       <p><b>조치</b> 세정, 침식이 심하면 교체 <span class="verify-tag">검증 필요</span></p></li>
-                    <li class="tf-cand"><a class="tf-part" href="../pecvd.html#part=pm">쌓인 막·이물, 접지 경로 <span>공정 챔버 패널</span></a>
+                    <li class="tf-cand" data-scope="one" data-time="slow" data-spot="wall heater" data-sys="rf wafer"><a class="tf-part" href="../pecvd.html#part=pm">쌓인 막·이물, 접지 경로 <span>공정 챔버 패널</span></a>
                       <p class="tf-tags"><i>아킹</i><i>반사 전력</i></p>
                       <p><b>확인</b> 세정 주기, 벽·샤워헤드에서 벗겨진 날카로운 이물, 히터 쪽 접지 경로 <span class="verify-tag">검증 필요</span></p>
                       <p><b>조치</b> RPS 세정, 세정 주기 조정</p></li>
-                    <li class="tf-cand"><a class="tf-part" href="../pecvd.html#part=rf-generator">매칭·제너레이터 자체 <span>RF 전원 장치 패널</span></a>
+                    <li class="tf-cand" data-scope="one" data-time="any" data-spot="match rfgen" data-sys="rf"><a class="tf-part" href="../pecvd.html#part=rf-generator">매칭·제너레이터 자체 <span>RF 전원 장치 패널</span></a>
                       <p class="tf-tags"><i>마지막에</i></p>
                       <p><b>확인</b> 위의 것을 모두 확인한 뒤에도 남으면</p>
                       <p><b>조치</b> 매칭 네트워크 부품(커패시터·모터)이나 제너레이터를 교체 시험으로 좁힘</p></li>
                   </ul>
                 </li>
-                <li class="tf-step" style="--i:3">
+                <li class="tf-step" style="--i:3" data-tg-final>
                   <p class="tf-step-no">04 · 조치 후 확인</p>
                   <p class="tf-step-q">점화·반사 전력·튜닝 위치가 평소 범위인지 본다</p>
                   <p class="tf-step-text">테스트 레시피로 점화가 바로 되는지, 반사 전력이 평소처럼 낮은지, 튜닝 위치가 평소 범위에 있는지 확인한 뒤 테스트 웨이퍼로 두께와 결함을 봅니다.</p>
+                  <p class="tf-step-prevent"><b>예방 (PM 포인트)</b> RF 케이블·커넥터·매칭 박스 연결부의 체결과 탄 흔적을 점검하고, 매칭 튜닝 위치 기록을 관리해 평소 값에서 벗어나는 추이를 미리 봅니다. 제너레이터 출력 보정과 냉각 상태도 확인합니다 <span class="verify-tag">검증 필요</span>. 작업 전에는 전원 차단·잠금(LOTO)을 합니다. <a href="../pecvd.html#part=rf-generator">RF 전원 장치 PM 포인트</a><a href="../pecvd.html#part=showerhead">샤워헤드 PM 포인트</a></p>
                 </li>
               </ol>
             </div>
           </details>
 
           <!-- ===================== D. 막질 ===================== -->
-          <details class="tf" id="tf-film">
+          <details class="tf" id="tf-film" data-tg-case>
             <summary><span class="tf-key">D</span><span class="tf-sum"><span class="tf-sum-name">막질 이상</span><span class="tf-sum-hint">굴절률이나 막 응력이 기준에서 벗어남</span></span></summary>
             <div class="tf-body">
               <div class="tf-ask">
@@ -299,57 +417,86 @@
                   <p class="tf-step-no">03 · 원인 후보 → 확인 → 조치</p>
                   <p class="tf-step-q">"무엇이 벗어났나"로 변수를 거꾸로 찾는다 (<a href="parameters.html#lab">공정변수</a>의 경향)</p>
                   <ul class="tf-cands">
-                    <li class="tf-cand"><a class="tf-part" href="../pecvd.html#part=gas-box">굴절률 → 가스 비율 (MFC) <span>가스 박스 패널</span></a>
+                    <li class="tf-cand" data-scope="any" data-time="any" data-spot="gasbox" data-sys="gas"><a class="tf-part" href="../pecvd.html#part=gas-box">굴절률 → 가스 비율 (MFC) <span>가스 박스 패널</span></a>
                       <p class="tf-tags"><i>굴절률</i></p>
                       <p><b>확인</b> 굴절률은 막 조성(실리콘과 질소의 비)을 따라감 → 원료 가스마다 MFC 표시값과 셋포인트, 영점, 유량 검증</p>
                       <p><b>조치</b> MFC 보정 또는 교체</p></li>
-                    <li class="tf-cand"><a class="tf-part" href="../pecvd.html#part=rf-generator">응력 → RF 전력·저주파 비율 <span>RF 전원 장치 패널</span></a>
+                    <li class="tf-cand" data-scope="one" data-time="any" data-spot="rfgen match" data-sys="rf"><a class="tf-part" href="../pecvd.html#part=rf-generator">응력 → RF 전력·저주파 비율 <span>RF 전원 장치 패널</span></a>
                       <p class="tf-tags"><i>응력</i></p>
                       <p><b>확인</b> 응력은 이온 충돌을 따라감 → 실제로 들어간 전력(포워드 − 반사), 제너레이터 출력 보정, 매칭 상태 <span class="verify-tag">검증 필요</span></p>
                       <p><b>조치</b> 출력 보정, 매칭 점검</p></li>
-                    <li class="tf-cand"><a class="tf-part" href="../pecvd.html#part=pm">응력·수소·밀도 → 히터 온도 <span>공정 챔버 패널</span></a>
+                    <li class="tf-cand" data-scope="one" data-time="any" data-spot="heater" data-sys="wafer"><a class="tf-part" href="../pecvd.html#part=pm">응력·수소·밀도 → 히터 온도 <span>공정 챔버 패널</span></a>
                       <p class="tf-tags"><i>응력</i><i>굴절률</i></p>
                       <p><b>확인</b> 영역별 온도 읽음값과 열전대 상태</p>
                       <p><b>조치</b> 센서·히터 점검, 필요하면 교체 <span class="verify-tag">검증 필요</span></p></li>
-                    <li class="tf-cand"><a class="tf-part" href="../pecvd.html#part=pm">압력 → 스로틀 밸브·압력계 <span>공정 챔버 패널</span></a>
+                    <li class="tf-cand" data-scope="one" data-time="slow" data-spot="throttle" data-sys="exh"><a class="tf-part" href="../pecvd.html#part=pm">압력 → 스로틀 밸브·압력계 <span>공정 챔버 패널</span></a>
                       <p class="tf-tags"><i>응력</i></p>
                       <p><b>확인</b> 스로틀 밸브 열림 값 추이, 압력계 영점</p>
                       <p><b>조치</b> 압력계 보정, 배기 쪽 막힘 해결</p></li>
-                    <li class="tf-cand"><a class="tf-part" href="../pecvd.html#part=pm">세정 직후 첫 몇 장만 <span>공정 챔버 패널</span></a>
+                    <li class="tf-cand" data-scope="one" data-time="sudden" data-spot="rps" data-sys="gas"><a class="tf-part" href="../pecvd.html#part=pm">세정 직후 첫 몇 장만 <span>공정 챔버 패널</span></a>
                       <p class="tf-tags"><i>둘 다</i></p>
                       <p><b>확인</b> 시즈닝을 정해진 대로 했는지, 몇 장 뒤 평소 값으로 돌아오는지 <span class="verify-tag">검증 필요</span></p>
                       <p><b>조치</b> 시즈닝 레시피 확인</p></li>
+                    <li class="tf-cand" data-scope="all" data-time="sudden" data-spot="" data-sys=""><a class="tf-part" href="../pecvd.html#part=pm">레시피 변경·측정 장비 <span>공정 챔버 패널</span></a>
+                      <p class="tf-tags"><i>둘 다</i></p>
+                      <p><b>확인</b> 여러 PM이 같은 날부터라면 레시피 변경 이력, 측정 장비 자체(같은 측정 장비로 잰 값인지)</p>
+                      <p><b>조치</b> 변경 전 레시피와 비교, 측정 장비를 기준 웨이퍼로 확인 <span class="verify-tag">검증 필요</span></p></li>
                   </ul>
                 </li>
-                <li class="tf-step" style="--i:3">
+                <li class="tf-step" style="--i:3" data-tg-final>
                   <p class="tf-step-no">04 · 조치 후 확인</p>
                   <p class="tf-step-q">굴절률·응력·두께를 함께 다시 잰다</p>
                   <p class="tf-step-text">변수는 서로 얽혀 있어서 하나를 고치면 다른 값이 움직일 수 있습니다(<a href="parameters.html#tradeoff">공정변수: 얽힘</a>). 다른 PM과 비교해 함께 기준 안에 들어온 것을 확인합니다.</p>
+                  <p class="tf-step-prevent"><b>예방 (PM 포인트)</b> MFC 영점·유량 검증을 주기적으로 하고 벗어나면 보정·교체합니다. 제너레이터 출력 보정(설정 전력과 실제 전력 일치)과 히터 온도 센서 상태를 확인하고 <span class="verify-tag">검증 필요</span>, RPS 세정 뒤에는 시즈닝을 정해진 대로 합니다. <a href="../pecvd.html#part=gas-box">가스 박스 PM 포인트</a><a href="../pecvd.html#part=rf-generator">RF 전원 장치 PM 포인트</a><a href="../pecvd.html#part=pm">공정 챔버 PM 포인트</a></p>
                 </li>
               </ol>
             </div>
           </details>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 3) 관련 패널·페이지 -->
     <div class="sec-read">
-      <h2 id="related">자세히 보기: 부품 패널</h2>
-      <p>각 부품 패널의 "자주 생기는 문제"에 부품 하나 기준의 점검 순서가 더 자세히 있습니다. 위 흐름도는 그 내용을 증상 기준으로 다시 묶은 것입니다.</p>
-      <ul class="related-links">
-        <li><a href="../pecvd.html#part=pm"><span class="related-name">공정 챔버 (PM)</span><span class="related-desc">균일도·파티클·압력·플라즈마·세정 직후·이송 에러</span></a></li>
-        <li><a href="../pecvd.html#part=showerhead"><span class="related-name">샤워헤드</span><span class="related-desc">구멍 막힘·구멍 안 아킹·표면 막 벗겨짐</span></a></li>
-        <li><a href="../pecvd.html#part=rf-generator"><span class="related-name">RF 전원 장치</span><span class="related-desc">반사 전력·아킹·점화 실패·정합 안 잡힘</span></a></li>
-        <li><a href="../pecvd.html#part=gas-box"><span class="related-name">가스 박스</span><span class="related-desc">MFC 드리프트·밸브 누설·가스 라인 파티클</span></a></li>
-        <li><a href="../pecvd.html#part=pump"><span class="related-name">드라이 펌프</span><span class="related-desc">펌프 다운 지연·트립·포어라인 막힘</span></a></li>
-        <li><a href="../pecvd.html#part=loadlock"><span class="related-name">로드락 · 트랜스퍼 모듈</span><span class="related-desc">벤트·이송 중 파티클 (진공 쪽)</span></a></li>
-      </ul>
-      <p>면접에서 이 흐름을 말로 설명하는 연습은 다음 섹션 <a href="interview.html">면접 질문</a>에서 합니다.</p>
+      <h2 id="summary">정리</h2>
+      <div class="sum-card">
+        <div class="sum-item">
+          <h3>네 칸 점검 틀</h3>
+          <ol>
+            <li><strong>한 곳만인가</strong> — 한 챔버면 그 챔버, 여러 챔버면 함께 쓰는 것</li>
+            <li><strong>갑자기인가</strong> — 갑자기면 그때 바뀐 것, 서서히면 쌓이고 닳는 것</li>
+            <li><strong>원인 나누기</strong> — 가스·RF·배기·웨이퍼 중 어느 길인지</li>
+            <li><strong>조치와 확인</strong> — 테스트 웨이퍼로 확인하고 기록</li>
+          </ol>
+        </div>
+        <div class="sum-item">
+          <h3>PECVD에서 자주 보는 짝</h3>
+          <ul>
+            <li><strong>한쪽 치우친 균일도</strong> → 샤워헤드–히터 간격·평행, 펌핑 링</li>
+            <li><strong>굴절률</strong> → 가스 비율(MFC) / <strong>응력</strong> → RF·이온 충돌·온도</li>
+            <li><strong>파티클</strong> → 벽·샤워헤드 막 벗겨짐, 이송 길(진공 쪽·대기 쪽 나눠서)</li>
+            <li><strong>반사 전력·아킹</strong> → 챔버 조건 → RF 연결 → 챔버 안 → RF 장치</li>
+          </ul>
+          <p>경향이며 장비마다 다릅니다 <span class="verify-tag">검증 필요</span>.</p>
+        </div>
+        <div class="sum-item is-wide">
+          <h3 id="related">자세히 보기: 부품 패널</h3>
+          <p>각 부품 패널의 "자주 생기는 문제"에 부품 하나 기준의 점검 순서가 더 자세히 있습니다. 위 점검 순서는 그 내용을 증상 기준으로 다시 묶은 것입니다.</p>
+          <ul class="related-links">
+            <li><a href="../pecvd.html#part=pm"><span class="related-name">공정 챔버 (PM)</span><span class="related-desc">균일도·파티클·압력·플라즈마·세정 직후·이송 에러</span></a></li>
+            <li><a href="../pecvd.html#part=showerhead"><span class="related-name">샤워헤드</span><span class="related-desc">구멍 막힘·구멍 안 아킹·표면 막 벗겨짐</span></a></li>
+            <li><a href="../pecvd.html#part=rf-generator"><span class="related-name">RF 전원 장치</span><span class="related-desc">반사 전력·아킹·점화 실패·정합 안 잡힘</span></a></li>
+            <li><a href="../pecvd.html#part=gas-box"><span class="related-name">가스 박스</span><span class="related-desc">MFC 드리프트·밸브 누설·가스 라인 파티클</span></a></li>
+            <li><a href="../pecvd.html#part=pump"><span class="related-name">드라이 펌프</span><span class="related-desc">펌프 다운 지연·트립·포어라인 막힘</span></a></li>
+            <li><a href="../pecvd.html#part=loadlock"><span class="related-name">로드락 · 트랜스퍼 모듈</span><span class="related-desc">벤트·이송 중 파티클 (진공 쪽)</span></a></li>
+          </ul>
+          <p>면접에서 이 흐름을 말로 설명하는 연습은 다음 섹션 <a href="interview.html">면접 질문</a>에서 합니다.</p>
+        </div>
+      </div>
 
       <h2 id="page-sources">이 페이지의 출처</h2>
       <ul class="source-list">
-        <li>이 사이트의 부품 패널 내용 — 공정 챔버·샤워헤드·가스 박스·RF 전원 장치·드라이 펌프·로드락·트랜스퍼 모듈·EFEM의 "자주 생기는 문제" (각 패널의 출처 칸 참고). 흐름도의 "확인" 문장은 이 내용을 증상별로 다시 묶은 것</li>
+        <li>이 사이트의 부품 패널 내용 — 공정 챔버·샤워헤드·가스 박스·RF 전원 장치·드라이 펌프·로드락·트랜스퍼 모듈·EFEM의 "자주 생기는 문제"와 PM 포인트 (각 패널의 출처 칸 참고). 점검 순서의 "확인" 문장과 예방 칸은 이 내용을 증상별로 다시 묶은 것</li>
         <li>일반 교과서 내용 — 범위·시점으로 원인을 좁히는 점검 방식, 굴절률과 막 조성·응력과 이온 충돌의 관계</li>
       </ul>
     </div>
@@ -363,6 +510,12 @@
   <script src="../../js/pages.js"></script>
   <script src="../../js/main.js"></script>
   <script src="../../js/sections.js"></script>
-  <script src="../../js/figs/trouble-flow.js"></script>  <!-- 증상 고르기 → 흐름도 펼치기 -->
+  <script src="../../js/motion-pref.js"></script>                 <!-- 정지 화면 판정 -->
+  <script src="../../vendor/gsap/gsap.min.js"></script>            <!-- 시계 -->
+  <script src="../../vendor/gsap/ScrollTrigger.min.js"></script>   <!-- 스크롤 위치 → 단계 -->
+  <script src="../../js/sim/sx-engine.js"></script>               <!-- 단계 전환 + 자동 반복 재생 (공용) -->
+  <script src="../../js/figs/hardware-map.js"></script>           <!-- PECVD 계통도 그리기 (HwMap) -->
+  <script src="../../js/sim/pecvd-hw-sx.js"></script>             <!-- 계통도 + 흐름 점 (PecvdHwMap) -->
+  <script src="../../js/sim/pecvd-trouble-sx.js"></script>        <!-- 점검 틀 단계 + 점검 게임 -->
 </body>
 </html>
