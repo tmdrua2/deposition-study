@@ -25,6 +25,7 @@ fonts/                Pretendard(한글) + IBM Plex Mono(영문 약어·번호) 
 js/pages.js           ★ 전체 페이지 목록 — 목차·메뉴·검색이 모두 여기서 만들어짐
 js/main.js            공통 동작: 헤더 메뉴, 목차, 검색, 페이지 안 목차
 js/motion-pref.js     정지 화면 판정(움직임 줄이기·데이터 절약·저사양) — 공정 모션·장비 무대가 함께 씀
+js/ui/trouble-page.js  문제와 점검 공용 컴포넌트 (장비별 데이터: js/sim/<장비>-trouble-sx.js)
 js/sim/               공정 모션: sim-core.js(캔버스 공용) + 공정별 장면(pvd.js 등) + sx-engine.js(스크롤 단계 공용) + 페이지별 *-sx.js
                       (scrolly.js·pecvd-recipe.js는 2026-12-01부터 쓰는 페이지 없음)
 js/figs/              하위 페이지 인터랙티브 그림: hardware-map.js(계통도) · wafer-route.js(웨이퍼 경로) · param-lab.js
@@ -76,6 +77,7 @@ PECVD는 본문을 **섹션 카드 7개 + 하위 페이지**(`equipment/pecvd/<i
 ## 하위 페이지 형식 표준 — "스크롤 단계 체험" (모든 장비, 기준: `equipment/ald/principle.html`)
 - 틀: 위쪽 진행 표시(n/N + 점) · 왼쪽 단계 카드가 스크롤로 넘어감 · 가운데 그림은 한 화면에 고정되어 **단계마다 반복 재생** ·
   오른쪽 사이드 노트(부품 패널 `#part=` 링크) · 맨 아래 작은 실험 또는 비교 그림 → 정리 한 칸. 동작은 `js/sim/sx-engine.js` 재사용
+- 카드(단계 카드·그림 칸·사이드 노트·실험대·증상 카드)는 카드 토큰 `--card-surface·-strong·-sunk·--card-border(-accent)·--card-shadow-1~3`만 쓴다(장비별 값은 `body[data-equip]`). 모든 글자 대비 4.5:1 이상
 - 글은 짧게, 이론·보충은 사이드 노트로. 메모는 단계 안 `<details class="sx-note">`에 둔다(출처 모으기가 읽음)
 - 움직임 줄이기·`?still=1`: 단계별 정지 그림을 세로 나열. 휴대폰: 그림 위 고정 · 글 아래 · 메모 접기
 - 페이지 종류별로 장비끼리 닮아야 할 점 (**새 장비를 만들 때 이 표를 따른다**)
@@ -86,7 +88,7 @@ PECVD는 본문을 **섹션 카드 7개 + 하위 페이지**(`equipment/pecvd/<i
 | 장비 구성 | 계통도 애니메이션(계통마다 켜짐, 마지막 "네 길이 만나는 곳") / 방식 비교 그림 |
 | 공정 흐름 | 웨이퍼 경로 + 챔버 안 단계 / 작은 실험 |
 | 공정변수 | 변수별 효과 애니메이션 / 조작 실험 + 미션 |
-| 문제·점검 | 네 칸 틀 카드 4장(한 곳만? → 갑자기? → 원인 나누기 → 조치) + 장비 계통도 재사용(단계마다 계통·의심 부품 고리) / 점검 게임: 증상 → 한 챔버·전체 → 갑자기·서서히 → 후보가 좁혀지며 계통도 번호 고리 → 확인·조치·조치 후 확인·예방(PM 포인트, 패널 `#part` 링크) · "처음부터 다시" 버튼. 사이드 노트에 CS가 먼저 여는 기록(알람·최근 PM 이력·레시피 변경). 게임 내용은 아래 증상별 `<details>`(후보 `data-scope·time·spot·sys`, 예방 `.tf-step-prevent`)에서 읽음 (기준: `equipment/ald/troubleshooting.html`) |
+| 문제·점검 | **공용 컴포넌트 `js/ui/trouble-page.js` 사용, 장비별로는 데이터만**(`js/sim/<장비>-trouble-sx.js`: 단계 장면 + 계통도 연결 `map.make·view·ratio`). 순서: 네 칸 틀 카드 4장(한 곳만? → 갑자기? → 원인 나누기 → 조치, 계통도가 그 계통 쪽으로 확대·의심 부품 고리) → 점검 게임(증상 → 한 챔버·전체 → 갑자기·서서히 → 후보가 좁혀지며 번호 고리 → 확인·조치·조치 후 확인·예방(PM 포인트) · "처음부터 다시") → 증상별 `<details>`(후보 `data-scope·time·spot·sys`, 예방 `.tf-step-prevent`, 게임이 여기서 읽음) + 자주 보는 짝 → 부품 패널 → 출처. 사이드 노트에 CS가 먼저 여는 기록(알람·최근 PM 이력·레시피 변경) |
 | 면접 | 부품 패널 `interview: { cat: 원리·장비·공정·CS, cs, q, a }`에서 모음 → `js/figs/iv-cards.js`: 뒤집는 카드, 다시 볼 것/알겠음(저장), 분류·다시 볼 것만·섞기, 아래 전체 목록 details. 5개 이상, CS 1개 이상 |
 | 출처 | 자동 모음(`collect.js` → `sources-index.js`, `body[data-equip]`): 한눈에 숫자 · 종류별 · 페이지·패널별 · [검증 필요] 모음(문장마다 원래 위치 링크). 새 하위 페이지는 `tools/collect-pages.js` 목록에 추가 |
 

@@ -571,8 +571,8 @@ window.SITE_PAGE_NOTES = {
     },
     {
      "text": "경향이며 장비마다 다릅니다.",
-     "where": "정리",
-     "anchor": "summary"
+     "where": "증상별 점검 순서",
+     "anchor": "tf-film"
     }
    ],
    "interview": [],
@@ -1157,8 +1157,8 @@ window.SITE_PAGE_NOTES = {
     },
     {
      "text": "경향이며 장비마다 다릅니다.",
-     "where": "정리",
-     "anchor": "summary"
+     "where": "증상별 점검 순서",
+     "anchor": "tf-valve"
     }
    ],
    "interview": [],

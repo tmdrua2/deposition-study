@@ -4523,3 +4523,12 @@ body[data-equip="pecvd"] .vt-on.is-purge { fill: var(--sim-purge); }
 .tp-sx .hm-edge-label, .tp-game .hm-edge-label { font-weight: 500; }
 .tp-sx .sx-stage.hm { padding: 14px 16px 12px; }   /* 계통도 틀(.hm)과 그림 칸(.sx-stage)이 같은 요소일 때 여백은 그림 칸 기준 */
 .sx-still-fig .hm, .tg-map .hm { padding: 0; border-color: transparent; background: transparent; box-shadow: none; }   /* 카드 안 계통도 틀은 칠하지 않음 */
+/* PECVD 계통도 글씨 크기(문제와 점검만): 1120 폭 그림을 줄여 그려 이름이 약 9.6px로 작았음
+   → 상자 안 작은 설명 줄은 숨기고(장비 구성 페이지에 있음) 이름을 키워 ALD 계통도와 같은 실제 크기(약 12px)로 */
+.tp-sx .hm-node-sub, .tp-game .hm-node-sub, .tp-still-map .hm-node-sub { display: none; }
+.tp-sx .hm-node-name, .tp-game .hm-node-name, .tp-still-map .hm-node-name { font-size: 19.5px !important; }   /* 이름은 원래 높이(가운데 선 위) — 아래로 내리면 흐름 점이 글자를 덮음 */
+.tp-sx .hm-pm-name, .tp-game .hm-pm-name, .tp-still-map .hm-pm-name { font-size: 18px; }
+.tp-sx .hm-edge-label, .tp-game .hm-edge-label { font-size: 15px; }
+/* ALD 하위 페이지: 띠 위에 바로 놓인 [검증 필요] 표시는 더 밝은 황토 (#E3B36B는 하늘색 띠 위 3.47 → #F6DCAE 5.01) */
+body.sec-page[data-equip="ald"] .sec-band .sec-scrolly-head .verify-tag, body.sec-page[data-equip="ald"] .bn-head .verify-tag,
+body.sec-page[data-equip="ald"] .tg-all-lede .verify-tag { border-color: #F6DCAE; color: #F6DCAE; }
