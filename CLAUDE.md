@@ -25,7 +25,8 @@ fonts/                Pretendard(한글) + IBM Plex Mono(영문 약어·번호) 
 js/pages.js           ★ 전체 페이지 목록 — 목차·메뉴·검색이 모두 여기서 만들어짐
 js/main.js            공통 동작: 헤더 메뉴, 목차, 검색, 페이지 안 목차
 js/motion-pref.js     정지 화면 판정(움직임 줄이기·데이터 절약·저사양) — 공정 모션·장비 무대가 함께 씀
-js/sim/               공정 모션: sim-core.js(공용) + 공정별 장면(pvd.js 등) + scrolly.js(글 단계↔그림)
+js/sim/               공정 모션: sim-core.js(캔버스 공용) + 공정별 장면(pvd.js 등) + sx-engine.js(스크롤 단계 공용) + 페이지별 *-sx.js
+                      (scrolly.js·pecvd-recipe.js는 2026-12-01부터 쓰는 페이지 없음)
 js/figs/              하위 페이지 인터랙티브 그림: hardware-map.js(계통도) · wafer-route.js(웨이퍼 경로) · param-lab.js · trouble-flow.js
                       collect.js(패널·페이지의 질문·출처·[검증 필요] 모으기) → interview-practice.js(PECVD) · iv-cards.js(카드 표준) · sources-index.js
 tools/collect-pages.js  (선택 도우미) HTML 글의 출처·[검증 필요]를 data/pecvd-pages.js로 뽑음 — 페이지 글을 고친 뒤 `node tools/collect-pages.js`

@@ -4376,6 +4376,21 @@ body[data-equip="ald"] .wr-plasma-b { stop-color: var(--ald-film); }
 .hd.is-still .hd-plasma, .hd.is-still .hd-ion { animation: none; }
 @media (prefers-reduced-motion: reduce) { .hd-plasma, .hd-ion { animation: none; } }
 
+/* ---------- PECVD 공정 흐름 (2026-12-01): 레시피 시간표 + 증착 시간 실험(.pf) — js/sim/pecvd-flow-sx.js ---------- */
+body[data-equip="pecvd"] .vt-on.is-gas { fill: var(--sim-gas); }
+body[data-equip="pecvd"] .vt-on.is-rf { fill: var(--sys-rf); }
+body[data-equip="pecvd"] .vt-on.is-purge { fill: var(--sim-purge); }
+.pf-target { stroke: var(--on-navy-faint); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.pf-target-t { fill: var(--on-navy-faint); font-size: 12px; }
+.pf-press { fill: none; stroke: var(--on-navy); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.75; }
+.pf-seg.k-stab { fill: var(--sim-gas); opacity: 0.75; }
+.pf-seg.k-ign { fill: var(--sys-rf); }
+.pf-seg.k-dep { fill: var(--c-cvd-bright); }
+.pf-seg.k-purge { fill: var(--sim-purge); }
+.pf-legend .pf-k-stab { background: var(--sim-gas); opacity: 0.75; } .pf-legend .pf-k-ign { background: var(--sys-rf); }
+.pf-legend .pf-k-dep { background: var(--c-cvd-bright); } .pf-legend .pf-k-purge { background: var(--sim-purge); }
+.pf .cb-time .cb-svg { max-height: 150px; }
+
 @media (max-width: 760px) {
   .hx-box svg { aspect-ratio: auto; height: 22svh; max-height: none; min-height: 0; }   /* 휴대폰: 높이 고정, 길만 잘라 크게 */
   .hx-still .hx-box svg { height: 150px; }
