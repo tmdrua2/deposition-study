@@ -600,3 +600,5 @@
 1. 플라즈마 (`basics/plasma.html`)
 2. 박막 성장 원리 (`basics/thin-film-growth.html`)
 3. PVD (`equipment/pvd.html`)
+
+- **자동 숨김 헤더** (2026-12-01, `js/ui/autohide-header.js` + `css/ui.css` 끝부분): 마우스 기기만 — 첫 화면 뒤 스크롤하면 상단 바가 숨고, 맨 위 24px에 마우스를 두면 내려옴. Tab 초점·메뉴·팔레트 열림이면 항상 보임, 터치 기기는 그대로. 남은 일: 바가 숨은 동안 고정 그림(sticky)은 `--header-h` 간격을 그대로 둠(필요하면 간격 줄이기)

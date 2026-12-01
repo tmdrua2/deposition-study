@@ -24,6 +24,7 @@ const UI_SCRIPTS = [
   "js/ui/lazy.js",        // 지연 로딩 + 스켈레톤 (시뮬레이션을 빨리 시작하도록 앞쪽)
   "js/ui/breadcrumb.js",  // 하위 페이지 맨 위 길 표시
   "js/ui/palette.js",     // Cmd+K / Ctrl+K 페이지 검색
+  "js/ui/autohide-header.js", // 자동 숨김 헤더 (마우스 기기만)
   "js/ui/controls.js",    // 토글 · 세그먼트 · 아코디언
   "js/ui/tooltip.js",     // 용어 툴팁
   "js/ui/toast.js",       // 알림

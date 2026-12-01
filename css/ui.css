@@ -450,3 +450,16 @@ html.is-still .ui-skel::after { animation: none; opacity: 0; }
 ::view-transition-group(site-header) { animation-duration: var(--dur-base); }
 @keyframes ui-vt-out { to { opacity: 0; } }
 @keyframes ui-vt-in { from { opacity: 0; transform: translateY(10px); } }
+
+/* =============================================================
+   자동 숨김 헤더 (js/ui/autohide-header.js) — 마우스가 있는 기기만
+   · 첫 화면을 지나 스크롤하면 위로 숨고, 마우스가 맨 위에 오거나 초점이 들어오면 내려옴
+   · 움직임은 translate 하나만 (바 색 전환은 그대로) · 시간·곡선은 모션 토큰 → 움직임 줄이기·?still=1이면 즉시
+   · 터치 기기는 이 규칙이 적용되지 않아 항상 보임
+   ============================================================= */
+:root { --hdr-slide: translate 0s; }   /* 기본(터치 기기): 움직임 없음 — 헤더 transition 목록에 같이 들어감 */
+@media (hover: hover) and (pointer: fine) {
+  :root { --hdr-slide: translate var(--dur-slow) var(--ease-standard); }
+  #site-header { transition: var(--hdr-slide); }
+  #site-header.is-hdr-hidden { translate: 0 -100%; }
+}

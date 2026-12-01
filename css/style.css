@@ -893,7 +893,7 @@ footer a:hover { color: var(--ink); }
 }
 .page-stage .logo { color: var(--hdr-ink, var(--hdr-dark-ink)); }
 /* 무대가 끝난 뒤(크림 본문 위): 상단 바도 크림 + 어두운 글씨. main.js가 body.hdr-body를 붙임. 색 전환은 transition */
-.page-stage #site-header, .page-stage .logo, .page-stage .menu-btn span { transition: background-color var(--dur-base) var(--ease-standard), border-color var(--dur-base) var(--ease-standard), color var(--dur-base) var(--ease-standard); }
+.page-stage #site-header, .page-stage .logo, .page-stage .menu-btn span { transition: background-color var(--dur-base) var(--ease-standard), border-color var(--dur-base) var(--ease-standard), color var(--dur-base) var(--ease-standard), var(--hdr-slide); }  /* 마지막 = 자동 숨김 헤더의 위아래 움직임 */
 .page-stage.hdr-body #site-header { background: var(--bg) !important; border-bottom-color: var(--line) !important; }
 .page-stage.hdr-body .logo { color: var(--ink) !important; }
 .page-stage.hdr-body .menu-btn span { background: var(--ink) !important; }
@@ -2894,7 +2894,7 @@ body.is-cover[data-hdr="dark"] { --hdr-bg: var(--navy-deep); --hdr-ink: var(--on
 .is-cover { --hdr-ease: var(--ease-standard); }
 @supports (transition-timing-function: linear(0, 1)) { .is-cover { --hdr-ease: linear(0, 0.4 40%, 0.6 40.5%, 1); } }
 .is-cover #site-header { background: var(--hdr-bg); border-bottom-color: var(--hdr-line);
-  transition: background-color var(--dur-base) var(--hdr-ease), border-color var(--dur-base) var(--hdr-ease); }
+  transition: background-color var(--dur-base) var(--hdr-ease), border-color var(--dur-base) var(--hdr-ease), var(--hdr-slide); }  /* 마지막 = 자동 숨김 헤더 */
 .is-cover .logo { color: var(--hdr-ink); transition: color 0.01s linear 0.121s; }
 .is-cover .menu-btn span { background: var(--hdr-ink); transition: background-color 0.01s linear 0.121s; }
 .is-cover .header-inner { max-width: var(--cover-max); }
