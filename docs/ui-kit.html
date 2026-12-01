@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>디자인 시스템 | LAYER BY LAYER · 증착 공정 노트</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="ui-kit.css">  <!-- 이 견본 페이지 전용 배치 (값은 토큰만) -->
+</head>
+<!-- 디자인 시스템 견본 (2026-12-01)
+     · 위: 토큰 — 색(장비별 포함) · 글자 크기 · 굵기 · 간격 · 모서리 · 그림자 · 층 · 움직임
+     · 아래: 공용 부품 — 스켈레톤·지연 로딩 · 커맨드 팔레트 · 브레드크럼 · 토글 · 세그먼트 · 아코디언 · 툴팁 · 토스트 · 페이지 전환
+     · 부품마다 "쓰는 상황" + 종이 바탕·남색 무대(PECVD·ALD) 견본 + HTML 모양
+     색 견본과 대비 숫자는 docs/ui-kit.js가 tokens.css 값을 읽어 자동으로 채움 (토큰을 바꾸면 여기도 바뀜) -->
+<body data-root="../">
+  <header id="site-header"></header>
+
+  <main class="kit">
+    <h1>디자인 시스템</h1>
+    <p class="subtitle">색·글자·간격·움직임 값(토큰)과 공용 부품을 한곳에 모은 견본입니다. 새 페이지와 앞으로 바꿀 표지·8대 공정 페이지는 여기 있는 값과 부품만 씁니다.</p>
+
+    <div class="kit-layout">
+      <aside class="kit-side"><nav id="page-toc" aria-label="이 페이지 목차"></nav></aside>
+
+      <div class="kit-body">
+        <p class="kit-files">값: <code>css/tokens.css</code> · 부품 모양: <code>css/ui.css</code> · 부품 동작: <code>js/ui/*.js</code> (모든 페이지에 <code>js/main.js</code>가 자동으로 넣음) · 규칙: <code>CLAUDE.md</code> "디자인 시스템"</p>
+
+        <!-- ============ 토큰 ============ -->
+        <h2 id="color">색</h2>
+        <p>원재료 색(층 1)과, 공용 부품이 쓰는 의미 색(층 2)이 있습니다. 부품은 의미 색만 써서 종이 바탕·남색 무대·장비 색 어디에 놓아도 맞는 색이 됩니다. 숫자는 그 바탕 위 글자 대비(4.5 이상이면 본문 글자로 써도 됨)입니다.</p>
+        <div class="kit-swatch-groups" data-kit-swatches></div>
+
+        <h3>장비별 색 톤 (배경 분위기 전용)</h3>
+        <p>표지 진열·장비 무대의 바탕에만 씁니다. 글자·선·버튼에는 쓰지 않고, 옆 장비 색과 서서히 섞이게 둡니다.</p>
+        <div class="kit-tones" data-kit-tones></div>
+
+        <h3>카드 토큰 · 의미 색 (남색 무대)</h3>
+        <p>하위 페이지의 단계 카드·사이드 노트·그림 칸에 씁니다. 장비 색은 <code>body[data-equip]</code> 하나로 바뀝니다 (아래 오른쪽은 <code>data-equip-theme="ald"</code>로 같은 코드를 ALD 색으로 본 것).</p>
+        <div class="kit-pair">
+          <div class="kit-stage" data-surface="stage">
+            <p class="kit-stage-name">PECVD (기본)</p>
+            <div class="kit-cards">
+              <div class="kit-card" style="box-shadow: var(--card-shadow-1)"><b>--card-shadow-1</b>작은 칸</div>
+              <div class="kit-card" style="box-shadow: var(--card-shadow-2)"><b>--card-shadow-2</b>단계 카드·그림 칸</div>
+              <div class="kit-card is-accent" style="box-shadow: inset 0 2px 0 var(--card-border-accent), var(--card-shadow-3)"><b>--card-shadow-3</b>지금 보는 카드 (+ 강조선)</div>
+            </div>
+          </div>
+          <div class="kit-stage" data-equip-theme="ald"><div data-surface="stage" class="kit-stage-in">
+            <p class="kit-stage-name">ALD (하늘)</p>
+            <div class="kit-cards">
+              <div class="kit-card" style="box-shadow: var(--card-shadow-1)"><b>--card-shadow-1</b>작은 칸</div>
+              <div class="kit-card" style="box-shadow: var(--card-shadow-2)"><b>--card-shadow-2</b>단계 카드·그림 칸</div>
+              <div class="kit-card is-accent" style="box-shadow: inset 0 2px 0 var(--card-border-accent), var(--card-shadow-3)"><b>--card-shadow-3</b>지금 보는 카드 (+ 강조선)</div>
+            </div>
+          </div></div>
+        </div>
+
+        <h2 id="type">글자</h2>
+        <p>한글은 Pretendard, 영문 약어·번호·토큰 이름은 IBM Plex Mono. 크기는 본문 17px 기준 약 1.2배 간격의 <code>--fs-*</code>만 씁니다. 줄 길이는 읽는 페이지 폭 <code>--read</code>(720px)로 제한합니다.</p>
+        <div class="kit-type" data-kit-type></div>
+        <h3>굵기</h3>
+        <div class="kit-weights" data-kit-weights></div>
+
+        <h2 id="space">간격 · 모서리</h2>
+        <p>간격은 4px 바탕 단계 <code>--sp-1~9</code>. 화면 폭에 따라 바뀌는 큰 여백은 <code>clamp()</code> 안에 이 값을 넣어 씁니다. 손가락으로 누르는 칸은 <code>--tap</code>(44px) 이상.</p>
+        <div class="kit-space" data-kit-space></div>
+        <h3>모서리</h3>
+        <p>안쪽 칸일수록 작은 모서리: 칩·막대(xs·sm) → 입력칸(md) → 그림 칸(lg) → 카드(xl) → 큰 카드(2xl·3xl). 알약 버튼은 pill.</p>
+        <div class="kit-radius" data-kit-radius></div>
+
+        <h2 id="elevation">그림자 · 층</h2>
+        <p>떠 있는 높이가 높을수록 그림자가 크고 흐립니다. 종이 바탕은 <code>--shadow-1~3</code>, 남색 무대 카드는 위의 <code>--card-shadow-1~3</code>.</p>
+        <div class="kit-elev">
+          <div class="kit-elev-box" style="box-shadow: var(--shadow-1)"><b>--shadow-1</b>검색 결과·작은 메뉴</div>
+          <div class="kit-elev-box" style="box-shadow: var(--shadow-2)"><b>--shadow-2</b>카드에 마우스 올림</div>
+          <div class="kit-elev-box" style="box-shadow: var(--shadow-3)"><b>--shadow-3</b>팔레트·대화 상자</div>
+        </div>
+        <h3>쌓이는 순서 (z-index)</h3>
+        <p>같은 칸 안에서 겹치는 0~3은 숫자 그대로, 화면 전체 층은 반드시 이름으로 씁니다. 아래로 갈수록 위에 쌓입니다.</p>
+        <div class="table-wrap">
+          <table class="kit-z">
+            <thead><tr><th>토큰</th><th>값</th><th>쓰는 곳</th></tr></thead>
+            <tbody data-kit-z></tbody>
+          </table>
+        </div>
+
+        <h2 id="motion">움직임</h2>
+        <p>시간 4개와 곡선 5개를 CSS와 GSAP가 함께 씁니다. CSS는 <code>transition: transform var(--dur-base) var(--ease-standard)</code>, GSAP는 <code>duration: Motion.dur.base, ease: "ds-standard"</code>. 움직임 줄이기를 켜거나 주소에 <code>?still=1</code>을 붙이면 시간이 모두 0이 되어 바로 바뀝니다.</p>
+        <p class="kit-reduced" data-kit-reduced hidden>지금은 움직임 줄이기(또는 정지 화면)라서 아래 막대가 움직이지 않고 바로 끝 위치로 갑니다.</p>
+        <h3>시간</h3>
+        <div class="kit-dur" data-kit-dur></div>
+        <h3>곡선: CSS와 GSAP가 같은 곡선인지 보기</h3>
+        <p>위 점은 CSS transition, 아래 점은 GSAP가 움직입니다. 두 점이 같이 출발해 같이 멈추면 같은 곡선입니다. 곡선 그림은 tokens.css의 <code>cubic-bezier()</code> 값을 그대로 그린 것입니다.</p>
+        <div class="kit-ease" data-kit-ease></div>
+        <p><button type="button" class="kit-btn" data-kit-play>모두 재생</button></p>
+
+        <!-- ============ 부품 ============ -->
+        <h2 id="skeleton">스켈레톤 · 지연 로딩</h2>
+        <p class="kit-when"><b>쓰는 상황</b> 시뮬레이션·계통도처럼 스크립트가 큰 그림. 화면에 가까워질 때 불러오고, 그 전에는 그림 자리에 뼈대를 보여 줍니다. 원리·장비 구성·공정 흐름·공정변수·문제와 점검 페이지 10개가 이미 이 방식입니다.</p>
+        <div class="kit-pair">
+          <div class="kit-demo">
+            <p class="kit-demo-name">지연 로딩 (이 칸이 화면에 가까워지면 그림 스크립트를 불러옴 — 견본은 일부러 1초 늦춤)</p>
+            <div class="kit-lazy" data-lazy-scripts="ui-kit-lazy.js" data-lazy-margin="0px">
+              <div class="kit-lazy-fig" data-skel></div>
+            </div>
+            <p><button type="button" class="kit-btn" data-kit-relazy>다시 불러오기</button></p>
+          </div>
+          <div class="kit-demo">
+            <p class="kit-demo-name">직접 쓰는 뼈대</p>
+            <div class="ui-skel" style="--skel-h: 120px"></div>
+            <span class="ui-skel ui-skel-line"></span>
+            <span class="ui-skel ui-skel-line is-short"></span>
+          </div>
+        </div>
+<pre class="kit-code"><code>&lt;section data-lazy-scripts="../../vendor/gsap/gsap.min.js ../../js/sim/sx-engine.js ../../js/sim/ald-scrolly.js"&gt;
+  … &lt;div data-sx-svg&gt;&lt;/div&gt;   ← 비어 있는 그림 자리에 저절로 뼈대
+&lt;/section&gt;
+&lt;div class="ui-skel" style="--skel-h: 120px"&gt;&lt;/div&gt;      ← 직접 쓸 때</code></pre>
+
+        <h2 id="palette">커맨드 팔레트</h2>
+        <p class="kit-when"><b>쓰는 상황</b> 어느 페이지에서든 다른 페이지로 바로 가기. <kbd class="ui-kbd">⌘K</kbd>(맥) · <kbd class="ui-kbd">Ctrl K</kbd>(윈도우), 또는 머리줄 "검색" 버튼. 빈 칸이면 최근 본 페이지, ↑↓로 고르고 Enter로 엽니다. 검색 내용은 표지 검색창과 같고(<code>js/pages.js</code>의 제목·keywords), 띄어 쓴 낱말이 모두 들어 있는 페이지만 나옵니다.</p>
+        <p><button type="button" class="kit-btn" data-kit-palette>팔레트 열기</button></p>
+
+        <h2 id="breadcrumb">브레드크럼</h2>
+        <p class="kit-when"><b>쓰는 상황</b> 표지를 뺀 모든 페이지 맨 위에 저절로 나옵니다. 이 페이지 제목 위에 있는 것이 실제 모습입니다. 길은 <code>js/pages.js</code>에서 만들므로 새 페이지는 pages.js에 한 줄만 더하면 됩니다.</p>
+        <div class="kit-pair">
+          <div class="kit-demo"><p class="kit-demo-name">종이 바탕</p>
+            <nav class="ui-crumbs" aria-label="견본 위치"><ol><li><a href="../index.html">처음</a></li><li><a href="../index.html#basics">기초</a></li><li><a aria-current="page">진공</a></li></ol></nav></div>
+          <div class="kit-stage" data-surface="stage"><p class="kit-stage-name">하위 페이지 머리 (남색)</p>
+            <nav class="ui-crumbs" aria-label="견본 위치 (남색)"><ol><li><a href="../index.html">처음</a></li><li><a href="../equipment/ald.html#sections">ALD 장비</a></li><li><a aria-current="page">원리</a></li></ol></nav></div>
+        </div>
+
+        <h2 id="toggle">토글</h2>
+        <p class="kit-when"><b>쓰는 상황</b> 켜고 끄는 것 하나 (그림의 흐름 점 보기, 답 먼저 보기). 누르는 즉시 바뀌고 따로 "저장"이 없을 때. 여럿 중 하나를 고르면 세그먼트를 씁니다.</p>
+        <div class="kit-pair">
+          <div class="kit-demo"><p class="kit-demo-name">종이 바탕</p>
+            <button type="button" class="ui-toggle" role="switch" aria-checked="true" data-kit-toast-on="흐름 점을 켰습니다" data-kit-toast-off="흐름 점을 껐습니다">
+              <span class="ui-toggle-track" aria-hidden="true"><span class="ui-toggle-thumb"></span></span><span class="ui-toggle-label">흐름 점 보기</span></button><br>
+            <button type="button" class="ui-toggle" role="switch" aria-checked="false"><span class="ui-toggle-track" aria-hidden="true"><span class="ui-toggle-thumb"></span></span><span class="ui-toggle-label">답 먼저 보기</span></button>
+          </div>
+          <div class="kit-stage" data-surface="stage"><p class="kit-stage-name">남색 무대</p>
+            <button type="button" class="ui-toggle" role="switch" aria-checked="true"><span class="ui-toggle-track" aria-hidden="true"><span class="ui-toggle-thumb"></span></span><span class="ui-toggle-label">흐름 점 보기</span></button><br>
+            <button type="button" class="ui-toggle" role="switch" aria-checked="false"><span class="ui-toggle-track" aria-hidden="true"><span class="ui-toggle-thumb"></span></span><span class="ui-toggle-label">답 먼저 보기</span></button>
+          </div>
+        </div>
+<pre class="kit-code"><code>&lt;button type="button" class="ui-toggle" role="switch" aria-checked="false"&gt;
+  &lt;span class="ui-toggle-track" aria-hidden="true"&gt;&lt;span class="ui-toggle-thumb"&gt;&lt;/span&gt;&lt;/span&gt;
+  &lt;span class="ui-toggle-label"&gt;흐름 점 보기&lt;/span&gt;
+&lt;/button&gt;                      → 바뀌면 "change" 이벤트 (e.detail.checked)</code></pre>
+
+        <h2 id="segmented">세그먼트 컨트롤</h2>
+        <p class="kit-when"><b>쓰는 상황</b> 2~5개 중 하나를 고르고, 고르는 즉시 그림·내용이 바뀔 때 (단일/이중 주파수, 한 챔버/모든 챔버, 원리·장비·공정·CS 분류). Tab으로 묶음에 들어가 ←→로 고릅니다.</p>
+        <div class="kit-pair">
+          <div class="kit-demo"><p class="kit-demo-name">종이 바탕</p>
+            <div class="ui-seg" role="radiogroup" aria-label="주파수 방식 (견본)" data-kit-seg>
+              <button type="button" role="radio" aria-checked="true" data-value="single">단일 주파수</button>
+              <button type="button" role="radio" aria-checked="false" data-value="dual">이중 주파수</button>
+            </div>
+            <p class="kit-seg-out" data-kit-seg-out aria-live="polite">고른 것: 단일 주파수</p>
+          </div>
+          <div class="kit-stage" data-surface="stage"><p class="kit-stage-name">남색 무대</p>
+            <div class="ui-seg" role="radiogroup" aria-label="면접 분류 (견본)">
+              <button type="button" role="radio" aria-checked="true" data-value="all">전체</button>
+              <button type="button" role="radio" aria-checked="false" data-value="p">원리</button>
+              <button type="button" role="radio" aria-checked="false" data-value="e">장비</button>
+              <button type="button" role="radio" aria-checked="false" data-value="cs">CS</button>
+            </div>
+          </div>
+        </div>
+<pre class="kit-code"><code>&lt;div class="ui-seg" role="radiogroup" aria-label="주파수 방식"&gt;
+  &lt;button type="button" role="radio" aria-checked="true" data-value="single"&gt;단일&lt;/button&gt;
+  &lt;button type="button" role="radio" aria-checked="false" data-value="dual"&gt;이중&lt;/button&gt;
+&lt;/div&gt;                        → "change" 이벤트 (e.detail.value · index)</code></pre>
+
+        <h2 id="accordion">아코디언</h2>
+        <p class="kit-when"><b>쓰는 상황</b> 펼쳐서 읽는 보충 내용 (증상별 점검 순서, 면접 답, 출처 설명). 기본 <code>&lt;details&gt;</code>라 키보드·화면 읽기·브라우저 찾기(Ctrl+F)가 그대로 됩니다. 같은 <code>name</code>을 주면 하나만 열립니다.</p>
+        <div class="kit-demo kit-acc-demo">
+          <details class="ui-acc" name="kit-acc" open><summary>두께가 한쪽만 얇아요 — 무엇부터 보나요?</summary>
+            <div class="ui-acc-body"><p>한 챔버만인지, 갑자기인지부터 나눕니다. 한 챔버만 갑자기라면 그 챔버의 최근 PM 이력과 알람 기록을 먼저 엽니다.</p></div></details>
+          <details class="ui-acc" name="kit-acc"><summary>모든 챔버에서 서서히 나빠지면?</summary>
+            <div class="ui-acc-body"><p>공용 계통(가스 공급, 레시피 변경, 측정 장비)을 의심합니다. 견본 문장이며 실제 점검 순서는 각 장비 페이지를 따릅니다.</p></div></details>
+          <details class="ui-acc" name="kit-acc"><summary>왜 기본 details를 쓰나요?</summary>
+            <div class="ui-acc-body"><p>스크립트가 없어도 열리고, 출처 모으기(<code>collect.js</code>)도 안의 글을 그대로 읽을 수 있어서입니다.</p></div></details>
+        </div>
+<pre class="kit-code"><code>&lt;details class="ui-acc" name="그룹"&gt;&lt;summary&gt;제목&lt;/summary&gt;&lt;div class="ui-acc-body"&gt;…&lt;/div&gt;&lt;/details&gt;</code></pre>
+
+        <h2 id="tooltip">툴팁 (용어 설명)</h2>
+        <p class="kit-when"><b>쓰는 상황</b> 같은 용어가 다시 나오는 곳·그림 이름표처럼 괄호 설명을 넣기 어려운 곳. 용어가 페이지에 처음 나올 때는 지금처럼 본문 괄호 설명을 그대로 씁니다. 마우스를 올리거나 Tab으로 가거나 손가락으로 누르면 보이고, Esc로 닫힙니다.</p>
+        <div class="kit-pair">
+          <div class="kit-demo"><p class="kit-demo-name">종이 바탕</p>
+            <p>ALD는 <span data-tip="표면의 붙을 자리가 다 차면 더 붙지 않는 성질. 그래서 한 사이클에 쌓이는 양이 거의 같습니다.">자기 제한</span> 반응을 이용하고, 사이마다 <span data-tip="반응하지 않는 기체(N₂·Ar 등)로 남은 원료를 몰아내는 단계">퍼지</span>를 넣습니다.</p></div>
+          <div class="kit-stage" data-surface="stage"><p class="kit-stage-name">남색 무대</p>
+            <p>플라즈마 속 <span data-tip="전하는 없지만 짝을 이루지 않은 전자가 있어 반응하기 쉬운 원자·분자 조각">라디칼</span>이 표면에 붙어 막이 자랍니다.</p></div>
+        </div>
+<pre class="kit-code"><code>&lt;span data-tip="표면 자리가 다 차면 더 붙지 않는 성질"&gt;자기 제한&lt;/span&gt;</code></pre>
+
+        <h2 id="toast">토스트</h2>
+        <p class="kit-when"><b>쓰는 상황</b> 누른 결과가 화면에서 바로 안 보일 때 (다시 볼 카드에 넣음, 저장, 복사, 초기화). 4초 뒤 사라지므로 오류 안내·중요한 내용은 화면 본문에 씁니다. 버튼 이름과 알림 글은 같은 낱말로 (버튼 "저장" → 알림 "저장했습니다").</p>
+        <p class="kit-row">
+          <button type="button" class="kit-btn" data-kit-toast="다시 볼 카드에 넣었습니다">다시 볼 카드에 넣기</button>
+          <button type="button" class="kit-btn" data-kit-toast="저장하지 못했습니다. 브라우저 저장이 꺼져 있습니다." data-kit-tone="warn">저장 실패 알림 보기</button>
+        </p>
+<pre class="kit-code"><code>UI.toast("다시 볼 카드에 넣었습니다");
+UI.toast("저장하지 못했습니다. 브라우저 저장이 꺼져 있습니다.", { tone: "warn" });</code></pre>
+
+        <h2 id="transition">페이지 전환</h2>
+        <p class="kit-when"><b>쓰는 상황</b> 사이트 안에서 페이지를 옮길 때 저절로. 머리줄은 제자리, 본문만 살짝 올라오며 바뀝니다. 크롬·엣지·사파리 최신판에서 동작하고, 그 밖의 브라우저·파일로 직접 연 경우는 원래처럼 바로 이동합니다. 움직임 줄이기면 전환 없음.</p>
+        <p class="kit-row"><a class="kit-btn" href="../index.html">표지로 가 보기</a><a class="kit-btn" href="../equipment/ald/principle.html">ALD 원리로 가 보기</a></p>
+
+        <h2 id="rules">새 페이지 체크</h2>
+        <ul class="kit-check">
+          <li>숫자·색을 직접 쓰지 않고 토큰만 (없으면 tokens.css에 단계를 더함)</li>
+          <li>부품은 위 목록에서 고름 — 같은 일을 하는 새 모양을 만들지 않음</li>
+          <li>키보드로 모두 닿고(Tab·화살표·Esc), 초점 테두리가 보임</li>
+          <li>글자 대비 4.5 이상 (위 색 견본 숫자로 확인)</li>
+          <li>움직임 줄이기 · <code>?still=1</code> · 휴대폰(390px)에서 확인</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <footer><a href="../index.html">← 목차로 돌아가기</a></footer>
+
+  <script src="../js/pages.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/motion-pref.js"></script>
+  <script src="../vendor/gsap/gsap.min.js"></script>  <!-- 곡선 비교(GSAP 쪽)용 -->
+  <script src="ui-kit.js"></script>                  <!-- 견본 채우기·버튼 연결 -->
+</body>
+</html>

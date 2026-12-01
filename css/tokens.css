@@ -1,0 +1,338 @@
+/* =============================================================
+   디자인 토큰 — 사이트의 모든 "값"(색·글자·간격·모서리·그림자·층·움직임)은 이 파일 한 곳에서 정한다
+   2026-12-01 디자인 시스템 기반 작업에서 style.css의 :root를 옮겨 옴 (값은 그대로)
+
+   불러오는 법: css/style.css 맨 위의 @import가 이 파일을 먼저 읽는다 → HTML은 style.css 한 줄만 쓰면 됨
+   규칙 (CLAUDE.md "디자인 시스템" 절)
+   · 새 CSS는 숫자·색을 직접 쓰지 말고 아래 변수만 쓴다. 맞는 단계가 없으면 여기에 단계를 더한다
+   · 층 1) 원재료 토큰  : --navy, --c-ald, --sp-4 …        (값 그 자체)
+     층 2) 의미 토큰    : --surface-*, --text-*, --border-* (어디에 쓰는지) — 공용 부품은 이 층만 씀
+   · 장비별 값은 body[data-equip="…"]에서 원재료 토큰만 바꾼다 → 부품 코드는 그대로 장비 색이 됨
+   ============================================================= */
+
+:root {
+  /* ===================== 1. 색 ===================== */
+  /* 바탕과 선 (본문) */
+  --bg: #FAFAF8;          /* 종이색: 새하얀색보다 눈이 덜 피곤함 */
+  --bg-soft: #F0F0EC;     /* 표 머리줄, 회색 버튼 바탕 */
+  --line: #E3E3DE;        /* 얇은 구분선 */
+  --line-strong: #C8C8C1;
+  --icon: #9DA2A8;        /* 펼침 꺾쇠 같은 작은 아이콘 */
+  /* 글자 */
+  --ink: #1C2026;         /* 제목·강조 글자 (먹색) */
+  --text: #2A2F36;        /* 본문 글자 */
+  --muted: #5F6670;       /* 보조 설명 글 */
+  --faint: #868C94;       /* 아주 옅은 글자: 이름표 번호처럼 "있지만 눈에 띄지 않아야" 하는 것 (본문 글자로는 쓰지 않음 — 대비 부족) */
+  /* 포인트: 사이트 기본은 차분한 강철색. 공정 페이지에서는 아래 공정 색으로 바뀜 */
+  --accent: #44627A;      /* 선·점·버튼 바탕 (글자색으로는 안 씀) */
+  --sky: #6F8799;         /* 영문 라벨, 목차 번호 */
+  --sky-deep: #2D5675;    /* 링크 (종이색 바탕에서 대비 충분) */
+  --todo: #A1661A;        /* "작성 예정" 표시 */
+  --white: #FFFFFF;
+  --selection: #E8DCC8;   /* 글자를 끌어 고를 때 바탕 */
+  --shadow: rgba(28, 32, 38, 0.08);
+
+  /* 공정별 포인트 색 — 채도·밝기를 비슷하게 맞춰서 나란히 놓아도 어울리게 (선·점·버튼 전용) */
+  --c-pvd: #C27A2C;       /* 앰버: 금속 타깃 */
+  --c-cvd: #2F8C84;       /* 청록 */
+  --c-ald: #3C6FB0;       /* 코발트 */
+  --c-epi: #6E8B3D;       /* 올리브: 결정 성장 */
+  --c-ecd: #B5523B;       /* 구리 */
+  /* 남색 바탕 위에서 쓰는 밝은 공정 색 (원래 색은 남색 위에서 대비가 모자람) */
+  --c-cvd-bright: #5CC2B8;
+
+  /* 장비 무대 3색 체계: 남색(무대) · 코랄(빛 번짐에만) · 크림(본문 바탕)
+     남색은 코랄·골유리 질감과 함께 쓸 때만. 코랄은 글자·선·버튼에 쓰지 않는다 */
+  --navy: #14213D;
+  --navy-deep: #0C1529;
+  --glow-rgb: 255, 107, 91;   /* 무대 빛 번짐 색 (코랄). 장비별로 body[data-equip]에서 바꿈 */
+  --navy-lift: #1E2C4E;   /* 무대 아래쪽이 살짝 밝아지는 색 (보라 기운 없이) */
+  --coral: #FF6B5B;
+  --cream: #F4EDE0;
+  --on-navy: #F4EDE0;     /* 남색 위 큰 글씨 */
+  --on-navy-muted: #A9B1C2; /* 남색 위 작은 설명 글 */
+  --on-navy-soft: #C9CED9;  /* 남색 위 설명 글 중 코랄 빛 위에 놓일 수 있는 것 (섹션 머리 설명) */
+  --on-navy-faint: #8F9AB0; /* 남색 위 아주 옅은 글자 (번호) — 2026-12-01 카드 위 대비 4.5 이상으로 밝게 (#7F8AA1 → #8F9AB0) */
+
+  /* 카드 토큰 (하위 페이지의 단계 카드·사이드 노트·그림 칸·실험대·증상 카드·면접 카드 공통)
+     장비별 값은 아래 body[data-equip="…"]에서 바꿈 (기본 = PECVD 남색·코랄)
+     surface = 카드 바탕(빛 번짐이 가장 밝은 곳 위에서도 글자 대비 4.5 이상이 되게 불투명하게)
+     border-accent = 장비 색보다 채도 높은 강조 테두리 (공정 색 계열 — 코랄은 글자·선에 안 쓰므로 그림자 빛에만)
+     shadow-1·2·3 = 떠 있는 높이(elevation) 단계: 1 작은 칸 · 2 단계 카드·그림 칸 · 3 지금 보는 카드 */
+  --card-surface: rgba(11, 20, 40, 0.84);
+  --card-surface-strong: rgba(10, 18, 36, 0.92);
+  --card-surface-sunk: rgba(244, 237, 224, 0.06);   /* 카드 안의 작은 칸 */
+  --card-border: rgba(244, 237, 224, 0.16);
+  --card-border-accent: #5CC2B8;
+  --card-shadow-1: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 6px 16px rgba(3, 7, 18, 0.30);
+  --card-shadow-2: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 2px 6px rgba(3, 7, 18, 0.28), 0 16px 36px rgba(3, 7, 18, 0.40);
+  --card-shadow-3: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 4px 10px rgba(3, 7, 18, 0.30), 0 26px 60px rgba(3, 7, 18, 0.48), 0 30px 90px -40px rgba(var(--glow-rgb), 0.45);
+
+  /* 장비별 색 톤 (표지 장비 진열·장비 무대의 배경 분위기 전용 — 글자·선·버튼에는 쓰지 않음)
+     -top: 카드 위쪽(진한 색, 글자가 놓임) / -low: 카드 아래쪽 / -glow: 빛 번짐 / -tint: 표지 바탕이 물드는 색 */
+  --cover-bg: #ECEBE6;      /* 표지 바탕: 중립 크림·연회색 */
+  --cover-sand: #E2DCCF;    /* 표지 아래 "장비사·실습 기록" 바탕: 따뜻한 모래색 */
+  --tone-pecvd-top: #14213D; --tone-pecvd-low: #1E2C4E; --tone-pecvd-glow: #FF6B5B; --tone-pecvd-tint: #D8DBE3; /* 남색 + 코랄 */
+  --tone-ald-top: #2C6A99;   --tone-ald-low: #6EA9D2;   --tone-ald-glow: #CDE8F7;   --tone-ald-tint: #DAE7F0;   /* 하늘 */
+  --tone-pvd-top: #5F5B38;   --tone-pvd-low: #A39A68;   --tone-pvd-glow: #E8DDAE;   --tone-pvd-tint: #E4E1D1;   /* 카키 */
+  --tone-epi-top: #35685F;   --tone-epi-low: #84B3A5;   --tone-epi-glow: #D3EBE0;   --tone-epi-tint: #DCE6E1;   /* 청자(셀라돈) */
+  --tone-ecd-top: #643626;   --tone-ecd-low: #B07A56;   --tone-ecd-glow: #F0CDAF;   --tone-ecd-tint: #EADDD3;   /* 구리 */
+
+  /* 공정 첫 화면 (어두운 도면) */
+  --hero-bg: #161B21;
+  --hero-line: #3A414B;   /* 얇은 도면 선 */
+  --hero-line-strong: #8A939E;
+  --hero-text: #E6E8EB;
+  --hero-muted: #9AA2AC;
+  /* 공정 모션 속 입자 색 (js/sim/*.js가 여기서 읽어 감) */
+  --sim-ar: #6E7782;      /* Ar 원자 */
+  --sim-electron: #8DB4D8;/* 2차 전자 */
+  --sim-metal: #C9CED4;   /* 타깃 원자·쌓인 막 */
+  --sim-sheath: #0D1014;  /* 시스(암흑부) */
+  /* PECVD 원리 단면 (js/sim/pecvd.js) — 라디칼·막은 공정 색 --c-cvd-bright, 플라즈마 빛은 --coral */
+  --sim-gas: #CFC6B4;     /* 원료 분자 */
+  --sim-byproduct: #8A93A6; /* 부산물 (수소 등 조각) */
+  --sim-wafer: #7C8794;   /* 웨이퍼 단면 */
+  /* PECVD 레시피 단면 (js/sim/pecvd-recipe.js) */
+  --sim-purge: #9FB7D6;   /* 퍼지 가스 */
+  --sim-clean: #E3B36B;   /* 세정용 불소 라디칼 */
+  --sim-deposit: #8E8370; /* 챔버 벽에 쌓인 막 */
+  /* ALD 원리 표면 시뮬레이션 (js/sim/ald-surface.js) · 밸브 시간표 (js/figs/ald-valve-timeline.js) — 하늘색 띠 위 색.
+     분자는 색 + 크기로 구분 (전구체 큰 원, 반응 기체 중간 원, 퍼지 가스 빈 원, 부산물 작은 점) */
+  --ald-prec: #F2C46D;    /* 전구체 (금색) */
+  --ald-react: #8FE0C8;   /* 반응 기체 (민트) */
+  --ald-purge: #E4EFF7;   /* 퍼지 가스 (빈 원) */
+  --ald-byp: #9FB0C2;     /* 부산물 */
+  --ald-site: #F4EDE0;    /* 빈자리 고리 */
+  --ald-film: #BFE6FA;    /* 쌓인 막 */
+  --ald-film-alt: #9DD3EF;/* 쌓인 막 (한 줄 걸러 살짝 진하게 → 층이 보이게) */
+  --ald-film-edge: #174668; /* 막 칸 테두리 */
+  --ald-grain: #2B2420;   /* 알갱이(파티클) */
+  /* 장비 계통도 선 색 (js/figs/hardware-map.js) — 남색 위 밝은 색 / 크림 위 진한 색. 선 모양으로도 구분 */
+  --sys-gas: #5CC2B8;   --sys-gas-deep: #2F8C84;    /* 가스: 실선 */
+  --sys-rf: #E3B36B;    --sys-rf-deep: #A8711B;     /* RF: 긴 점선+점 */
+  --sys-exh: #AEB6C6;   --sys-exh-deep: #6B7486;    /* 배기: 둥근 점선 */
+  --sys-wafer: #8FB0E6; --sys-wafer-deep: #3C6FB0;  /* 웨이퍼: 끊어진 선 */
+
+  /* 장비 그림 재질 색 (js/explode/render-iso.js가 --mat-이름 으로 읽어 감)
+     면 밝기(윗면·옆면)는 이 색 하나에서 계산으로 만든다 */
+  --mat-panel: #E6E0D2;   /* 외장 패널 (아이보리 도장) */
+  --mat-panel-warm: #C9C2B4; /* 하부 캐비닛·펌프 (웜그레이 도장) */
+  --mat-metal: #CDD2D6;   /* 스테인리스·알루미늄 챔버와 뚜껑 (밝은 은색, 반사는 렌더러가 그림) */
+  --mat-dark: #57534C;    /* 프레임·받침대 (따뜻한 짙은 회색) */
+  --mat-foup: #B4BCC4;    /* FOUP (반투명 플라스틱 느낌의 회청색) */
+  --mat-glass: #28313A;   /* 관찰창 유리 (어두운 유리) */
+  --mat-screen: #1C2329;  /* 조작 화면 */
+  --mat-pipe: #C8CDD2;    /* 스테인리스 배관 (이음부는 렌더러가 더 밝게) */
+  --mat-cable: #1E2124;   /* RF 케이블 (검정) */
+  --mat-warning: #E2B42E; /* 경고 라벨 (노랑) */
+  --mat-emo: #C23B2E;     /* 비상 정지 버튼 (빨강) */
+  --mat-lamp-red: #B8463B;   /* 시그널 타워 등 — 켜진 불빛이 아니라 등 덮개 색 (네온 금지) */
+  --mat-lamp-amber: #D29D34;
+  --mat-lamp-green: #4F8C5C;
+  --mat-ceramic: #E6E2D9; /* 세라믹 부품 (2차 분해 때 사용) */
+  --mat-quartz: #DCE5EA;  /* 석영 부품 (2차 분해 때 사용) */
+  --stage-bg: #F2F2EE;    /* 장비 무대 바탕 */
+  --iso-shadow: rgba(40, 36, 28, 0.10); /* 장비 바닥 그림자 */
+  --iso-floor: rgba(242, 242, 238, 0.62); /* 팹 바닥면 (반투명 → 아래층 펌프가 바닥 밑에 있는 것처럼 흐려짐) */
+  --iso-floor-line: #A9A69E;              /* 바닥 점선 */
+  --iso-ao: rgba(30, 26, 20, 0.16);       /* 접촉 음영: 얹힌 부품 둘레 (넓은 단) */
+  --iso-ao-core: rgba(30, 26, 20, 0.22);  /* 접촉 음영: 맞닿은 바로 옆 (좁은 단) */
+  --iso-ao-base: rgba(30, 26, 20, 0.13);  /* 접촉 음영: 옆면 아랫단 띠 */
+
+  /* 카테고리 카드 배경색 (카드에만 진한 색, 모두 먹색 계열) */
+  --card-basics: #1C2026;
+  --card-equipment: #23303B;
+  --card-companies: #2E3640;
+  --card-lab: #24332E;
+
+  /* ===================== 2. 글자 ===================== */
+  --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  /* 글자 크기 단계(타입 스케일): 본문 17px 기준 약 1.2배 간격. font-size는 이 변수만 쓴다
+     3xs·2xs는 장비 그림 위 작은 표기용 (SVG 안 글자는 그림 좌표 단위라 예외) */
+  --fs-3xs: 0.5rem;       /*  8px 휴대폰 그림 위 표기 */
+  --fs-2xs: 0.625rem;     /* 10px 그림 위 표기·번호 */
+  --fs-xs: 0.75rem;       /* 12px 라벨·캡션 */
+  --fs-sm: 0.875rem;      /* 14px 보조 글·표 */
+  --fs-md: 1.0625rem;     /* 17px 본문 */
+  --fs-lg: 1.25rem;       /* 20px 큰 본문·로고 */
+  --fs-xl: 1.5rem;        /* 24px 소제목 */
+  --fs-2xl: 1.875rem;     /* 30px */
+  --fs-3xl: clamp(2.25rem, 5vw, 3rem);      /* 36~48px 페이지 제목 */
+  --fs-4xl: clamp(2.5rem, 6vw, 3.75rem);    /* 40~60px 큰 제목 */
+  --fs-5xl: clamp(2.75rem, 6.4vw, 4.5rem);  /* 44~72px 메인 화면 제목 */
+  --fs-6xl: clamp(3.75rem, 12vw, 9rem);     /* 60~144px 섹션 하위 페이지 큰 제목 */
+  /* 글자 굵기 단계 (Pretendard 가변 글꼴) */
+  --fw-regular: 400;      /* 고정폭 영문 번호 */
+  --fw-medium: 500;       /* 그림 속 보조 글 */
+  --fw-semibold: 600;     /* 라벨·버튼 */
+  --fw-strong: 650;       /* 부품 패널 소제목 (bold보다 한 단계 얇게) */
+  --fw-bold: 700;         /* 강조·작은 제목 */
+  --fw-heavy: 800;        /* 큰 제목 */
+  /* 줄 간격 */
+  --lh-tight: 1.2;        /* 큰 제목 */
+  --lh-snug: 1.4;         /* 라벨·카드 제목 */
+  --lh-body: 1.8;         /* 본문 (한글은 넉넉하게) */
+
+  /* ===================== 3. 간격 (4px 바탕 단계) =====================
+     padding·margin·gap에 쓴다. 화면 폭 따라 바뀌는 큰 여백은 clamp()에 이 값을 넣어 쓴다 */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+  --sp-9: 96px;
+  /* 폭 */
+  --max: 1200px;          /* 메인 화면 최대 폭 */
+  --read: 720px;          /* 글 읽는 페이지 최대 폭 (한 줄이 너무 길지 않게) */
+  --gutter: clamp(16px, 4vw, 40px);
+  --tap: 44px;            /* 손가락으로 누르는 칸의 최소 크기 */
+
+  /* ===================== 4. 모서리 ===================== */
+  --r-xs: 2px;            /* 막대·작은 표시 */
+  --r-sm: 4px;            /* 초점 테두리·작은 칩 */
+  --r-md: 8px;            /* 입력칸·작은 버튼 */
+  --r-lg: 12px;           /* 그림 칸·작은 카드 */
+  --r-xl: 16px;           /* 카드·패널 */
+  --r-2xl: 20px;          /* 큰 카드 */
+  --r-3xl: 28px;          /* 표지 카테고리 카드 */
+  --r-pill: 999px;        /* 알약 버튼·칩 */
+  --r-round: 50%;         /* 원 */
+  --radius-card: var(--r-3xl);   /* (예전 이름 — 그대로 둠) */
+
+  /* ===================== 5. 그림자 (떠 있는 높이 = elevation) =====================
+     종이 바탕(밝은 면)용. 남색 무대 위 카드는 위의 --card-shadow-1~3 */
+  --shadow-1: 0 6px 20px var(--shadow);                     /* 살짝 뜬 것: 검색 결과·작은 메뉴 */
+  --shadow-2: 0 12px 32px var(--shadow);                    /* 카드에 마우스 올림 */
+  --shadow-3: 0 24px 60px rgba(40, 36, 28, 0.18);           /* 화면 위 창: 팔레트·대화 상자 */
+  --shadow-dark: 0 24px 60px rgba(6, 10, 24, 0.35);         /* 남색 위 유리 카드 */
+
+  /* ===================== 6. 쌓이는 순서 (z-index) =====================
+     같은 칸 안에서 겹치는 0~3은 숫자 그대로 써도 된다. 화면 전체 층은 반드시 이 이름으로 */
+  --z-sticky: 5;          /* 휴대폰 고정 그림, 검색 결과 목록 */
+  --z-float: 15;          /* 맨 위로 버튼 */
+  --z-header: 20;         /* 위쪽 머리줄 */
+  --z-dropdown: 30;       /* 표지 검색창 (결과가 무대 위로 펼쳐짐) */
+  --z-menu: 50;           /* 전체 화면 메뉴 */
+  --z-stage-overlay: 900; /* 장비 무대 위 흐름 선 */
+  --z-stage-chip: 901;    /* 흐름 선 위 이름표 */
+  --z-stage-tag: 950;     /* 분해 이름표 */
+  --z-panel-backdrop: 1990; /* 부품 패널 뒤 어둡게 */
+  --z-panel: 2000;        /* 부품 패널 */
+  --z-palette: 3000;      /* 커맨드 팔레트 (어디서든 맨 위) */
+  --z-tooltip: 3100;      /* 용어 툴팁 */
+  --z-toast: 3200;        /* 알림 (토스트) */
+
+  /* ===================== 7. 움직임 (모션) =====================
+     시간과 곡선은 CSS와 GSAP가 같이 쓴다: js/ui/motion.js가 이 값을 읽어 GSAP에 같은 이름으로 등록
+     (ease: "ds-standard" 등, 시간은 Motion.dur.base 처럼 초 단위)
+     움직임 줄이기·?still=1이면 아래에서 시간이 모두 0 → 즉시 전환 */
+  --dur-fast: 0.2s;       /* 빠름: 마우스 올림·토글·색 바뀜 */
+  --dur-base: 0.3s;       /* 보통: 펼치기·툴팁·세그먼트 표시 이동 */
+  --dur-slow: 0.5s;       /* 느림: 창 열기·메뉴·페이지 전환 */
+  --dur-slowmo: 1.2s;     /* 슬로모션: 그림에서 "지금 바뀌는 것"을 천천히 보여 줄 때만 */
+  --ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);  /* 기본: 대부분의 등장·이동 (예전 --ease 값) */
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);      /* 들어오기: 창·패널이 크게 들어와 부드럽게 멈춤 */
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);          /* 나가기: 천천히 출발해 빠르게 사라짐 */
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);     /* 왕복: 토글 손잡이·두 상태 사이 이동 */
+  --ease-linear: linear;                            /* 일정: 진행 막대·계속 흐르는 흐름 점 */
+  --ease: var(--ease-standard);                     /* (예전 이름 — 그대로 둠) */
+
+  color-scheme: light;
+}
+
+/* 움직임 줄이기 · 정지 화면(?still=1 → main.js가 html에 is-still) : 모든 시간 0 = 즉시 전환 */
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0s; --dur-base: 0s; --dur-slow: 0s; --dur-slowmo: 0s; }
+}
+html.is-still { --dur-fast: 0s; --dur-base: 0s; --dur-slow: 0s; --dur-slowmo: 0s; }
+
+/* =============================================================
+   의미 토큰 (층 2) — 공용 부품(js/ui/·css/ui.css)은 이 이름만 쓴다
+   기본 = 종이 바탕(밝은 면). 남색 무대 안([data-surface="stage"]·하위 페이지 머리·스크롤 띠·장비 무대)에서는 남색 값
+   body에도 다시 적는 이유: 장비 페이지는 body에서 --bg(크림)·--navy(하늘) 값을 바꾸므로 그 값으로 다시 계산되게
+   ============================================================= */
+:root, body, [data-surface="paper"] {
+  --surface-page: var(--bg);          /* 페이지 바탕 */
+  --surface-raised: var(--bg);        /* 떠 있는 창 (팔레트·드롭다운) — 그림자와 함께 */
+  --surface-sunk: var(--bg-soft);     /* 들어간 칸 (세그먼트 바탕·토글 꺼짐) */
+  --text-strong: var(--ink);          /* 제목·선택된 것 */
+  --text-body: var(--text);           /* 본문 */
+  --text-muted: var(--muted);         /* 보조 글 (대비 4.5 이상) */
+  --border: var(--line);
+  --border-strong: var(--line-strong);
+  --focus-ring: var(--sky-deep);      /* 키보드 초점 테두리 */
+  --ui-accent: var(--accent);         /* 켜짐·선택 표시 (선·점·바탕) */
+  --ui-on-accent: var(--white);       /* 켜진 바탕 위 글자·손잡이 */
+  --ui-link: var(--sky-deep);
+  --ui-elev: var(--shadow-3);         /* 떠 있는 창 그림자 */
+  --ui-scrim: rgba(12, 21, 41, 0.42); /* 창 뒤를 어둡게 덮는 막 */
+  --skel-shine: rgba(255, 255, 255, 0.7);   /* 스켈레톤 위를 지나가는 빛 */
+}
+[data-surface="stage"], .sec-hero, .sx-band, .equip-stage, .process-hero {
+  --surface-page: var(--navy);
+  --surface-raised: var(--navy-deep);
+  --surface-sunk: var(--card-surface-sunk);
+  --text-strong: var(--on-navy);
+  --text-body: var(--on-navy-soft);
+  --text-muted: var(--on-navy-muted);
+  --border: var(--card-border);
+  --border-strong: rgba(244, 237, 224, 0.32);
+  --focus-ring: var(--c-cvd-bright);
+  --ui-accent: var(--c-cvd-bright);
+  --ui-on-accent: var(--navy-deep);
+  --ui-link: var(--c-cvd-bright);
+  --ui-elev: var(--card-shadow-3);
+  --skel-shine: rgba(244, 237, 224, 0.10);
+}
+.process-hero { --text-muted: var(--hero-muted); --surface-raised: var(--hero-bg); }
+
+/* =============================================================
+   공정 색 · 장비 색 (body 속성으로 바뀜)
+   ============================================================= */
+/* 공정 페이지: <body data-process="pvd"> 처럼 쓰면 포인트 색이 그 공정 색으로 바뀜 */
+body[data-process="pvd"] { --accent: var(--c-pvd); }
+body[data-process="cvd"] { --accent: var(--c-cvd); }
+body[data-process="ald"] { --accent: var(--c-ald); }
+body[data-process="epi"] { --accent: var(--c-epi); }
+body[data-process="ecd"] { --accent: var(--c-ecd); }
+
+/* ALD 장비 페이지·하위 페이지 — 하늘색 톤 무대
+   · 장비 무대의 남색 대신 하늘색(--tone-ald-*)을 깐다. 남색 변수를 이 페이지 안에서만 바꾸는 방식이라
+     무대·섹션 카드·헤더·공용 부품이 PECVD와 같은 코드 그대로 하늘색이 됨. 코랄 빛은 옅은 하늘빛으로
+   · 하늘색은 PECVD 남색보다 밝아서 글자 대비를 맞추려고 위쪽을 조금 짙게 잡음 (크림 글자 대비 5 이상)
+   · 새 장비(PVD·Epi·ECD)도 이 모양으로 body[data-equip="…"] 한 덩어리를 더하면 된다
+   · [data-equip-theme="ald"]: 페이지 일부만 그 장비 색으로 볼 때 (예: docs/ui-kit.html 견본 칸)
+     body가 아닌 곳의 data-equip은 다른 뜻(표지 장비 그림 등)으로 쓰여서 이름을 따로 둠 */
+body[data-equip="ald"], [data-equip-theme="ald"] {
+  --navy-deep: #174668;
+  --navy: #2A6591;                 /* --tone-ald-top(#2C6A99)을 글자 대비 때문에 살짝 짙게 */
+  --navy-lift: #4C8DBB;            /* 무대 아래쪽이 살짝 밝아지는 색 (--tone-ald-low 쪽) */
+  --on-navy-muted: #D3E4F1;
+  --on-navy-soft: #E4EFF7;
+  --on-navy-faint: #B4CFE3;
+  --glow-rgb: 205, 232, 247;       /* --tone-ald-glow */
+  --c-cvd-bright: #BFE6FA;         /* 어두운 하늘 위 강조 선·점 (공정 색 = 하늘 쪽 밝은 값) */
+  /* 카드 토큰 (ALD 하늘색): 짙은 하늘 바탕 + 하늘보다 채도 높은 시안 테두리 */
+  --card-surface: rgba(15, 53, 87, 0.86);
+  --card-surface-strong: rgba(12, 44, 73, 0.93);
+  --card-surface-sunk: rgba(191, 230, 250, 0.08);
+  --card-border: rgba(191, 230, 250, 0.24);
+  --card-border-accent: #5CCBFF;
+  --card-shadow-1: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 6px 16px rgba(4, 24, 44, 0.32);
+  --card-shadow-2: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 2px 6px rgba(4, 24, 44, 0.30), 0 16px 36px rgba(4, 24, 44, 0.42);
+  --card-shadow-3: 0 1px 0 rgba(255, 255, 255, 0.09) inset, 0 4px 10px rgba(4, 24, 44, 0.32), 0 26px 60px rgba(4, 24, 44, 0.50), 0 30px 90px -40px rgba(var(--glow-rgb), 0.55);
+}
+/* ALD 하위 페이지(섹션 7개)만: 하늘색을 한 단계 짙게 → 카드 밖 글(제목 설명)도 크림 글자 대비 4.5 이상 (2026-12-01)
+   장비 메인 페이지(ald.html) 무대는 그대로 */
+body.sec-page[data-equip="ald"] {
+  --navy-deep: #143D5E;
+  --navy: #1E5480;
+  --navy-lift: #2B6A98;
+  --on-navy-muted: #DCEAF5;
+  --on-navy-faint: #C7DDEE;
+}

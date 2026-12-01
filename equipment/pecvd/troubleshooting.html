@@ -33,7 +33,10 @@
   </section>
 
   <main class="sec-main">
-    <section class="sec-band sx-band" aria-labelledby="frame">
+    <!-- 지연 로딩(js/ui/lazy.js): 이 띠가 화면에 가까워지면 아래 스크립트를 순서대로 불러옴. 그 전에는 그림 자리에 스켈레톤
+         gsap → ScrollTrigger → sx-engine → hardware-map(HwMap) → pecvd-hw-sx(PecvdHwMap) → trouble-page(문제와 점검 공용) → pecvd-trouble-sx(PECVD 데이터) -->
+    <section class="sec-band sx-band" aria-labelledby="frame"
+      data-lazy-scripts="../../vendor/gsap/gsap.min.js ../../vendor/gsap/ScrollTrigger.min.js ../../js/sim/sx-engine.js ../../js/figs/hardware-map.js ../../js/sim/pecvd-hw-sx.js ../../js/ui/trouble-page.js ../../js/sim/pecvd-trouble-sx.js">
       <div class="sec-scrolly-bg" aria-hidden="true"><div class="sec-scrolly-glow"></div><div class="stage-reed"></div></div>
       <div class="sec-band-inner">
         <div class="sec-scrolly-head">
@@ -501,12 +504,6 @@
   <script src="../../js/main.js"></script>
   <script src="../../js/sections.js"></script>
   <script src="../../js/motion-pref.js"></script>                 <!-- 정지 화면 판정 -->
-  <script src="../../vendor/gsap/gsap.min.js"></script>            <!-- 시계 -->
-  <script src="../../vendor/gsap/ScrollTrigger.min.js"></script>   <!-- 스크롤 위치 → 단계 -->
-  <script src="../../js/sim/sx-engine.js"></script>               <!-- 단계 전환 + 자동 반복 재생 (공용) -->
-  <script src="../../js/figs/hardware-map.js"></script>           <!-- PECVD 계통도 그리기 (HwMap) -->
-  <script src="../../js/sim/pecvd-hw-sx.js"></script>             <!-- 계통도 + 흐름 점 (PecvdHwMap) -->
-  <script src="../../js/ui/trouble-page.js"></script>             <!-- 문제와 점검 공용 컴포넌트 (단계 카드 + 점검 게임 + 증상별) -->
-  <script src="../../js/sim/pecvd-trouble-sx.js"></script>        <!-- PECVD 데이터: 단계 장면 + 계통도 연결 -->
+  <!-- 시뮬레이션 스크립트는 위 sx-band의 data-lazy-scripts가 화면에 가까워지면 불러옴 -->
 </body>
 </html>

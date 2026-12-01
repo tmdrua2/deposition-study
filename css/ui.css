@@ -1,0 +1,452 @@
+/* =============================================================
+   공용 부품 스타일 (js/ui/*.js와 짝) — 데모: docs/ui-kit.html
+   규칙: 값은 css/tokens.css의 변수만 쓴다. 색은 의미 토큰(--surface-* · --text-* · --border-* · --ui-*)만 써서
+         종이 바탕·남색 무대·장비 색(body[data-equip]) 어디에 놓아도 저절로 맞는 색이 된다
+   움직임: 시간 --dur-* · 곡선 --ease-* → 움직임 줄이기·?still=1이면 시간이 0이라 즉시 바뀜
+   불러오기: css/style.css 맨 위 @import (HTML 수정 필요 없음)
+   ============================================================= */
+
+/* ---------- 공통: 키보드 초점 ---------- */
+.ui-toggle:focus-visible, .ui-seg [role="radio"]:focus-visible, .ui-acc > summary:focus-visible,
+.ui-term:focus-visible, .ui-crumbs a:focus-visible, .hdr-search:focus-visible,
+.ui-palette-close:focus-visible, .ui-toast-x:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+  border-radius: var(--r-sm);
+}
+.ui-palette kbd, .hdr-search-kbd, .ui-kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 1px var(--sp-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-medium);
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* =============================================================
+   1) 스켈레톤 — 그림을 불러오기 전 자리 (js/ui/lazy.js가 자동으로 붙이거나, 직접 class="ui-skel")
+   ============================================================= */
+.ui-skel {
+  position: relative;
+  overflow: hidden;
+  min-height: var(--skel-h, 240px);
+  border-radius: var(--r-lg);
+  background: var(--surface-sunk);
+}
+.ui-skel::after {   /* 위를 천천히 지나가는 빛 (transform만 움직여 가벼움) */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, var(--skel-shine) 50%, transparent 80%);
+  transform: translateX(-100%);
+  animation: ui-skel-shine var(--dur-slowmo) var(--ease-linear) infinite;
+}
+@keyframes ui-skel-shine { to { transform: translateX(100%); } }
+.ui-skel-line { display: block; height: 0.9em; min-height: 0; margin: var(--sp-2) 0; border-radius: var(--r-xs); }
+.ui-skel-line.is-short { width: 60%; }
+/* 시뮬레이션 그림 자리: 실제 그림과 비슷한 높이를 미리 잡아 두기 (불러온 뒤 화면이 덜 밀림) */
+.sx-svg-box.ui-skel { --skel-h: min(52vh, 420px); margin-top: 6px; }
+.tg-svg.ui-skel { --skel-h: 280px; }
+@media (max-width: 899px) { .sx-svg-box.ui-skel { --skel-h: 27svh; } }
+@media (prefers-reduced-motion: reduce) { .ui-skel::after { animation: none; opacity: 0; } }
+html.is-still .ui-skel::after { animation: none; opacity: 0; }
+
+/* =============================================================
+   2) 브레드크럼 (js/ui/breadcrumb.js)
+   ============================================================= */
+.ui-crumbs { margin: 0 0 var(--sp-4); font-size: var(--fs-sm); line-height: var(--lh-snug); }
+.ui-crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.ui-crumbs li { display: inline-flex; align-items: center; gap: var(--sp-2); color: var(--text-muted); }
+.ui-crumbs li + li::before { content: "›"; color: var(--text-muted); font-size: 1.1em; }
+.ui-crumbs a {
+  display: inline-block;
+  padding: var(--sp-1) 0;           /* 누르는 높이 확보 */
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-standard);
+}
+.ui-crumbs a[href]:hover { color: var(--text-strong); text-decoration: underline; }
+.ui-crumbs a[aria-current="page"] { color: var(--text-strong); font-weight: var(--fw-bold); }
+/* 섹션 하위 페이지: "돌아가기" 링크 자리를 대신함 */
+.sec-hero-inner > .ui-crumbs { grid-area: back; justify-self: start; margin-bottom: var(--sp-2); }
+.sec-hero-inner.has-crumbs > .sec-back { display: none; }
+/* 장비 무대(PECVD·ALD 장비 페이지) 제목 옆 */
+.stage-hero-meta > .ui-crumbs { margin-bottom: var(--sp-3); }
+/* 공정 첫 화면(어두운 도면) */
+.hero-copy > .ui-crumbs { margin-bottom: var(--sp-3); }
+
+/* =============================================================
+   3) 머리줄 "검색" 버튼 + 커맨드 팔레트 (js/ui/palette.js)
+   ============================================================= */
+.header-tools { display: flex; align-items: center; gap: var(--sp-2); }
+.hdr-search {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 40px;
+  padding: 0 var(--sp-2) 0 var(--sp-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard);
+}
+.hdr-search svg { width: 18px; height: 18px; flex: none; }
+.hdr-search:hover { border-color: currentColor; }
+.hdr-search-kbd { color: inherit; border-color: currentColor; opacity: 0.8; }
+/* 장비 무대 페이지: 머리줄 글자색(--hdr-ink)을 따라감, 무대가 끝나면 먹색 */
+.page-stage .hdr-search { color: var(--hdr-ink, var(--hdr-dark-ink)); border-color: rgba(244, 237, 224, 0.32); }
+.page-stage.hdr-body .hdr-search { color: var(--ink); border-color: var(--line-strong); }
+.sec-page .hdr-search { text-shadow: var(--hdr-halo, none); }
+.is-cover .hdr-search { background: rgba(250, 250, 248, 0.6); }
+@media (max-width: 760px) {
+  .hdr-search, .page-stage .hdr-search, .page-stage.hdr-body .hdr-search { width: var(--tap); height: var(--tap); padding: 0; justify-content: center; border-color: transparent; }
+  .hdr-search-text, .hdr-search-kbd { display: none; }
+}
+
+/* 팔레트: <dialog> 전체가 어두운 막, 가운데 창 */
+.ui-palette {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: var(--sp-4);
+  border: 0;
+  background: var(--ui-scrim);
+  color: var(--text-body);
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-exit);
+}
+.ui-palette::backdrop { background: transparent; }
+.ui-palette.is-open { opacity: 1; transition: opacity var(--dur-base) var(--ease-standard); }
+.ui-palette-box {
+  width: min(640px, 100%);
+  margin: 12vh auto 0;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xl);
+  background: var(--surface-raised);
+  box-shadow: var(--ui-elev);
+  transform: translateY(-8px) scale(0.98);
+  transition: transform var(--dur-fast) var(--ease-exit);
+}
+.ui-palette.is-open .ui-palette-box { transform: none; transition: transform var(--dur-slow) var(--ease-enter); }
+.ui-palette-top {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 0 var(--sp-3) 0 var(--sp-4);
+  border-bottom: 1px solid var(--border);
+  box-shadow: inset 0 -2px 0 transparent;
+  transition: box-shadow var(--dur-fast) var(--ease-standard);
+}
+.ui-palette-top:focus-within { box-shadow: inset 0 -2px 0 var(--ui-accent); }   /* 입력 중 표시 */
+.ui-palette-icon { width: 20px; height: 20px; flex: none; color: var(--text-muted); }
+.ui-palette-input {
+  flex: 1;
+  min-width: 0;
+  height: 60px;
+  border: 0;
+  background: transparent;
+  color: var(--text-strong);
+  font: inherit;
+  font-size: var(--fs-lg);           /* 16px 이상 → 휴대폰에서 확대되지 않음 */
+  outline: none;
+}
+.ui-palette-input::placeholder { color: var(--text-muted); }
+.ui-palette-input:focus-visible { outline: none; }   /* 초점 표시는 위 줄 아래 강조선(.ui-palette-top:focus-within)이 대신함 */
+.ui-palette-close { display: grid; place-items: center; min-width: var(--tap); height: var(--tap); padding: 0; border: 0; background: none; cursor: pointer; }
+.ui-palette-list {
+  max-height: min(56vh, 460px);
+  margin: 0;
+  padding: var(--sp-2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+.ui-palette-group {
+  padding: var(--sp-3) var(--sp-3) var(--sp-1);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+}
+.ui-palette-opt a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-3);
+  border-radius: var(--r-md);
+  color: var(--text-strong);
+  text-decoration: none;
+}
+.ui-palette-title { font-weight: var(--fw-semibold); line-height: var(--lh-snug); }
+.ui-palette-tag { flex: none; color: var(--text-muted); font-size: var(--fs-xs); }
+/* 지금 고른 줄: 들어간 바탕 + 왼쪽 강조선 (공정 색 = 선·점에만) */
+.ui-palette-opt[aria-selected="true"] a { background: var(--surface-sunk); box-shadow: inset 3px 0 0 var(--ui-accent); }
+.ui-palette-empty { padding: var(--sp-5) var(--sp-3); color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.6; }
+.ui-palette-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-4);
+  margin: 0;
+  padding: var(--sp-2) var(--sp-4);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+.ui-palette-foot span { display: inline-flex; align-items: center; gap: var(--sp-1); }
+@media (max-width: 760px) {
+  .ui-palette { padding: var(--sp-2); }
+  .ui-palette-box { margin-top: var(--sp-2); }
+  .ui-palette-list { max-height: 62vh; }
+  .ui-palette-foot { display: none; }    /* 휴대폰: 키보드 안내 대신 결과를 더 많이 */
+  .ui-palette-opt a { flex-direction: column; gap: 2px; }
+}
+
+/* =============================================================
+   4) 토글 (js/ui/controls.js)
+   ============================================================= */
+.ui-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-strong);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+}
+.ui-toggle-track {
+  position: relative;
+  flex: none;
+  width: 42px;
+  height: 24px;
+  border: 1.5px solid var(--text-muted);
+  border-radius: var(--r-pill);
+  background: var(--surface-sunk);
+  transition: background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard);
+}
+.ui-toggle-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 15px;
+  height: 15px;
+  border-radius: var(--r-round);
+  background: var(--text-muted);
+  transition: transform var(--dur-fast) var(--ease-inout), background-color var(--dur-fast) var(--ease-standard);
+}
+.ui-toggle[aria-checked="true"] .ui-toggle-track { border-color: var(--ui-accent); background: var(--ui-accent); }
+.ui-toggle[aria-checked="true"] .ui-toggle-thumb { background: var(--ui-on-accent); transform: translateX(18px); }
+.ui-toggle:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* =============================================================
+   5) 세그먼트 컨트롤 (js/ui/controls.js)
+   ============================================================= */
+.ui-seg {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface-sunk);
+  isolation: isolate;
+}
+.ui-seg::before {   /* 고른 칸 밑판: 글자색과 바탕을 뒤집어 어느 바탕에서도 대비가 큼 */
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: var(--seg-w, 0);
+  border-radius: var(--r-pill);
+  background: var(--text-strong);
+  transform: translateX(var(--seg-x, 0));
+  opacity: 0;
+}
+.ui-seg.is-placed::before { opacity: 1; }
+.ui-seg.is-anim::before { transition: transform var(--dur-base) var(--ease-inout), width var(--dur-base) var(--ease-inout); }
+.ui-seg [role="radio"] {
+  flex: 1 1 auto;
+  min-height: 40px;
+  padding: 0 var(--sp-4);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-standard);
+}
+.ui-seg [role="radio"]:hover { color: var(--text-strong); }
+.ui-seg [role="radio"][aria-checked="true"] { color: var(--surface-page); }
+/* 스크립트 없이도 고른 칸이 보이게 (밑판이 자리 잡기 전) */
+.ui-seg:not(.is-placed) [role="radio"][aria-checked="true"] { background: var(--text-strong); }
+
+/* =============================================================
+   6) 아코디언 (js/ui/controls.js) — <details class="ui-acc">
+   ============================================================= */
+.ui-acc { border-top: 1px solid var(--border); }
+.ui-acc:last-of-type { border-bottom: 1px solid var(--border); }
+.ui-acc > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  min-height: var(--tap);
+  padding: var(--sp-3) 0;
+  color: var(--text-strong);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-snug);
+  list-style: none;
+  cursor: pointer;
+}
+.ui-acc > summary::-webkit-details-marker { display: none; }
+.ui-acc > summary::after {   /* 꺾쇠: 열리면 위로 */
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-right: var(--sp-1);
+  border-right: 2px solid var(--text-muted);
+  border-bottom: 2px solid var(--text-muted);
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--dur-base) var(--ease-standard);
+}
+.ui-acc[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.ui-acc-body { padding: 0 0 var(--sp-4); color: var(--text-body); }
+.ui-acc-body > :last-child { margin-bottom: 0; }
+
+/* =============================================================
+   7) 용어 툴팁 (js/ui/tooltip.js)
+   ============================================================= */
+.ui-term {
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  cursor: help;
+}
+.ui-tooltip {
+  position: fixed;
+  z-index: var(--z-tooltip);
+  top: 0;
+  left: 0;
+  max-width: min(300px, calc(100vw - 16px));
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--surface-raised);
+  box-shadow: var(--card-shadow-2);
+  color: var(--text-strong);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  line-height: 1.55;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity var(--dur-fast) var(--ease-standard), transform var(--dur-fast) var(--ease-standard);
+}
+.ui-tooltip.is-below { transform: translateY(-4px); }
+.ui-tooltip.is-open { opacity: 1; transform: none; }
+.ui-tooltip::after {   /* 용어를 가리키는 작은 꼭지 */
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: var(--tip-arrow, 50%);
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-right: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+  background: var(--surface-raised);
+  transform: rotate(45deg);
+}
+.ui-tooltip.is-below::after { top: auto; bottom: 100%; margin: 0 0 -4px -4px; transform: rotate(-135deg); }
+
+/* =============================================================
+   8) 토스트 (js/ui/toast.js)
+   ============================================================= */
+.ui-toasts {
+  position: fixed;
+  z-index: var(--z-toast);
+  left: 50%;
+  bottom: max(var(--sp-4), env(safe-area-inset-bottom));
+  display: grid;
+  gap: var(--sp-2);
+  width: min(440px, calc(100% - 2 * var(--sp-4)));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.ui-toast {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  background: var(--surface-raised);
+  box-shadow: inset 3px 0 0 var(--ui-accent), var(--card-shadow-2);
+  color: var(--text-strong);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity var(--dur-base) var(--ease-enter), transform var(--dur-base) var(--ease-enter);
+}
+.ui-toast.is-in { opacity: 1; transform: none; }
+.ui-toast.is-out { opacity: 0; transform: translateY(6px); transition: opacity var(--dur-fast) var(--ease-exit), transform var(--dur-fast) var(--ease-exit); }
+.ui-toast.is-warn { box-shadow: inset 3px 0 0 var(--sys-rf), var(--card-shadow-2); }
+.ui-toast-msg { flex: 1; }
+.ui-toast-x {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--fs-lg);
+  line-height: 1;
+  cursor: pointer;
+}
+.ui-toast-x:hover { color: var(--text-strong); background: var(--surface-sunk); }
+
+/* =============================================================
+   9) 페이지 전환 (View Transitions) — 같은 사이트 안에서 페이지를 옮길 때 부드럽게
+   · 지원하는 브라우저(크롬·엣지·사파리 최신)만. 나머지는 원래처럼 바로 이동
+   · 움직임 줄이기: 전환 자체를 끔 · ?still=1: main.js가 건너뜀
+   · 머리줄은 이름(site-header)을 따로 붙여 제자리에 머무르고, 본문만 살짝 올라오며 바뀜
+   ============================================================= */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+#site-header { view-transition-name: site-header; }
+::view-transition-old(root) { animation: ui-vt-out var(--dur-fast) var(--ease-exit) both; }
+::view-transition-new(root) { animation: ui-vt-in var(--dur-slow) var(--ease-enter) both; }
+::view-transition-group(site-header) { animation-duration: var(--dur-base); }
+@keyframes ui-vt-out { to { opacity: 0; } }
+@keyframes ui-vt-in { from { opacity: 0; transform: translateY(10px); } }

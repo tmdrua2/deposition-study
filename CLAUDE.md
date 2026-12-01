@@ -20,12 +20,12 @@
 ```
 index.html            표지 "LAYER BY LAYER · 증착 공정 노트": 검색창 + 장비 진열 무대 → 기초 → 장비사·실습 기록 → 사이트 소개
 js/home.js            표지 장비 진열(MENU_GROUPS로 자동)·마우스 깊이감·아래 목차 / data/lineup.js 준비 중 장비 단순 형태
-css/style.css         공통 스타일 (색상은 :root 변수에서만 바꾼다)
+css/tokens.css        ★ 디자인 토큰(값은 여기서만) · css/ui.css 공용 부품 모양 · css/style.css 페이지 스타일(앞의 둘을 @import)
 fonts/                Pretendard(한글) + IBM Plex Mono(영문 약어·번호) woff2 + 라이선스 — CDN 대신 직접 넣어 둠
 js/pages.js           ★ 전체 페이지 목록 — 목차·메뉴·검색이 모두 여기서 만들어짐
 js/main.js            공통 동작: 헤더 메뉴, 목차, 검색, 페이지 안 목차
 js/motion-pref.js     정지 화면 판정(움직임 줄이기·데이터 절약·저사양) — 공정 모션·장비 무대가 함께 씀
-js/ui/trouble-page.js  문제와 점검 공용 컴포넌트 (장비별 데이터: js/sim/<장비>-trouble-sx.js)
+js/ui/                공용 부품(main.js가 모든 페이지에 자동) + trouble-page.js(문제와 점검 공용, 데이터: js/sim/<장비>-trouble-sx.js)
 js/sim/               공정 모션: sim-core.js(캔버스 공용) + 공정별 장면(pvd.js 등) + sx-engine.js(스크롤 단계 공용) + 페이지별 *-sx.js
                       (scrolly.js·pecvd-recipe.js는 2026-12-01부터 쓰는 페이지 없음)
 js/figs/              하위 페이지 인터랙티브 그림: hardware-map.js(계통도) · wafer-route.js(웨이퍼 경로) · param-lab.js
@@ -34,7 +34,7 @@ js/figs/              하위 페이지 인터랙티브 그림: hardware-map.js(�
 tools/collect-pages.js  (선택 도우미) HTML 글의 출처·[검증 필요]를 data/pecvd-pages.js로 뽑음 — 페이지 글을 고친 뒤 `node tools/collect-pages.js`
 js/explode/           장비 분해 연출: render-iso.js(그리기) · callouts.js(이름표) · stage.js(스크롤) · panel.js(부품 패널)
 data/                 장비 데이터: platform.js(공통 플랫폼) · pecvd.js · ald.js · pecvd-pages.js(자동 생성, 직접 고치지 않음)
-docs/                 설계서·작업 계획 (equipment-redesign-plan.md, pecvd-sections-plan.md)
+docs/                 설계서·작업 계획 + ui-kit.html(디자인 시스템 견본)
 js/sections.js        장비 섹션 하위 페이지 이전/다음·진행 표시 (섹션 목록·완성 여부는 pages.js의 EQUIP_SECTIONS)
 equipment/pecvd/      PECVD 섹션 하위 페이지 7개 (principle.html 등, data-root="../../")
 vendor/gsap/          GSAP 라이브러리 파일 + LICENSE.txt
@@ -60,6 +60,27 @@ lab/index.html        내 실습 기록
 - 장비 무대(`class="page-stage"` 페이지): 남색(`--navy`) 바탕 + 코랄(`--coral`) 빛 번짐 + 세로 골유리 질감, 본문은 크림(`--cream`).
   남색은 코랄·질감과 함께 쓸 때만 허용. 코랄은 배경 분위기에만 쓰고 글자·선·버튼에는 쓰지 않는다(강조·지시선은 공정 색).
 - 금지: 보라 네온 글로우, 의미 없이 떠다니는 파티클, 무거운 3D(WebGL). 움직임 줄이기 설정이면 효과 없이 정지 화면.
+
+## 디자인 시스템 (2026-12-01, 견본: `docs/ui-kit.html`)
+- **값은 `css/tokens.css`에만.** 새 CSS에 숫자·색을 직접 쓰지 않는다: 색 · 글자 `--fs-*`·`--fw-*`·`--lh-*` · 간격 `--sp-1~9`(4px 단계)·`--tap` ·
+  모서리 `--r-xs~3xl·pill·round` · 그림자 `--shadow-1~3`(종이)·`--card-shadow-1~3`(남색) · 층 `--z-*`(같은 칸 안 0~3만 숫자). 맞는 단계가 없으면 tokens.css에 더한다
+- 색은 두 층: 원재료(`--navy` 등) → 의미(`--surface-*`·`--text-*`·`--border-*`·`--ui-*`). **공용 부품은 의미 토큰만** → 종이·남색·장비 색 어디서나 맞음.
+  남색 영역은 `data-surface="stage"`(하위 페이지 머리·스크롤 띠·장비 무대는 자동). 장비 색은 `body[data-equip]`에서 원재료만 바꾼다(일부 칸만: `data-equip-theme`)
+- 움직임: 시간 `--dur-fast·base·slow·slowmo`, 곡선 `--ease-standard·enter·exit·inout·linear`. GSAP는 `duration: Motion.dur.base, ease: "ds-standard"`
+  (`js/ui/motion.js`가 같은 곡선 등록). 움직임 줄이기·`?still=1`이면 시간 0 → 즉시. 그림 속 무한 반복 흐름 속도만 예외
+- 부품 = `js/ui/*.js` + `css/ui.css`. `main.js`가 모든 페이지에 자동으로 넣는다(HTML은 pages.js → main.js 그대로)
+
+| 부품 | 쓰는 상황 |
+|---|---|
+| 스켈레톤·지연 로딩 `lazy.js` | 큰 그림 스크립트는 `<script>` 대신 그 칸에 `data-lazy-scripts="…"`(순서대로, 비어 있는 그림 자리에 뼈대). 직접 뼈대 `.ui-skel` |
+| 커맨드 팔레트 `palette.js` | Cmd/Ctrl+K·머리줄 검색 버튼, 최근 본 페이지. 검색 = main.js `searchPages()`(표지 검색창과 같음) |
+| 브레드크럼 `breadcrumb.js` | 표지 뺀 모든 페이지 맨 위 자동 (길은 pages.js에서) |
+| 토글 `.ui-toggle` · 세그먼트 `.ui-seg` | 켜기/끄기 하나 · 2~5개 중 하나. 누르면 바로 적용, "change" 이벤트 |
+| 아코디언 `details.ui-acc` | 펼쳐 읽는 보충 (기본 details라 collect.js가 그대로 읽음) |
+| 툴팁 `[data-tip]` | 다시 나온 용어·그림 이름표 (처음 나올 때는 본문 괄호 설명 그대로) |
+| 토스트 `UI.toast()` · 페이지 전환 | 누른 결과가 바로 안 보일 때(오류·중요 내용은 본문) · View Transitions 자동(미지원이면 그냥 이동) |
+
+- **새 페이지·표지 개편·8대 공정 페이지는 반드시 이 토큰과 부품을 쓴다.** 같은 일을 하는 새 모양을 만들지 말고, 필요하면 부품을 고쳐 모두 같이 쓴다
 
 ## 장비 페이지 틀 (모든 장비 페이지는 반드시 이 순서)
 1. **원리** (`#principle`)

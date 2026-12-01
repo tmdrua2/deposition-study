@@ -18,9 +18,24 @@
 ## 완료 — PECVD·ALD 하위 페이지 14개 모두 형식 표준 (2026-12-01)
 
 ## 다음 할 일
-- **디자인 시스템 기반** 만들기 (색·글자·칸·버튼 규칙을 한곳에 정리해 다음 장비 PVD·Epi·ECD가 같은 틀로 시작하게)
+- **표지 개편** — 디자인 시스템 토큰(`css/tokens.css`)·공용 부품(`js/ui/`)으로. 그다음 8대 공정 페이지
 
 ## 완료 (최신)
+- **디자인 시스템 기반** (2026-12-01, 계획·판단: `docs/design-system-plan.md`, 견본: `docs/ui-kit.html`, 규칙: `CLAUDE.md` "디자인 시스템")
+  - 토큰 `css/tokens.css`: style.css의 `:root`·공정 색·카드 토큰·ALD 장비 색을 그대로 옮김 + 단계 추가(굵기·줄 간격·간격 `--sp-1~9`·모서리 `--r-*`·그림자 `--shadow-1~3`·z-index `--z-*` 13단계)
+    + 의미 토큰(`--surface-*`·`--text-*`·`--border-*`·`--ui-*`, 남색 영역은 `data-surface="stage"` 자동). style.css 맨 위에서 `@import`(HTML 수정 없음)
+  - style.css 값 교체: 굵기 183곳·모서리·z-index·밝은 그림자·전환 시간·곡선·흰색 → 토큰. 간격은 단계와 같은 값만(6·10·14px 등 기존 값은 그대로)
+  - 모션 토큰: 시간 `--dur-fast·base·slow·slowmo`, 곡선 `--ease-standard·enter·exit·inout·linear`. `js/ui/motion.js`가 같은 곡선을 GSAP `ds-*`로 등록(견본에서 CSS 점·GSAP 점이 같이 움직임 확인). 움직임 줄이기·`?still=1` → 0
+  - 공용 부품(`js/ui/` + `css/ui.css`, main.js가 모든 페이지에 자동): 스켈레톤·지연 로딩(`lazy.js`) · 커맨드 팔레트(Cmd/Ctrl+K, 최근 본 페이지, 머리줄 검색 버튼) · 브레드크럼(표지 뺀 모든 페이지) ·
+    토글·세그먼트·아코디언(`controls.js`) · 툴팁 · 토스트 · 페이지 전환(View Transitions, 움직임 줄이기면 끔). 검색은 main.js `searchPages()`로 표지 검색창과 공유(띄어 쓴 낱말 모두 포함)
+  - 시뮬레이션 페이지 10개(PECVD·ALD 원리·장비 구성·공정 흐름·공정변수·문제와 점검): 그림 스크립트를 `data-lazy-scripts`로 → 화면에 가까워지면 불러오고 그 전엔 그림 자리에 뼈대.
+    기존 스크립트의 DOMContentLoaded 기다림은 lazy.js가 받아 두었다 같은 순서로 실행(기존 스크립트 수정 없음). `#주소`로 들어오면 바로 불러옴
+  - 점검(헤드리스 크롬): 표지 + 하위 14개 + pecvd·ald·pvd·진공·견본 = 20페이지 × 1440·390 × 일반·`?still=1` = 80번 스크립트 오류 0·가로 넘침 0.
+    바꾸기 전 캡처와 픽셀 비교(정지 화면): 표지 0.05%, 넓은 화면 최대 7%·휴대폰 최대 38% = 브레드크럼만큼 내용이 내려간 것과 검색 버튼(직접 보고 확인), 그림·색은 그대로.
+    키 입력 시험: Ctrl+K 열기 → "퍼지" 결과 → ↓ → Esc 닫기, 툴팁 초점·Esc, 세그먼트 →, 토글 Space, 아코디언 하나만 열림, 초점 테두리 2px.
+    http로: 페이지 전환 동작 / 움직임 줄이기면 꺼짐·`Motion.dur.base` 0.3 → 0. `troubleshooting.html#tf-clog`로 들어와도 지연 로딩 후 그 증상 펼침.
+    화면 점검 수정 1회(견본 브레드크럼 안 나옴·목차 2단·팔레트 입력칸 초점 테두리 겹침, 휴대폰 장비 무대 검색 버튼 테두리). collect-pages 다시 돌려 변화 없음 확인
+  - 남은 일: 기존 페이지의 단계 밖 간격(6·10·14px)·rgba 색은 그 페이지를 고칠 때 정리, 실제 Safari·iPhone에서 페이지 전환·팔레트 확인
 - **버그·가독성·문제와 점검 공용 컴포넌트** (2026-12-01, 브랜치 `trouble-page-refactor`에서 작업 → main에 합침)
   - 면접 카드 뒤집기(`iv-cards.js`·CSS): Safari 27에서는 원래도 재현 안 됨. 원인 후보(구형 WebKit) = 뒤집히는 카드의 opacity 애니메이션이 3D를 평면으로 누름 + transform 없는 앞면의 backface-visibility 무시.
     → 흐려짐은 면에만, 회전 절반에서 visibility로 앞·뒤 전환(평면으로 눌려도 답이 바로 보임 — Safari에서 일부러 눌러 확인), 3D 못 쓰면 크로스페이드(`?fade=1`로 확인). Chrome·Safari 둘 다 확인

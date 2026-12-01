@@ -12,6 +12,36 @@
 const ROOT = document.body.dataset.root || "";
 // 사용자가 "움직임 줄이기"를 켰는지 (켰으면 애니메이션을 끕니다)
 const REDUCE_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+// ?still=1(정지 화면 점검) → <html class="is-still">: css/tokens.css가 모든 움직임 시간을 0으로 (즉시 전환)
+const STILL = /[?&]still=1/.test(location.search);
+if (STILL) document.documentElement.classList.add("is-still");
+
+// ---------- 0) 공용 부품 불러오기 (디자인 시스템, js/ui/) ----------
+// 모든 페이지가 pages.js → main.js를 쓰므로, 여기서 한 번에 넣으면 HTML을 고치지 않아도 모든 페이지에 들어간다.
+// 적은 순서대로 실행됨 (async = false). 부품 목록·쓰는 법: CLAUDE.md "디자인 시스템", 데모: docs/ui-kit.html
+const UI_SCRIPTS = [
+  "js/ui/motion.js",      // 모션 토큰 → GSAP (다른 부품이 씀 → 맨 먼저)
+  "js/ui/lazy.js",        // 지연 로딩 + 스켈레톤 (시뮬레이션을 빨리 시작하도록 앞쪽)
+  "js/ui/breadcrumb.js",  // 하위 페이지 맨 위 길 표시
+  "js/ui/palette.js",     // Cmd+K / Ctrl+K 페이지 검색
+  "js/ui/controls.js",    // 토글 · 세그먼트 · 아코디언
+  "js/ui/tooltip.js",     // 용어 툴팁
+  "js/ui/toast.js",       // 알림
+];
+function loadUiScripts() {
+  UI_SCRIPTS.forEach((src) => {
+    if (document.querySelector(`script[src$="${src}"]`)) return;   // 페이지에 직접 적었으면 건너뜀
+    const s = document.createElement("script");
+    s.src = ROOT + src;
+    s.async = false;
+    document.body.appendChild(s);
+  });
+}
+
+// ---------- 페이지 전환 (View Transitions, 모양은 css/ui.css 9번) ----------
+// 정지 화면 점검(?still=1)에서는 전환 없이 바로 바꿈. 움직임 줄이기는 CSS가 전환 자체를 끔
+window.addEventListener("pageswap", (e) => { if (STILL && e.viewTransition) e.viewTransition.skipTransition(); });
+window.addEventListener("pagereveal", (e) => { if (STILL && e.viewTransition) e.viewTransition.skipTransition(); });
 
 // 화살표 아이콘 (→) — 카드·버튼에서 같이 씀
 const ARROW = `<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -207,8 +237,26 @@ function renderHeader() {
 
 // ---------- 2) 메인 페이지(표지) 장비 진열·아래 목차는 js/home.js ----------
 
-// ---------- 메인 페이지 검색 ----------
-// 지금은 제목과 keywords만 검색합니다 (파일을 직접 열어도 동작하도록).
+// ---------- 검색 (표지 검색창과 커맨드 팔레트가 같이 씀) ----------
+// 제목과 keywords만 검색합니다 (파일을 직접 열어도 동작하도록).
+// 띄어쓰기로 나눈 낱말이 모두 들어 있는 페이지만 (예: "ald 퍼지"), 제목에 들어 있으면 앞쪽으로
+function searchPages(query) {
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  return PAGES
+    .map((p, i) => {
+      const title = p.title.toLowerCase();
+      const all = title + " " + p.keywords.toLowerCase();
+      if (!words.every((w) => all.includes(w))) return null;
+      const score = words.filter((w) => title.includes(w)).length * 10 + (p.hidden ? 0 : 1);
+      return { p, score, i };
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.score - a.score || a.i - b.i)
+    .map((x) => x.p);
+}
+
+// ---------- 메인 페이지 검색창 ----------
 function setupSearch() {
   const input = document.getElementById("search");
   const results = document.getElementById("search-results");
@@ -218,9 +266,7 @@ function setupSearch() {
     const q = input.value.trim().toLowerCase();
     if (!q) { results.innerHTML = ""; return; }
 
-    const hits = PAGES.filter((p) =>
-      (p.title + " " + p.keywords).toLowerCase().includes(q)
-    );
+    const hits = searchPages(q);
 
     results.innerHTML = hits.length
       ? hits.map((p) => {
@@ -354,6 +400,7 @@ renderPageHead();
 renderPageToc();
 setupReveal();
 setupToTop();
+loadUiScripts();   // 머리줄·제목 상자가 생긴 뒤에 (팔레트 버튼·브레드크럼이 그 안에 들어감)
 
 // ---------- PECVD 같은 장비 무대 페이지: 무대가 끝나 크림 본문이 바 아래에 오면 상단 바도 크림으로 ----------
 //   (무대 안에서의 남색 → 크림 전환은 stage.js가 함. 여기는 "무대가 완전히 지나간 뒤"만 맡음)

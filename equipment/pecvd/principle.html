@@ -27,7 +27,10 @@
   </section>
 
   <main class="sec-main">
-    <section class="sec-band sx-band" aria-labelledby="steps">
+    <!-- 지연 로딩(js/ui/lazy.js): 이 띠가 화면에 가까워지면 아래 스크립트를 순서대로 불러옴. 그 전에는 그림 자리에 스켈레톤
+         gsap(시계) → ScrollTrigger(스크롤 → 단계) → sx-engine(단계 전환 공용) → sim-core(캔버스 엔진) → pecvd(챔버 단면) → pecvd-principle-sx(단계 체험 + 실험대) -->
+    <section class="sec-band sx-band" aria-labelledby="steps"
+      data-lazy-scripts="../../vendor/gsap/gsap.min.js ../../vendor/gsap/ScrollTrigger.min.js ../../js/sim/sx-engine.js ../../js/sim/sim-core.js ../../js/sim/pecvd.js ../../js/sim/pecvd-principle-sx.js">
       <div class="sec-scrolly-bg" aria-hidden="true"><div class="sec-scrolly-glow"></div><div class="stage-reed"></div></div>
       <div class="sec-band-inner">
         <div class="sec-scrolly-head">
@@ -302,11 +305,6 @@
   <script src="../../js/main.js"></script>
   <script src="../../js/sections.js"></script>
   <script src="../../js/motion-pref.js"></script>                 <!-- 정지 화면 판정 -->
-  <script src="../../vendor/gsap/gsap.min.js"></script>            <!-- 시계(타임라인) -->
-  <script src="../../vendor/gsap/ScrollTrigger.min.js"></script>   <!-- 스크롤 위치 → 단계 -->
-  <script src="../../js/sim/sx-engine.js"></script>               <!-- 단계 전환 + 사이드 노트 (공용) -->
-  <script src="../../js/sim/sim-core.js"></script>                <!-- 캔버스 공정 모션 엔진 -->
-  <script src="../../js/sim/pecvd.js"></script>                   <!-- PECVD 챔버 단면 장면 -->
-  <script src="../../js/sim/pecvd-principle-sx.js"></script>      <!-- 스크롤 단계 체험 연결 + 실험대 (sim-core보다 뒤) -->
+  <!-- 시뮬레이션 스크립트는 위 sx-band의 data-lazy-scripts가 화면에 가까워지면 불러옴 -->
 </body>
 </html>

@@ -110,7 +110,10 @@
   bg.appendChild(cover);
   const header = document.getElementById("site-header");
   const rail = hero.querySelector(".sec-rail-wrap");
-  const fades = [...hero.querySelectorAll(".sec-back, .sec-kicker, .sec-title, .sec-lede")];
+  // 스크롤하면 사라지는 머리 글자들. 브레드크럼(js/ui/breadcrumb.js)은 이 파일보다 늦게 생기므로 생기면 다시 모음
+  const FADE_SEL = ".sec-back, .ui-crumbs, .sec-kicker, .sec-title, .sec-lede";
+  let fades = [...hero.querySelectorAll(FADE_SEL)];
+  document.addEventListener("ui:crumbs", () => { fades = [...hero.querySelectorAll(FADE_SEL)]; measure(); update(); });
 
   // ---- 색 계산 도구: 배경 층(CSS와 같은 값)을 그대로 겹쳐 계산해서, 그 위 글자색을 고른다 ----
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
