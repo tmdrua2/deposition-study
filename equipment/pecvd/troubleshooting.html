@@ -6,9 +6,10 @@
   <title>문제와 점검 | PECVD 장비 | LAYER BY LAYER · 증착 공정 노트</title>
   <link rel="stylesheet" href="../../css/style.css">
 </head>
-<!-- PECVD 섹션 하위 페이지 (05 문제와 점검) — 표준 형식(기준: equipment/ald/troubleshooting.html)
+<!-- PECVD 섹션 하위 페이지 (05 문제와 점검) — 공용 컴포넌트 js/ui/trouble-page.js (ALD와 같은 순서·같은 코드)
+     순서: ① 단계 카드 → ② 점검 게임 → ③ 증상별 → ④ 부품 패널 → ⑤ 출처 · 장비별 데이터: js/sim/pecvd-trouble-sx.js
      ① 스크롤 단계 체험 [data-sx data-sx-trouble]: 네 칸 점검 틀 카드 4장 (한 곳만인가 → 갑자기인가 → 원인 나누기 → 조치)
-        가운데 고정 그림 = 장비 구성 페이지의 PECVD 계통도를 그대로 빌려 씀(hardware-map.js + pecvd-hw-sx.js의 PecvdHwMap)
+        가운데 고정 그림 = 장비 구성 페이지의 PECVD 계통도를 그대로 빌려 씀(hardware-map.js + pecvd-hw-sx.js의 PecvdHwMap), 길이 하나면 그 길로 확대
      ② 점검 게임 [data-tg]: 증상 → 한 챔버만/모든 챔버 → 갑자기/서서히 → 계통도 번호 고리 + 후보가 좁혀짐 → 조치 후 확인·예방
         게임 내용은 아래 ③ 증상별 <details>에서 JS가 읽어 씀 (내용은 한 곳에만 씀)
         후보 <li class="tf-cand">의 data-scope(one·all·any) · data-time(sudden·slow·any) · data-spot(계통도 자리) · data-sys(gas·rf·exh·wafer)
@@ -453,35 +454,26 @@
             </div>
           </details>
           </div>
+
+          <!-- 증상별 한눈에: 자주 보는 짝 (예전 "정리" 칸에서 옮김) -->
+          <div class="tp-pairs">
+            <h3>PECVD에서 자주 보는 짝</h3>
+            <ul>
+              <li><strong>한쪽 치우친 균일도</strong> → 샤워헤드–히터 간격·평행, 펌핑 링</li>
+              <li><strong>굴절률</strong> → 가스 비율(MFC) / <strong>응력</strong> → RF·이온 충돌·온도</li>
+              <li><strong>파티클</strong> → 벽·샤워헤드 막 벗겨짐, 이송 길(진공 쪽·대기 쪽 나눠서)</li>
+              <li><strong>반사 전력·아킹</strong> → 챔버 조건 → RF 연결 → 챔버 안 → RF 장치</li>
+            </ul>
+            <p>경향이며 장비마다 다릅니다 <span class="verify-tag">검증 필요</span>.</p>
+          </div>
         </div>
       </div>
     </section>
 
     <div class="sec-read">
-      <h2 id="summary">정리</h2>
-      <div class="sum-card">
-        <div class="sum-item">
-          <h3>네 칸 점검 틀</h3>
-          <ol>
-            <li><strong>한 곳만인가</strong> — 한 챔버면 그 챔버, 여러 챔버면 함께 쓰는 것</li>
-            <li><strong>갑자기인가</strong> — 갑자기면 그때 바뀐 것, 서서히면 쌓이고 닳는 것</li>
-            <li><strong>원인 나누기</strong> — 가스·RF·배기·웨이퍼 중 어느 길인지</li>
-            <li><strong>조치와 확인</strong> — 테스트 웨이퍼로 확인하고 기록</li>
-          </ol>
-        </div>
-        <div class="sum-item">
-          <h3>PECVD에서 자주 보는 짝</h3>
-          <ul>
-            <li><strong>한쪽 치우친 균일도</strong> → 샤워헤드–히터 간격·평행, 펌핑 링</li>
-            <li><strong>굴절률</strong> → 가스 비율(MFC) / <strong>응력</strong> → RF·이온 충돌·온도</li>
-            <li><strong>파티클</strong> → 벽·샤워헤드 막 벗겨짐, 이송 길(진공 쪽·대기 쪽 나눠서)</li>
-            <li><strong>반사 전력·아킹</strong> → 챔버 조건 → RF 연결 → 챔버 안 → RF 장치</li>
-          </ul>
-          <p>경향이며 장비마다 다릅니다 <span class="verify-tag">검증 필요</span>.</p>
-        </div>
-        <div class="sum-item is-wide">
-          <h3 id="related">자세히 보기: 부품 패널</h3>
-          <p>각 부품 패널의 "자주 생기는 문제"에 부품 하나 기준의 점검 순서가 더 자세히 있습니다. 위 점검 순서는 그 내용을 증상 기준으로 다시 묶은 것입니다.</p>
+      <!-- ④ 부품 패널 (문제와 점검 공용 순서) -->
+      <h2 id="panels">부품 패널</h2>
+          <p>각 부품 패널의 "자주 생기는 문제"에 부품 하나 기준의 점검 순서와 PM 포인트가 더 자세히 있습니다. 위 점검 순서는 그 내용을 증상 기준으로 다시 묶은 것입니다.</p>
           <ul class="related-links">
             <li><a href="../pecvd.html#part=pm"><span class="related-name">공정 챔버 (PM)</span><span class="related-desc">균일도·파티클·압력·플라즈마·세정 직후·이송 에러</span></a></li>
             <li><a href="../pecvd.html#part=showerhead"><span class="related-name">샤워헤드</span><span class="related-desc">구멍 막힘·구멍 안 아킹·표면 막 벗겨짐</span></a></li>
@@ -491,8 +483,6 @@
             <li><a href="../pecvd.html#part=loadlock"><span class="related-name">로드락 · 트랜스퍼 모듈</span><span class="related-desc">벤트·이송 중 파티클 (진공 쪽)</span></a></li>
           </ul>
           <p>면접에서 이 흐름을 말로 설명하는 연습은 다음 섹션 <a href="interview.html">면접 질문</a>에서 합니다.</p>
-        </div>
-      </div>
 
       <h2 id="page-sources">이 페이지의 출처</h2>
       <ul class="source-list">
@@ -516,6 +506,7 @@
   <script src="../../js/sim/sx-engine.js"></script>               <!-- 단계 전환 + 자동 반복 재생 (공용) -->
   <script src="../../js/figs/hardware-map.js"></script>           <!-- PECVD 계통도 그리기 (HwMap) -->
   <script src="../../js/sim/pecvd-hw-sx.js"></script>             <!-- 계통도 + 흐름 점 (PecvdHwMap) -->
-  <script src="../../js/sim/pecvd-trouble-sx.js"></script>        <!-- 점검 틀 단계 + 점검 게임 -->
+  <script src="../../js/ui/trouble-page.js"></script>             <!-- 문제와 점검 공용 컴포넌트 (단계 카드 + 점검 게임 + 증상별) -->
+  <script src="../../js/sim/pecvd-trouble-sx.js"></script>        <!-- PECVD 데이터: 단계 장면 + 계통도 연결 -->
 </body>
 </html>

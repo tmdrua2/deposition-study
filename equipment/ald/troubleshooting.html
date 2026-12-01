@@ -6,14 +6,14 @@
   <title>문제와 점검 | ALD 장비 | LAYER BY LAYER · 증착 공정 노트</title>
   <link rel="stylesheet" href="../../css/style.css">
 </head>
-<!-- ALD 섹션 하위 페이지 (05 문제와 점검) — 표준 형식: 스크롤 단계 체험 + 맨 아래 점검 게임 + 정리
-     ① 스크롤 단계 체험 [data-sx]: PECVD의 "네 칸 점검 틀"을 카드 4장으로 (한 곳만인가 → 갑자기인가 → 원인 나누기 → 조치)
-        가운데 고정 그림 = 장비 구성 페이지의 ALD 계통도를 그대로 빌려 씀(js/sim/ald-hw-sx.js의 AldHwMap). 단계마다 살펴볼 계통이 켜짐
-     ② 점검 게임 [data-tg]: 증상 → 한 챔버만/모든 챔버 → 갑자기/서서히 → 계통도에 후보 부품 번호 고리 + 후보 목록이 좁혀짐 → 확인·조치
+<!-- ALD 섹션 하위 페이지 (05 문제와 점검) — 공용 컴포넌트 js/ui/trouble-page.js (PECVD와 같은 순서·같은 코드)
+     ① 네 칸 점검 틀 단계 카드 [data-sx-trouble]: 한 곳만인가 → 갑자기인가 → 원인 나누기 → 조치
+        가운데 고정 그림 = 장비 구성 페이지의 ALD 계통도(js/sim/ald-hw-sx.js의 AldHwMap). 단계마다 살펴볼 계통이 켜지고, 길이 하나면 그 길로 확대
+     ② 점검 게임 [data-tg]: 증상 → 한 챔버만/모든 챔버 → 갑자기/서서히 → 계통도에 후보 부품 번호 고리 + 후보 목록이 좁혀짐 → 확인·조치·예방
         게임 내용은 아래 ③ 증상별 <details>에서 JS가 읽어 씀 (내용은 한 곳에만 씀)
         후보 <li class="tf-cand">의 data-scope(one·all·any) · data-time(sudden·slow·any) · data-spot(계통도 자리) · data-sys(계통)
-     ③ 증상별 점검 순서 (장비 페이지 틀: 문제 하나당 <details>, 안에 점검 순서 <ol>)
-     동작: js/sim/ald-trouble-sx.js (단계 전환·반복 재생은 js/sim/sx-engine.js)
+     ③ 증상별 점검 순서 (장비 페이지 틀: 문제 하나당 <details>, 안에 점검 순서 <ol>) → ④ 부품 패널 → ⑤ 출처
+     장비별 데이터(단계 장면·계통도 연결): js/sim/ald-trouble-sx.js
      움직임 줄이기·?still=1 → 단계마다 정지 그림 세로 나열, 게임은 그대로 누를 수 있음(움직임만 없음), 증상 목록은 모두 펼침 -->
 <body data-root="../../" data-process="ald" class="page-stage sec-page" data-equip="ald" data-section="troubleshooting">
   <header id="site-header"></header>
@@ -547,38 +547,35 @@
             </div>
           </details>
           </div>
+
+          <!-- 증상별 한눈에: 자주 보는 짝 (예전 "정리" 칸에서 옮김) -->
+          <div class="tp-pairs">
+            <h3>ALD에서 자주 보는 짝</h3>
+            <ul>
+              <li>두께가 <strong>늘면</strong> → 퍼지 부족·밸브 누설·온도 높음</li>
+              <li>두께가 <strong>줄면</strong> → 전구체 소진·용기·웨이퍼 온도 낮음·밸브 늦음</li>
+              <li><strong>파티클</strong> → 공중 반응·벽 막 벗겨짐·응축·이송 길</li>
+            </ul>
+            <p>경향이며 장비마다 다릅니다 <span class="verify-tag">검증 필요</span>.</p>
+          </div>
         </div>
       </div>
     </section>
 
     <div class="sec-read">
-      <h2 id="summary">정리</h2>
-      <div class="sum-card">
-        <div class="sum-item">
-          <h3>네 칸 점검 틀</h3>
-          <ol>
-            <li><strong>한 곳만인가</strong> — 한 챔버면 그 챔버, 모든 챔버면 함께 쓰는 것</li>
-            <li><strong>갑자기인가</strong> — 갑자기면 그때 바뀐 것, 서서히면 쌓이고 닳는 것</li>
-            <li><strong>원인 나누기</strong> — 공급·진공 배기·가열 제어·이송 중 어느 길인지</li>
-            <li><strong>조치와 확인</strong> — 테스트 웨이퍼로 확인하고 기록</li>
-          </ol>
-        </div>
-        <div class="sum-item">
-          <h3>ALD에서 자주 보는 짝</h3>
-          <ul>
-            <li>두께가 <strong>늘면</strong> → 퍼지 부족·밸브 누설·온도 높음</li>
-            <li>두께가 <strong>줄면</strong> → 전구체 소진·용기·웨이퍼 온도 낮음·밸브 늦음</li>
-            <li><strong>파티클</strong> → 공중 반응·벽 막 벗겨짐·응축·이송 길</li>
-          </ul>
-          <p>경향이며 장비마다 다릅니다 <span class="verify-tag">검증 필요</span>.</p>
-        </div>
-        <div class="sum-item is-wide">
-          <h3>자세히 보기: 부품 패널</h3>
-          <p>각 패널의 "자주 생기는 문제"에 부품 하나 기준의 점검 순서가 있습니다.
-            <a href="../ald.html#part=pm">공정 챔버</a> · <a href="../ald.html#part=ald-valve">ALD 밸브</a> · <a href="../ald.html#part=precursor">전구체 공급부</a> · <a href="../ald.html#part=reactant">반응 기체·퍼지 공급부</a> · <a href="../ald.html#part=pump">드라이 펌프</a> · <a href="../ald.html#part=loadlock">로드락</a>.
-            면접에서 이 흐름을 말로 설명하는 연습은 <a href="interview.html">면접 질문</a>에서 합니다.</p>
-        </div>
-      </div>
+      <!-- ④ 부품 패널 (문제와 점검 공용 순서) -->
+      <h2 id="panels">부품 패널</h2>
+      <p>각 부품 패널의 "자주 생기는 문제"에 부품 하나 기준의 점검 순서와 PM 포인트가 더 자세히 있습니다. 위 점검 순서는 그 내용을 증상 기준으로 다시 묶은 것입니다.</p>
+      <ul class="related-links">
+        <li><a href="../ald.html#part=pm"><span class="related-name">공정 챔버 (PM)</span><span class="related-desc">히터 온도·펌핑 링·벽에 쌓인 막·샤워헤드·챔버를 연 정비</span></a></li>
+        <li><a href="../ald.html#part=ald-valve"><span class="related-name">ALD 밸브</span><span class="related-desc">덜 닫힘·누설·늦게 열림·개폐 횟수·밸브 블록 온도</span></a></li>
+        <li><a href="../ald.html#part=precursor"><span class="related-name">전구체 공급부</span><span class="related-desc">잔량·용기 온도·운반 가스·가열 배관 응축·용기 교체</span></a></li>
+        <li><a href="../ald.html#part=reactant"><span class="related-name">반응 기체·퍼지 공급부</span><span class="related-desc">퍼지 유량(MFC)·퍼지 부족</span></a></li>
+        <li><a href="../ald.html#part=pump"><span class="related-name">드라이 펌프</span><span class="related-desc">배기 약해짐·트립 뒤 역류·포어라인 막힘</span></a></li>
+        <li><a href="../ald.html#part=loadlock"><span class="related-name">로드락 · 트랜스퍼 모듈</span><span class="related-desc">이송 길 파티클 (진공 쪽), 웨이퍼 놓임</span></a></li>
+        <li><a href="../ald.html#part=hmi"><span class="related-name">조작 화면</span><span class="related-desc">레시피 변경 이력·알람 기록·제어 신호</span></a></li>
+      </ul>
+      <p>면접에서 이 흐름을 말로 설명하는 연습은 다음 섹션 <a href="interview.html">면접 질문</a>에서 합니다.</p>
 
       <h2 id="page-sources">이 페이지의 출처</h2>
       <ul class="source-list">
@@ -603,6 +600,7 @@
   <script src="../../vendor/gsap/ScrollTrigger.min.js"></script>   <!-- 스크롤 위치 → 단계 -->
   <script src="../../js/sim/sx-engine.js"></script>               <!-- 단계 전환 + 자동 반복 재생 (공용) -->
   <script src="../../js/sim/ald-hw-sx.js"></script>               <!-- ALD 계통도 (AldHwMap) -->
-  <script src="../../js/sim/ald-trouble-sx.js"></script>          <!-- 점검 틀 단계 + 점검 게임 -->
+  <script src="../../js/ui/trouble-page.js"></script>             <!-- 문제와 점검 공용 컴포넌트 (단계 카드 + 점검 게임 + 증상별) -->
+  <script src="../../js/sim/ald-trouble-sx.js"></script>          <!-- ALD 데이터: 단계 장면 + 계통도 연결 -->
 </body>
 </html>

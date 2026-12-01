@@ -35,6 +35,10 @@
   const calm = window.MotionPref ? !!MotionPref.reason() :
     (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   if (calm) root.classList.add("is-still");
+  // 3D 뒤집기를 못 쓰는 브라우저 → 회전 대신 크로스페이드(.is-fade). 판정 못 하는 아주 오래된 브라우저도 크로스페이드
+  const can3d = !!(window.CSS && CSS.supports &&
+    (CSS.supports("transform-style", "preserve-3d") || CSS.supports("-webkit-transform-style", "preserve-3d")));
+  if (!calm && (!can3d || /[?&]fade=1/.test(location.search))) root.classList.add("is-fade");   // ?fade=1 = 크로스페이드 확인용
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   // [검증 필요] 글자를 작은 표시로
   const rich = (s) => esc(s).replace(/\[검증 필요(:[^\]]*)?\]/g, (m, x) => `<span class="verify-tag">검증 필요${x ? esc(x) : ""}</span>`);
