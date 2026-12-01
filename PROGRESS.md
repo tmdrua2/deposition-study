@@ -558,3 +558,9 @@
 1. 플라즈마 (`basics/plasma.html`)
 2. 박막 성장 원리 (`basics/thin-film-growth.html`)
 3. PVD (`equipment/pvd.html`)
+
+## 진행 중 — 버그·가독성·문제와 점검 공용 컴포넌트 (2026-12-01, 브랜치 `trouble-page-refactor`, 아직 main에 안 합침)
+- 한 일: 면접 카드 뒤집기 WebKit 대비(투명도 애니메이션을 카드에서 면으로, visibility로 앞·뒤 전환, 3D 못 쓰면 크로스페이드 `?fade=1`) — Safari 27에서는 원래도 재현 안 됨
+- 한 일: `js/ui/trouble-page.js` 공용 컴포넌트 + 장비별 데이터(`js/sim/ald-trouble-sx.js`·`pecvd-trouble-sx.js`), ALD도 길 쪽 확대, 순서 = 단계 카드 → 게임 → 증상별(+자주 보는 짝) → 부품 패널 → 출처 ("정리" 칸 중 네 칸 점검 틀 요약은 뺌)
+- 한 일: 카드 토큰(`--card-surface`·`--card-border-accent`·`--card-shadow-1~3`, 장비별), 단계 카드·사이드 노트·게임 결과 카드화, ALD 하위 페이지 하늘색 한 단계 짙게, PECVD `--on-navy-faint` 밝게
+- 남은 일: PECVD 계통도 글씨가 작음(viewBox 1120 → 약 9.6px) 해결, 14개 페이지 전후 캡처 비교(전 캡처만 찍음)·휴대폰 확인, Safari에서 고친 카드 재확인, CLAUDE.md 형식 표준 "문제·점검" 칸 갱신, collect-pages 다시 생성, 대비율 표 최종 확인 → main 합치기·push·gh run list

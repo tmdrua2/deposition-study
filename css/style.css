@@ -70,7 +70,21 @@
   --on-navy: #F4EDE0;     /* 남색 위 큰 글씨 */
   --on-navy-muted: #A9B1C2; /* 남색 위 작은 설명 글 */
   --on-navy-soft: #C9CED9;  /* 남색 위 설명 글 중 코랄 빛 위에 놓일 수 있는 것 (섹션 머리 설명) */
-  --on-navy-faint: #7F8AA1; /* 남색 위 아주 옅은 글자 (번호) */
+  --on-navy-faint: #8F9AB0; /* 남색 위 아주 옅은 글자 (번호) — 2026-12-01 카드 위 대비 4.5 이상으로 밝게 (#7F8AA1 → #8F9AB0) */
+
+  /* 카드 토큰 (하위 페이지의 단계 카드·사이드 노트·그림 칸·실험대·증상 카드·면접 카드 공통)
+     다음 디자인 시스템 작업에서 tokens.css로 그대로 옮길 값. 장비별 값은 body[data-equip="…"]에서 바꿈 (기본 = PECVD 남색·코랄)
+     surface = 카드 바탕(빛 번짐이 가장 밝은 곳 위에서도 글자 대비 4.5 이상이 되게 불투명하게)
+     border-accent = 장비 색보다 채도 높은 강조 테두리 (공정 색 계열 — 코랄은 글자·선에 안 쓰므로 그림자 빛에만)
+     shadow-1·2·3 = 떠 있는 높이(elevation) 단계: 1 작은 칸 · 2 단계 카드·그림 칸 · 3 지금 보는 카드 */
+  --card-surface: rgba(11, 20, 40, 0.84);
+  --card-surface-strong: rgba(10, 18, 36, 0.92);
+  --card-surface-sunk: rgba(244, 237, 224, 0.06);   /* 카드 안의 작은 칸 */
+  --card-border: rgba(244, 237, 224, 0.16);
+  --card-border-accent: #5CC2B8;
+  --card-shadow-1: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 6px 16px rgba(3, 7, 18, 0.30);
+  --card-shadow-2: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 2px 6px rgba(3, 7, 18, 0.28), 0 16px 36px rgba(3, 7, 18, 0.40);
+  --card-shadow-3: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 4px 10px rgba(3, 7, 18, 0.30), 0 26px 60px rgba(3, 7, 18, 0.48), 0 30px 90px -40px rgba(var(--glow-rgb), 0.45);
 
   /* 장비별 색 톤 (표지 장비 카드·앞으로 만들 장비 페이지 무대)
      -top: 카드 위쪽(진한 색, 글자가 놓임) / -low: 카드 아래쪽 / -glow: 빛 번짐 / -tint: 표지 바탕이 물드는 색 */
@@ -3321,7 +3335,26 @@ body[data-equip="ald"] {
   --on-navy-faint: #B4CFE3;
   --glow-rgb: 205, 232, 247;       /* --tone-ald-glow */
   --c-cvd-bright: #BFE6FA;         /* 어두운 하늘 위 강조 선·점 (공정 색 = 하늘 쪽 밝은 값) */
+  /* 카드 토큰 (ALD 하늘색): 짙은 하늘 바탕 + 하늘보다 채도 높은 시안 테두리 */
+  --card-surface: rgba(15, 53, 87, 0.86);
+  --card-surface-strong: rgba(12, 44, 73, 0.93);
+  --card-surface-sunk: rgba(191, 230, 250, 0.08);
+  --card-border: rgba(191, 230, 250, 0.24);
+  --card-border-accent: #5CCBFF;
+  --card-shadow-1: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 6px 16px rgba(4, 24, 44, 0.32);
+  --card-shadow-2: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 2px 6px rgba(4, 24, 44, 0.30), 0 16px 36px rgba(4, 24, 44, 0.42);
+  --card-shadow-3: 0 1px 0 rgba(255, 255, 255, 0.09) inset, 0 4px 10px rgba(4, 24, 44, 0.32), 0 26px 60px rgba(4, 24, 44, 0.50), 0 30px 90px -40px rgba(var(--glow-rgb), 0.55);
 }
+/* ALD 하위 페이지(섹션 7개)만: 하늘색을 한 단계 짙게 → 카드 밖 글(제목 설명)도 크림 글자 대비 4.5 이상 (2026-12-01)
+   장비 메인 페이지(ald.html) 무대는 그대로 */
+body.sec-page[data-equip="ald"] {
+  --navy-deep: #143D5E;
+  --navy: #1E5480;
+  --navy-lift: #2B6A98;
+  --on-navy-muted: #DCEAF5;
+  --on-navy-faint: #C7DDEE;
+}
+body.sec-page[data-equip="ald"] .sec-scrolly-glow, body.sec-page[data-equip="ald"] .sec-hero-glow { opacity: 0.6; }   /* 하늘빛 번짐은 은은하게 */
 body[data-equip="ald"] .equip-stage-pin {
   --st-accent-light: #2A6FA8;      /* 크림 단계 강조 (공정 색 코발트 계열) */
   --st-floor: rgba(14, 48, 78, 0.5);
@@ -4244,17 +4277,32 @@ body[data-equip="ald"] .wr-plasma-b { stop-color: var(--ald-film); }
 .ivc-progress .is-ok::before, .ivc-progress .is-review::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--ivc-ok); }
 .ivc-progress .is-review::before { background: var(--ivc-review); }
 .ivc-scope { margin-left: auto; color: var(--on-navy-faint); }
-/* 카드: 앞·뒤 두 면을 같은 칸에 겹쳐 놓고 Y축으로 뒤집음 (높이 = 긴 쪽) */
-.ivc-stage { perspective: 1600px; }
-.ivc-card { display: grid; min-height: 300px; cursor: pointer; transform-style: preserve-3d; transition: transform 0.6s var(--ease); border-radius: 26px; }
+/* 카드: 앞·뒤 두 면을 같은 칸에 겹쳐 놓고 Y축으로 뒤집음 (높이 = 긴 쪽)
+   [Safari·구형 iOS 버그 수정 2026-12-01] 예전에는 backface-visibility(등 돌린 면 숨기기)에만 기댔는데,
+   WebKit은 ① 뒤집히는 카드에 투명도(opacity) 애니메이션이 있으면 3D를 평면으로 눌러 버리고
+   ② transform 없는 앞면의 backface-visibility를 무시하기도 해서 "카드만 돌고 답이 안 보이는" 일이 생김.
+   → 이제는 회전이 절반(0.3초) 지났을 때 visibility로 앞·뒤 면을 직접 바꿈. 평면으로 눌려도 두 번 뒤집혀 글자가 바로 보임.
+   → 넘길 때의 흐려짐 효과는 카드가 아니라 면(.ivc-face)에만 줌 (카드 자체에는 opacity를 쓰지 않는다) */
+.ivc-stage { perspective: 1600px; -webkit-perspective: 1600px; }
+.ivc-card { display: grid; min-height: 300px; cursor: pointer; -webkit-transform-style: preserve-3d; transform-style: preserve-3d; transition: transform 0.6s var(--ease); border-radius: 26px; }
 .ivc-card[hidden] { display: none; }
 .ivc-card.is-flipped { transform: rotateY(180deg); }
-.ivc-card.is-in { animation: ivc-in 0.35s ease both; }
+.ivc-card.is-in .ivc-face { animation: ivc-in 0.35s ease both; }
 @keyframes ivc-in { from { opacity: 0.2; } to { opacity: 1; } }
-.ivc-face { grid-area: 1 / 1; display: flex; flex-direction: column; padding: clamp(20px, 3.4vw, 40px); border: 1px solid rgba(244, 237, 224, 0.16); border-radius: 26px;
-  background: linear-gradient(160deg, rgba(244, 237, 224, 0.09), rgba(12, 21, 41, 0.6)); box-shadow: 0 24px 60px rgba(4, 8, 20, 0.35);
-  backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.ivc-face.is-back { transform: rotateY(180deg); background: linear-gradient(160deg, rgba(12, 21, 41, 0.7), rgba(244, 237, 224, 0.06)); }
+.ivc-face { grid-area: 1 / 1; display: flex; flex-direction: column; padding: clamp(20px, 3.4vw, 40px); border: 1px solid var(--card-border); border-radius: 26px;
+  background: var(--card-surface-strong); box-shadow: var(--card-shadow-2); border-top: 2px solid var(--card-border-accent);
+  transform: rotateY(0deg); -webkit-backface-visibility: visible; backface-visibility: visible;
+  transition: visibility 0s linear 0.3s; }
+.ivc-face.is-back { transform: rotateY(180deg); visibility: hidden; }
+.ivc-card.is-flipped .is-front { visibility: hidden; }
+.ivc-card.is-flipped .is-back { visibility: visible; }
+/* 3D를 못 쓰는 환경(아주 오래된 브라우저 — iv-cards.js가 판정해 is-fade를 붙임): 회전 대신 크로스페이드 */
+.ivc.is-fade .ivc-card, .ivc.is-fade .ivc-card.is-flipped { transform: none; }
+.ivc.is-fade .ivc-face { transform: none; transition: opacity 0.35s ease, visibility 0s linear 0.35s; }
+.ivc.is-fade .ivc-face.is-back { opacity: 0; }
+.ivc.is-fade .ivc-card.is-flipped .is-front { opacity: 0; }
+.ivc.is-fade .ivc-card.is-flipped .is-back { opacity: 1; transition: opacity 0.35s ease, visibility 0s; }
+.ivc.is-fade .ivc-card:not(.is-flipped) .is-front { transition: opacity 0.35s ease, visibility 0s; }
 .ivc-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin: 0 0 16px; }
 .ivc-cat { display: inline-flex; align-items: center; gap: 7px; padding: 3px 12px 3px 10px; border: 1px solid rgba(244, 237, 224, 0.22); border-radius: 999px; color: var(--on-navy); font-size: var(--fs-xs); font-weight: 700; }
 .ivc-cat::before { content: ""; }
@@ -4274,7 +4322,7 @@ body[data-equip="ald"] .wr-plasma-b { stop-color: var(--ald-film); }
 .ivc-mark.is-ok::before { background: var(--ivc-ok); }
 /* 정지 화면: 회전 없이 앞·뒤를 바꿔 보여 줌 */
 .ivc.is-still .ivc-card { transform: none !important; transition: none; }
-.ivc.is-still .ivc-face { backface-visibility: visible; transform: none; }
+.ivc.is-still .ivc-face { transform: none; transition: none; opacity: 1; }
 .ivc.is-still .ivc-card:not(.is-flipped) .is-back, .ivc.is-still .ivc-card.is-flipped .is-front { visibility: hidden; }
 /* 전체 목록 (크림 바탕): 분류 점은 공정 색 */
 .ivc-list-h { display: flex; align-items: center; gap: 10px; margin: 28px 0 6px; font-size: var(--fs-md); }
@@ -4404,3 +4452,74 @@ body[data-equip="pecvd"] .vt-on.is-purge { fill: var(--sim-purge); }
   .pb-meter { grid-template-columns: 6.5em auto minmax(0, 1fr); gap: 8px; }
   .pb-pips i { width: 14px; }
 }
+
+/* =============================================================
+   카드 가독성 (2026-12-01) — 하위 페이지 14개 공통. 값은 :root·body[data-equip]의 카드 토큰(--card-*)만 씀
+   · 띠 위에 바로 놓이는 칸(그림 칸·실험대·단계 카드·사이드 노트·증상 카드·게임 결과): 더 불투명한 바탕 + 그림자 단계
+   · 위쪽 강조선(inset 2px) = 장비 색보다 채도 높은 --card-border-accent
+   · 카드 안의 작은 칸(.sx-demo·.sx-vt·.atw-card·.tf-cand 등)은 그대로 — 이미 카드 위에 있음
+   ============================================================= */
+.sx-stage, .hm, .wr-fig, .scrolly-fig, .pl-panel, .bn-panel, .bn-pl .pl-panel, .asf, .vt, .src-stats a, .iv-card {
+  border-color: var(--card-border);
+  background: var(--card-surface);
+  box-shadow: inset 0 2px 0 var(--card-border-accent), var(--card-shadow-2);
+}
+.bn-panel, .bn-pl .pl-panel, .vt { box-shadow: inset 0 2px 0 var(--card-border-accent), var(--card-shadow-1); }
+.sx-stage .hm, .hm .hm, .bn-panel .vt, .sx-stage .vt { background: transparent; box-shadow: none; border-color: transparent; }   /* 카드 안 카드는 겹쳐 칠하지 않음 */
+.src-stats a:hover { box-shadow: inset 0 2px 0 var(--card-border-accent), var(--card-shadow-3); }
+
+/* 단계 카드: 화면 높이만큼 비워 두던 칸(min-height) 대신 카드 + 아래 여백으로 스크롤 여유를 줌
+   지금 단계 = 강조선 + 높은 그림자, 다른 단계 = 테두리만 (글자는 흐리게 하지 않음 → 대비 그대로) */
+.sx-step {
+  min-height: 0; margin: 0 0 40svh; padding: 22px 22px 18px; opacity: 1;
+  border: 1px solid var(--card-border); border-radius: 20px; background: var(--card-surface);
+  box-shadow: var(--card-shadow-1); transition: box-shadow 0.35s ease, border-color 0.35s ease;
+}
+.sx-steps { padding: 22vh 0 18vh; }
+.sx-step.is-on { border-color: var(--card-border-accent); box-shadow: inset 0 2px 0 var(--card-border-accent), var(--card-shadow-3); }
+.sx-step:not(.is-on) h3 { color: var(--on-navy-soft); }
+.sx.is-still .sx-step { margin: 0; padding: 16px; border-color: var(--card-border); background: var(--card-surface); box-shadow: inset 0 2px 0 var(--card-border-accent), var(--card-shadow-1); }
+.sx.is-still .sx-step h3 { color: var(--on-navy); }
+
+/* 사이드 노트: 카드로 (빛 번짐 위에 놓이는 칸) */
+.sx-note-live { padding: 16px 16px 12px; border: 1px solid var(--card-border); border-left: 3px solid var(--card-border-accent); border-radius: 4px 18px 18px 4px;
+  background: var(--card-surface); box-shadow: var(--card-shadow-2); }
+.sx-note-live:empty { display: none; }
+.sx-note-body { border-left-color: var(--card-border-accent); }
+
+/* 증상 카드(details)·게임 결과·자주 보는 짝 */
+.sec-band details.tf { border-color: var(--card-border); background: var(--card-surface); box-shadow: var(--card-shadow-1); }
+.sec-band details.tf[open] { box-shadow: inset 0 2px 0 var(--card-border-accent), var(--card-shadow-2); }
+.tf-cand, .tf-ask { background: var(--card-surface-sunk); }
+.tg-result { padding: 16px 18px; border: 1px solid var(--card-border); border-radius: 20px; background: var(--card-surface); box-shadow: inset 0 2px 0 var(--card-border-accent), var(--card-shadow-2); }
+.tg-final { border-color: var(--card-border-accent); background: var(--card-surface-sunk); }
+.tp-pairs { margin-top: 18px; padding: 16px 18px; border: 1px solid var(--card-border); border-radius: 20px; background: var(--card-surface); box-shadow: var(--card-shadow-1); color: var(--on-navy-soft); font-size: var(--fs-sm); line-height: 1.7; }
+.tp-pairs h3 { margin: 0 0 8px; color: var(--on-navy); font-size: var(--fs-md); font-weight: 800; letter-spacing: -0.02em; }
+.tp-pairs ul { margin: 0 0 6px; padding-left: 1.1em; }
+.tp-pairs p { margin: 0; color: var(--on-navy-muted); }
+.tp-pairs strong { color: var(--on-navy); }
+
+@media (max-width: 760px) {
+  .sx-steps { padding: 4vh 0 30vh; }
+  .sx-step { margin: 0 0 34svh; padding: 18px 16px 14px; }
+  .sx.is-still .sx-step { margin: 0; padding: 12px; }
+  .tg-result { padding: 12px; }
+}
+@media (max-width: 899px) {
+  .tg-map { background: var(--card-surface-strong); }
+}
+@media (prefers-reduced-motion: reduce) { .sx-step { transition: none; } }
+
+/* =============================================================
+   문제와 점검 공용 컴포넌트 (2026-12-01, js/ui/trouble-page.js) — PECVD·ALD 같은 글씨 굵기·크기 (ALD 기준)
+   · .tp-sx = 네 칸 점검 틀 단계 카드 · .tp-game = 점검 게임 (JS가 붙임)
+   · 그림 칸 비율 고정(--tp-ratio, 장비 데이터가 줌) → 길 쪽으로 확대해도 칸 크기 그대로
+   · PECVD 계통도 글씨: 굵기 800·700 → ALD 계통도와 같은 700(이름)·500(설명), 그림 위 작은 글씨는 너무 굵으면 뭉개짐
+   ============================================================= */
+.tp-sx .sx-svg-box svg, .tp-game .tg-svg svg { aspect-ratio: var(--tp-ratio, auto); }
+.tp-sx .hm-node-name, .tp-game .hm-node-name, .tp-still-map .hm-node-name { font-weight: 700; }
+.tp-sx .hm-node-sub, .tp-game .hm-node-sub, .tp-still-map .hm-node-sub { font-weight: 500; }
+.tp-sx .hm-pm-name, .tp-game .hm-pm-name, .tp-still-map .hm-pm-name { font-weight: 700; }
+.tp-sx .hm-edge-label, .tp-game .hm-edge-label { font-weight: 500; }
+.tp-sx .sx-stage.hm { padding: 14px 16px 12px; }   /* 계통도 틀(.hm)과 그림 칸(.sx-stage)이 같은 요소일 때 여백은 그림 칸 기준 */
+.sx-still-fig .hm, .tg-map .hm { padding: 0; border-color: transparent; background: transparent; box-shadow: none; }   /* 카드 안 계통도 틀은 칠하지 않음 */
