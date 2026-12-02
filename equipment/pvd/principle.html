@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>원리 | PVD 장비 | LAYER BY LAYER · 증착 공정 노트</title>
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<!-- PVD 섹션 하위 페이지 (01 원리) — 형식: equipment/ald/principle.html 과 같은 "스크롤 단계 체험"
+     ① [data-sx]: 왼쪽 단계 글 7개 · 가운데 고정 챔버 단면(캔버스) · 오른쪽 사이드 노트 — 단계 글이 화면 가운데에 오면 그 장면이 반복 재생
+     ② [data-pv-bench]: 맨 아래 실험대 (압력·자석·질소·구멍 깊이 → 구멍 단면 막 모양 + 막대 + 결과 문구 + 미션 3개)
+     동작은 js/sim/pvd-sx.js (단계 전환은 공용 js/sim/sx-engine.js). 각 단계의 data-cap = 그림 아래 한 줄 설명
+     글(단계·메모·[검증 필요])은 출처 모으기(node tools/collect-pages.js)가 읽도록 이 HTML 안에 둔다 -->
+<body data-root="../../" data-process="pvd" class="page-stage sec-page" data-equip="pvd" data-section="principle">
+  <header id="site-header"></header>
+
+  <section class="sec-hero">
+    <div class="sec-hero-bg" aria-hidden="true"><div class="sec-hero-glow"></div><div class="stage-reed"></div></div>
+    <div class="sec-hero-inner">
+      <a class="sec-back" href="../pvd.html#sections">PVD 장비로 돌아가기</a>
+      <p class="sec-kicker"><span class="sec-kicker-no">01</span><span class="sec-kicker-of">/ 07</span><span class="sec-kicker-en">Principle</span></p>
+      <h1 class="sec-title">원리</h1>
+      <p class="sec-lede">아르곤 이온으로 금속 판을 때려 원자를 떼어 내고, 그 원자를 웨이퍼에 쌓습니다. 스크롤을 내리며 일곱 단계를 따라가고, 맨 아래 실험대에서 조건을 직접 바꿔 보세요.</p>
+    </div>
+    <nav class="sec-rail-wrap" aria-label="PVD 섹션"><ol class="sec-rail" data-sec-rail></ol></nav>
+  </section>
+
+  <main class="sec-main">
+    <section class="sec-band sx-band" aria-labelledby="sim"
+      data-lazy-scripts="../../vendor/gsap/gsap.min.js ../../vendor/gsap/ScrollTrigger.min.js ../../js/sim/sx-engine.js ../../js/sim/pvd-sx.js">
+      <div class="sec-scrolly-bg" aria-hidden="true"><div class="sec-scrolly-glow"></div><div class="stage-reed"></div></div>
+      <div class="sec-band-inner">
+        <div class="sec-scrolly-head">
+          <h2 id="sim">스크롤로 따라가는 스퍼터링</h2>
+          <p>마그네트론 스퍼터 챔버를 세로로 자른 단면입니다. 왼쪽 단계 글이 화면 가운데에 오면 그 단계 장면이 저절로 반복됩니다.</p>
+        </div>
+
+        <div class="sx" data-sx>
+          <div class="sx-steps" data-sx-steps>
+            <article class="sx-step" data-beat="0" data-cap="펌프가 공기를 빼서 압력을 아주 낮춘 뒤, 아르곤을 조금만 넣습니다.">
+              <p class="sx-no"><b>1</b> / 7</p>
+              <h3>진공 + 아르곤</h3>
+              <p>먼저 펌프로 챔버 안 공기를 빼서 압력을 아주 낮춥니다(<a href="../../basics/vacuum.html">진공</a>). 그다음 <strong>아르곤</strong>(Ar, 다른 물질과 반응하지 않는 기체)을 조금 넣습니다.</p>
+              <details class="sx-note"><summary>메모: 왜 진공, 왜 아르곤?</summary><div class="sx-note-body">
+                <p>공기 속 산소·수분이 남아 있으면 금속 막에 섞여 막이 나빠집니다. 또 압력이 낮아야 떨어져 나온 원자가 기체 분자와 덜 부딪히고 웨이퍼까지 곧게 날아갑니다. 압력이 높으면 여러 번 부딪혀 흩어진 채 도착합니다.</p>
+                <p>아르곤은 반응하지 않아 막에 화학적으로 끼어들지 않고, 비교적 무거워 타깃을 깎기 좋습니다.</p>
+                <p class="sx-links"><a href="../pvd.html#part=cryo">크라이오 펌프 패널</a><a href="../pvd.html#part=gas">가스 공급부 패널</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="1" id="p-plasma" data-cap="타깃에 음전압을 걸면 아르곤이 이온(Ar⁺)과 전자로 나뉜 플라즈마가 켜집니다.">
+              <p class="sx-no"><b>2</b> / 7</p>
+              <h3>전압 → 아르곤 플라즈마</h3>
+              <p>막의 재료로 만든 판, <strong>타깃</strong>에 음(−)전압을 겁니다. 전기장에 가속된 전자가 아르곤과 부딪히면 아르곤이 <strong>Ar⁺ 이온</strong>과 전자로 나뉩니다. 이것이 연쇄로 일어나 빛을 내는 <a href="../../basics/plasma.html">플라즈마</a>가 됩니다.</p>
+              <details class="sx-note"><summary>메모: 플라즈마가 꺼지지 않는 이유</summary><div class="sx-note-body">
+                <p>새로 생긴 전자가 다시 가속되어 다른 아르곤을 부딪혀 나누기 때문에 이온이 계속 생깁니다. 이온이 타깃을 때릴 때 튀어나오는 2차 전자도 플라즈마 유지에 보탬이 됩니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p>금속 타깃은 전기가 통해 DC 전원을 씁니다. 절연체 타깃은 RF 전원을 씁니다(장비 구성 페이지 맨 아래 비교 그림).</p>
+                <p class="sx-links"><a href="../pvd.html#part=power">DC 전원 패널</a><a href="hardware.html#hw-power">장비 구성: 전원</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="2" data-cap="양이온인 Ar⁺가 음전압 타깃으로 끌려가 부딪히고, 그 충격으로 타깃 원자가 튀어나옵니다.">
+              <p class="sx-no"><b>3</b> / 7</p>
+              <h3>Ar⁺가 타깃을 때림 (스퍼터링)</h3>
+              <p>양(+)전하인 Ar⁺는 음전압이 걸린 타깃 쪽으로 끌려가 빠르게 부딪힙니다. 그 충격이 타깃 원자들에 전해져 표면 원자가 하나씩 <strong>튀어나옵니다</strong>. 이것이 <strong>스퍼터링</strong>입니다.</p>
+              <details class="sx-note"><summary>메모: "물리" 기상 증착인 이유</summary><div class="sx-note-body">
+                <p>당구공을 세게 쳐서 모여 있던 공이 튀어나오는 것과 비슷합니다. 녹이거나 화학 반응을 쓰지 않고 부딪혀서 떼어 내므로 <strong>물리</strong> 기상 증착(PVD)입니다. 막의 재료는 가스가 아니라 타깃에서 옵니다.</p>
+                <p>타깃은 이온에 맞아 뜨거워지므로 뒤에서 물로 식힙니다.</p>
+                <p class="sx-links"><a href="../pvd.html#part=magnetron">타깃·마그네트론 패널</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="3" id="p-magnetron" data-cap="자기장이 전자를 타깃 앞에 가둬 이온이 많아집니다. 자기장이 센 곳만 깎여 홈이 생깁니다.">
+              <p class="sx-no"><b>4</b> / 7</p>
+              <h3>자석이 전자를 가둠 (마그네트론)</h3>
+              <p>타깃 뒤에 <strong>자석</strong>을 두면 자기장이 전자를 타깃 바로 앞에 붙잡아 둡니다. 갇힌 전자가 아르곤과 더 자주 부딪혀 이온이 많아지고, 증착이 빨라집니다. 대신 자기장이 센 곳만 많이 깎여 <strong>레이스트랙</strong>(경주 트랙) 모양 홈이 생깁니다.</p>
+              <details class="sx-note"><summary>메모: 마그네트론의 장점과 대가</summary><div class="sx-note-body">
+                <p>전자가 자기장 선을 따라 맴돌며 타깃 앞에 머물기 때문에, 더 낮은 압력에서도 플라즈마가 유지됩니다. 낮은 압력은 원자가 곧게 날아가는 데 유리합니다.</p>
+                <p>홈 때문에 타깃을 끝까지 다 쓰지 못합니다. 자석을 타깃 뒤에서 돌려 깎이는 자리를 넓게 펴는 구성이 많습니다 <span class="verify-tag">검증 필요</span>. 그림에서는 단면이라 좌우로 움직이는 것으로 보입니다.</p>
+                <p class="sx-links"><a href="../pvd.html#part=magnetron">타깃·마그네트론 패널</a><a href="hardware.html#hw-magnetron">장비 구성: 마그네트론</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="4" id="p-deposit" data-cap="튀어나온 원자가 거의 곧게 날아가 웨이퍼와 실드에 쌓입니다.">
+              <p class="sx-no"><b>5</b> / 7</p>
+              <h3>원자가 곧게 날아가 쌓임</h3>
+              <p>튀어나온 타깃 원자는 압력이 낮아 거의 부딪히지 않고 <strong>직선</strong>으로 날아갑니다. 웨이퍼에 닿은 원자는 표면에 붙어 자리를 잡으며 막이 됩니다(<a href="../../basics/thin-film-growth.html">박막 성장</a>). 웨이퍼 말고 다른 곳으로 날아간 원자는 실드가 받아 냅니다.</p>
+              <details class="sx-note"><summary>메모: 실드는 왜 있나</summary><div class="sx-note-body">
+                <p>원자는 웨이퍼만 골라 가지 않고 사방으로 날아갑니다. 챔버 벽에 직접 쌓이면 청소가 어렵고, 두껍게 쌓인 막이 벗겨지면 파티클이 됩니다. 그래서 벽 안쪽에 교체용 판(실드)을 두고 정해진 때에 바꿉니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p class="sx-links"><a href="hardware.html#hw-shield">장비 구성: 실드</a><a href="../pvd.html#part=pm">스퍼터 챔버 패널</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="5" id="p-coverage" data-cap="곧게 오는 원자는 입구·윗면에 몰리고, 깊은 옆벽·바닥에는 덜 닿습니다.">
+              <p class="sx-no"><b>6</b> / 7</p>
+              <h3>스텝 커버리지 한계 + 오버행</h3>
+              <p>웨이퍼에는 좁고 깊은 구멍(비아·트렌치)이 있습니다. 원자가 위에서 곧게 오므로 윗면과 입구에는 두껍게, 구멍 옆벽과 바닥에는 얇게 쌓입니다. 이 차이를 <strong>스텝 커버리지</strong>(단차 피복, 구멍 안쪽까지 고르게 덮는 정도)가 나쁘다고 합니다.</p>
+              <p>입구 모서리에 쌓인 막이 튀어나오는 것을 <strong>오버행</strong>이라고 합니다.</p>
+              <details class="sx-note"><summary>메모: CVD·ALD와 비교</summary><div class="sx-note-body">
+                <p><strong>PVD = 직진성.</strong> 원자가 날아오는 방향이 정해져 있어, 구멍 입구가 그림자를 만듭니다. 깊을수록 바닥이 얇아집니다.</p>
+                <p><strong>CVD = 표면 반응.</strong> 원료 기체가 구멍 안으로 퍼져 들어가 표면에서 반응하므로 PVD보다 고르게 덮는 경우가 많습니다. 조건에 따라 입구가 더 두꺼울 수 있습니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p><strong>ALD = 자기 제한 표면 반응.</strong> 표면 자리가 다 차면 멈추므로 깊은 구멍도 가장 고르게 덮습니다(<a href="../ald/principle.html">ALD 원리</a>).</p>
+                <p>오버행이 심하면 나중에 구멍을 채울 때 입구가 먼저 막혀 속에 빈 곳(보이드)이 남을 수 있습니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p class="sx-links"><a href="#vs">정리: 세 방식 비교</a><a href="#bench">실험대에서 깊이 바꿔 보기</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="6" id="p-reactive" data-cap="아르곤에 질소를 함께 넣으면 Ti 원자가 질소와 반응해 금빛 TiN 막이 됩니다.">
+              <p class="sx-no"><b>7</b> / 7</p>
+              <h3>반응성 스퍼터링: N₂ 넣으면 TiN</h3>
+              <p>아르곤에 <strong>질소</strong>(N₂)를 함께 넣으면, Ti 타깃에서 나온 원자가 질소와 반응해 <strong>TiN</strong>(질화 티타늄) 막이 됩니다. 이렇게 반응 기체를 넣는 방식을 <strong>반응성 스퍼터링</strong>이라고 합니다.</p>
+              <details class="sx-note"><summary>메모: 기체 비율이 조성을 정함</summary><div class="sx-note-body">
+                <p>아르곤과 질소의 비율을 바꿔 막의 조성을 맞춥니다. 산소를 넣으면 산화막, 질소를 넣으면 질화막이 됩니다.</p>
+                <p>질소가 너무 많으면 타깃 표면까지 질화되어 증착 속도가 크게 바뀌는 구간이 있습니다(타깃 포이즈닝이라고 부름) <span class="verify-tag">검증 필요</span>. 조건을 올릴 때와 내릴 때 결과가 달라지는 성질이 있어 조절이 까다롭습니다.</p>
+                <p>TiN·TaN은 금속이 아래로 퍼지지 않게 막는 배리어로 쓰입니다(<a href="flow.html#f-barrier">공정 흐름: 배리어</a>).</p>
+                <p class="sx-links"><a href="../pvd.html#part=gas">가스 공급부 패널</a></p>
+              </div></details>
+            </article>
+          </div>
+
+          <div class="sx-stage-col">
+            <figure class="sx-stage">
+              <div class="sx-top">
+                <div class="sx-where">
+                  <p class="sx-stage-name" data-sx-name aria-live="polite"></p>
+                  <ol class="sx-dots" data-sx-dots aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ol>
+                </div>
+              </div>
+              <div class="sx-svg-box pv-cv" data-sx-svg role="img" aria-label="마그네트론 스퍼터 챔버 단면 애니메이션. 위쪽 자석과 타깃, 가운데 아르곤 플라즈마, 아래쪽 척 위 웨이퍼, 왼쪽 가스 주입구, 오른쪽 DC 전원과 크라이오 펌프. 단계마다 진공·플라즈마·스퍼터링·마그네트론·증착·구멍 단면·반응성 스퍼터링 장면이 반복된다."></div>
+              <div class="sx-under"><p class="sx-desc" data-sx-desc></p></div>
+              <figcaption class="sx-cap">
+                <ul class="scrolly-legend pv-legend" aria-label="그림 범례">
+                  <li><i style="--k: var(--pvd-ar)"></i>Ar 원자</li><li><i style="--k: var(--pvd-ion)"></i>Ar⁺ 이온</li><li><i style="--k: var(--pvd-e)"></i>전자</li>
+                  <li><i style="--k: var(--pvd-metal)"></i>타깃 원자·금속 막</li><li><i style="--k: var(--pvd-n)"></i>질소</li><li><i style="--k: var(--pvd-tin)"></i>TiN 막</li>
+                </ul>
+                <p class="sx-cap-note">개념도: 크기·개수·속도는 실제 비율이 아닙니다. 자석 S·N은 배치를 보여 주는 예입니다.</p>
+              </figcaption>
+            </figure>
+          </div>
+
+          <aside class="sx-notes-col" aria-label="보충 메모">
+            <div class="sx-notes"><div class="sx-note-live" data-sx-note aria-live="polite"></div></div>
+          </aside>
+        </div>
+
+        <!-- 맨 아래 실험대 -->
+        <div class="bn pv-bench" data-pv-bench>
+          <div class="bn-head">
+            <h2 id="bench">직접 실험해 보기</h2>
+            <p>조건을 바꾸면 구멍 단면에 막이 다시 쌓입니다. 숫자 없이 많고 적음만 보여 주는 개념도입니다.</p>
+          </div>
+          <div class="pv-bench-grid">
+            <section class="bn-panel" aria-label="구멍 단면">
+              <div class="bn-panel-h"><h3>구멍 단면</h3><p>윗면·옆벽·바닥 막 두께</p></div>
+              <div class="pv-cv" data-pv-view role="img" aria-label="웨이퍼 구멍 단면에 쌓인 막. 조건에 따라 윗면, 옆벽, 바닥 두께와 입구 오버행이 달라진다."></div>
+            </section>
+            <section class="bn-panel" aria-label="조건">
+              <div class="bn-panel-h"><h3>조건</h3></div>
+              <div class="pv-knob"><span id="pk-press">압력</span>
+                <div class="ui-seg" role="radiogroup" aria-labelledby="pk-press" data-k="press">
+                  <button type="button" role="radio" aria-checked="false" data-value="0">낮게</button><button type="button" role="radio" aria-checked="true" data-value="1">보통</button><button type="button" role="radio" aria-checked="false" data-value="2">높게</button>
+                </div></div>
+              <div class="pv-knob"><span>자석 (마그네트론)</span>
+                <button type="button" class="ui-toggle" role="switch" aria-checked="true" data-k="mag">
+                  <span class="ui-toggle-track" aria-hidden="true"><span class="ui-toggle-thumb"></span></span><span class="ui-toggle-label">켜기</span>
+                </button></div>
+              <div class="pv-knob"><span id="pk-n2">질소 (반응성 스퍼터링)</span>
+                <div class="ui-seg" role="radiogroup" aria-labelledby="pk-n2" data-k="n2">
+                  <button type="button" role="radio" aria-checked="true" data-value="0">없음</button><button type="button" role="radio" aria-checked="false" data-value="1">조금</button><button type="button" role="radio" aria-checked="false" data-value="2">많이</button>
+                </div></div>
+              <div class="pv-knob"><span id="pk-deep">구멍 깊이</span>
+                <div class="ui-seg" role="radiogroup" aria-labelledby="pk-deep" data-k="deep">
+                  <button type="button" role="radio" aria-checked="true" data-value="shallow">얕음</button><button type="button" role="radio" aria-checked="false" data-value="deep">깊음</button>
+                </div></div>
+              <ul class="bx-meters" aria-label="결과 막대 (상대값)">
+                <li class="bx-meter"><em>증착 속도</em><span><i data-meter="rate"></i></span><b></b></li>
+                <li class="bx-meter"><em>바닥 피복</em><span><i data-meter="bottom"></i></span><b></b></li>
+                <li class="bx-meter"><em>오버행</em><span><i data-meter="over"></i></span><b></b></li>
+              </ul>
+              <p class="pv-verdict" data-pv-verdict aria-live="polite"></p>
+              <div class="bn-run"><button type="button" class="bn-btn" data-reset>처음 조건</button></div>
+            </section>
+          </div>
+          <section class="bn-panel bn-missions" aria-label="미션">
+            <div class="bn-panel-h"><h3>미션</h3><p class="bn-mcount"><span data-done>0</span>/3</p></div>
+            <ol>
+              <li class="bn-mission" data-m="mag"><span class="bn-mbox" aria-hidden="true"></span><span class="bn-mt"><b>자석을 꺼 보기</b>속도 막대가 어떻게 되나요</span></li>
+              <li class="bn-mission" data-m="deep"><span class="bn-mbox" aria-hidden="true"></span><span class="bn-mt"><b>구멍을 깊게</b>입구와 바닥을 비교해 보세요</span></li>
+              <li class="bn-mission" data-m="n2"><span class="bn-mbox" aria-hidden="true"></span><span class="bn-mt"><b>질소 넣기</b>막 색과 속도가 어떻게 바뀌나요</span></li>
+            </ol>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <div class="sec-read">
+      <h2 id="summary">정리</h2>
+      <div class="sum-card">
+        <div class="sum-item">
+          <h3>스퍼터링 한 줄</h3>
+          <p>PVD(Physical Vapor Deposition, 물리 기상 증착) 중 반도체에서 많이 쓰는 <strong>스퍼터링</strong>은 진공 속 아르곤 플라즈마의 <strong>Ar⁺ 이온</strong>이 음전압 <strong>타깃</strong>을 때려 떼어 낸 원자를 웨이퍼에 쌓는 방법입니다. 막의 재료는 가스가 아니라 타깃에서 옵니다.</p>
+        </div>
+        <div class="sum-item">
+          <h3>마그네트론</h3>
+          <p>타깃 뒤 자석이 전자를 타깃 앞에 가둬 이온을 늘립니다 → <strong>빠른 증착 + 낮은 압력</strong>. 대가는 <strong>레이스트랙 홈</strong>(타깃을 고르게 못 씀). 질소를 함께 넣으면 <strong>반응성 스퍼터링</strong>으로 TiN 같은 질화막을 만듭니다.</p>
+        </div>
+        <div class="sum-item is-wide" id="vs">
+          <h3>PVD · CVD · ALD 비교</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>항목</th><th>PVD (스퍼터링)</th><th><a href="../pecvd/principle.html">CVD (PECVD)</a></th><th><a href="../ald/principle.html">ALD</a></th></tr></thead>
+              <tbody>
+                <tr><td><strong>막 재료가 오는 곳</strong></td><td>고체 타깃</td><td>원료 기체</td><td>원료 기체 (번갈아)</td></tr>
+                <tr><td><strong>쌓이는 방식</strong></td><td>떼어 낸 원자가 곧게 날아와 붙음 (직진성)</td><td>기체가 분해·반응해 표면에 쌓임</td><td>표면 자리가 다 차면 멈추는 반응을 반복</td></tr>
+                <tr><td><strong>단차 피복</strong></td><td>약함 — 입구·윗면 두껍고 오버행</td><td>중간 — PVD보다 대체로 고름</td><td>매우 좋음</td></tr>
+                <tr><td><strong>대표 막</strong></td><td>금속·금속 질화막 (Ti/TiN, Ta/TaN, Cu 시드 등)</td><td>절연막 (산화막·질화막)</td><td>아주 얇은 절연막·배리어</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>한 줄로: <strong>"PVD는 곧게 날아와 금속을 쌓고, CVD는 기체 반응으로, ALD는 한 층씩 고르게"</strong>. 막 종류와 장비에 따라 달라질 수 있습니다 <span class="verify-tag">검증 필요</span>.</p>
+        </div>
+      </div>
+
+      <h2 id="related">자세히 보기: 부품 패널</h2>
+      <p>원리를 실제로 만드는 부품입니다. 장비 페이지의 분해 그림에서 해당 부품 설명 패널이 열린 채로 시작합니다.</p>
+      <ul class="related-links">
+        <li><a href="../pvd.html#part=pm"><span class="related-name">스퍼터 챔버</span><span class="related-desc">타깃·실드·척이 들어 있는 진공 방</span></a></li>
+        <li><a href="../pvd.html#part=magnetron"><span class="related-name">타깃 · 마그네트론</span><span class="related-desc">막 재료 판과 회전 자석, 레이스트랙</span></a></li>
+        <li><a href="../pvd.html#part=power"><span class="related-name">DC 전원</span><span class="related-desc">타깃 음전압, 절연 타깃은 RF</span></a></li>
+        <li><a href="../pvd.html#part=gas"><span class="related-name">가스 공급부</span><span class="related-desc">아르곤과 반응성 스퍼터링용 질소</span></a></li>
+        <li><a href="../pvd.html#part=cryo"><span class="related-name">크라이오 펌프</span><span class="related-desc">기체를 얼려 붙잡는 고진공 펌프</span></a></li>
+      </ul>
+
+      <h2 id="page-sources">이 페이지의 출처</h2>
+      <ul class="source-list">
+        <li>Wikipedia, "Sputter deposition" —
+          <a href="https://en.wikipedia.org/wiki/Sputter_deposition">https://en.wikipedia.org/wiki/Sputter_deposition</a>
+          (2026-12-02 확인). 확인한 내용: 타깃에서 재료를 떼어 기판에 쌓음, 스퍼터 가스는 보통 아르곤, 압력이 높으면 원자가 기체와 부딪혀 흩어져 도착하고 낮으면 곧게 날아감, 마그네트론은 자기장으로 하전 입자를 타깃 가까이 가두어 이온화 충돌을 늘리고 증착 속도를 높이며 더 낮은 압력에서 플라즈마를 유지함, 타깃이 닳으면 레이스트랙 모양 침식, 산소·질소를 넣으면 산화막·질화막(반응성 스퍼터링)이 되고 기체 비율로 조성을 조절, 반응성 스퍼터링은 히스테리시스 같은 성질이 있어 조절이 필요, 절연 타깃은 RF로 전하 쌓임을 피함, 스퍼터 소스는 보통 물로 식힘. 스텝 커버리지·오버행, CVD와의 비교는 이 자료에서 확인하지 못함.</li>
+        <li>일반 교과서 내용 — 플라즈마 유지와 2차 전자, 자석 회전, 실드의 역할, 스텝 커버리지와 오버행·보이드, PVD·CVD·ALD 단차 피복 비교, 타깃 포이즈닝이라는 이름</li>
+        <li>이 사이트의 부품 패널 내용 — 스퍼터 챔버·타깃·마그네트론·DC 전원·가스 공급부·크라이오 펌프 (각 패널의 출처 칸 참고)</li>
+        <li>실험대 결과(막 모양·막대 길이)는 경향만 보여 주는 개념도이며 실제 측정값이 아닙니다.</li>
+      </ul>
+    </div>
+  </main>
+
+  <nav class="sec-pager" data-sec-pager></nav>
+
+  <footer><a href="../../index.html">← 목차로 돌아가기</a></footer>
+
+  <script src="../../js/pages.js"></script>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/sections.js"></script>
+  <script src="../../js/motion-pref.js"></script>
+</body>
+</html>

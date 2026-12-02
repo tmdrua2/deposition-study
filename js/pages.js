@@ -39,7 +39,14 @@ const PAGES = [
 
   // 공정·장비
   { section: "equipment", title: "PVD (물리 기상 증착)", short: "PVD", desc: "물리 기상 증착", path: "equipment/pvd.html",
-    keywords: "pvd sputter sputtering 스퍼터 증발 evaporation target 타겟 물리기상증착" },
+    keywords: "pvd sputter sputtering 스퍼터 스퍼터링 증발 evaporation target 타깃 타겟 물리기상증착 마그네트론 magnetron 장비 분해 크라이오 펌프 디개스 프리클린" },
+  // PVD 섹션 하위 페이지 (hidden: 검색에만) — 1부(2026-12-02): 원리·장비 구성·공정 흐름
+  { section: "equipment", title: "PVD 원리 (스퍼터링·마그네트론·스텝 커버리지·반응성 스퍼터링)", path: "equipment/pvd/principle.html", hidden: true,
+    keywords: "pvd 원리 스퍼터링 sputtering 아르곤 argon 플라즈마 이온 타깃 마그네트론 magnetron 레이스트랙 racetrack 침식 직진성 스텝 커버리지 step coverage 오버행 overhang 반응성 스퍼터링 reactive tin 질소 ald cvd 비교" },
+  { section: "equipment", title: "PVD 장비 구성 (타깃·마그네트론·실드·척·가스·전원·크라이오 펌프)", path: "equipment/pvd/hardware.html", hidden: true,
+    keywords: "pvd 장비 구성 타깃 백킹 플레이트 마그네트론 회전 자석 실드 shield 척 정전척 esc 온도 가스 ar n2 mfc dc rf 전원 크라이오 펌프 cryo pump 재생 클러스터 cluster tm 디개스 프리클린" },
+  { section: "equipment", title: "PVD 공정 흐름 (반입·디개스·프리클린·배리어·시드·반출)", path: "equipment/pvd/flow.html", hidden: true,
+    keywords: "pvd 공정 흐름 반입 디개스 degas 프리클린 preclean 배리어 barrier 라이너 liner tan ta ti tin 시드 seed 구리 cu 텅스텐 w 플러그 콘택 다마신 damascene 전기도금 ecd 반출" },
   // PECVD: 장비 분해 페이지 (예전 cvd-pecvd.html은 이 페이지로 옮겼다는 안내만 남김)
   { section: "equipment", title: "PECVD 장비 (플라즈마 화학 기상 증착)", short: "PECVD", desc: "플라즈마 화학 기상 증착", path: "equipment/pecvd.html",
     keywords: "pecvd cvd 화학기상증착 플라즈마 plasma 장비 분해 공정 챔버 샤워헤드 showerhead efem 로드락 트랜스퍼 rps 시즈닝" },
@@ -138,6 +145,21 @@ const EQUIP_SECTIONS = {
       { id: "troubleshooting", title: "문제와 점검", en: "Troubleshooting", ready: true,  card: "점검 틀 익히고 점검 게임 풀기" },
       { id: "interview",       title: "면접 질문",   en: "Interview",       ready: true,  card: "질문 카드 뒤집으며 연습" },
       { id: "sources",         title: "출처",       en: "Sources",         ready: true,  card: "출처와 [검증 필요] 문장 모음" },
+    ],
+  },
+  // PVD: 1부(2026-12-02) 장비 화면 + 원리·장비 구성·공정 흐름 → 나머지 4개는 2부에서 ready: true로
+  pvd: {
+    name: "PVD",
+    home: "equipment/pvd.html",
+    folder: "equipment/pvd/",
+    list: [
+      { id: "principle",       title: "원리",       en: "Principle",       ready: true,  card: "스퍼터링 단면 애니메이션과 실험대" },
+      { id: "hardware",        title: "장비 구성",   en: "Hardware",        ready: true,  card: "부품마다 역할과 나빠지면 생기는 일" },
+      { id: "flow",            title: "공정 흐름",   en: "Process flow",    ready: true,  card: "디개스부터 시드까지 웨이퍼 경로" },
+      { id: "parameters",      title: "공정변수",    en: "Parameters",      ready: false },
+      { id: "troubleshooting", title: "문제와 점검", en: "Troubleshooting", ready: false },
+      { id: "interview",       title: "면접 질문",   en: "Interview",       ready: false },
+      { id: "sources",         title: "출처",       en: "Sources",         ready: false },
     ],
   },
 };

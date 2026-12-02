@@ -281,3 +281,5 @@ body.pr-page { background: var(--fab-mist); }
 .pr-sx.is-still .sx-still-fig .pr-cv { max-height: none; margin: 0; border: 1px solid var(--card-border); border-radius: var(--r-xl); background: var(--card-surface); }
 .pr-sx.is-still .pr-progress { display: none; }
 .pr-band.is-still-band .pr-scrim { display: none; }
+/* 대표 장비 이름표 안 링크 (예: 금속 배선 단계의 PVD → PVD 공정 흐름 페이지) */
+.pr-tools em a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }

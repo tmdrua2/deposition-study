@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>장비 구성 | PVD 장비 | LAYER BY LAYER · 증착 공정 노트</title>
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<!-- PVD 섹션 하위 페이지 (02 장비 구성) — 스크롤 단계 체험
+     ① [data-sx]: 부품 7개 + 클러스터 안의 자리 = 8단계. 단계마다 챔버 단면에서 그 부품에 고리가 켜지고 그 부품의 움직임이 반복
+        각 단계 = 하는 일 한 줄 + "이게 나빠지면" 한 줄 (자세한 것은 사이드 노트·부품 패널)
+     ② [data-pv-bench]: 맨 아래 방식 비교 — 금속 타깃+DC / 절연 타깃+DC / 절연 타깃+RF
+     동작은 js/sim/pvd-sx.js -->
+<body data-root="../../" data-process="pvd" class="page-stage sec-page" data-equip="pvd" data-section="hardware">
+  <header id="site-header"></header>
+
+  <section class="sec-hero">
+    <div class="sec-hero-bg" aria-hidden="true"><div class="sec-hero-glow"></div><div class="stage-reed"></div></div>
+    <div class="sec-hero-inner">
+      <a class="sec-back" href="../pvd.html#sections">PVD 장비로 돌아가기</a>
+      <p class="sec-kicker"><span class="sec-kicker-no">02</span><span class="sec-kicker-of">/ 07</span><span class="sec-kicker-en">Hardware</span></p>
+      <h1 class="sec-title">장비 구성</h1>
+      <p class="sec-lede">스퍼터 챔버를 이루는 부품 일곱 개와, 그 챔버가 클러스터 장비 안에서 놓인 자리입니다. 부품마다 하는 일과 나빠지면 생기는 일을 한 줄씩 정리했습니다.</p>
+    </div>
+    <nav class="sec-rail-wrap" aria-label="PVD 섹션"><ol class="sec-rail" data-sec-rail></ol></nav>
+  </section>
+
+  <main class="sec-main">
+    <section class="sec-band sx-band" aria-labelledby="sim"
+      data-lazy-scripts="../../vendor/gsap/gsap.min.js ../../vendor/gsap/ScrollTrigger.min.js ../../js/sim/sx-engine.js ../../js/sim/pvd-sx.js">
+      <div class="sec-scrolly-bg" aria-hidden="true"><div class="sec-scrolly-glow"></div><div class="stage-reed"></div></div>
+      <div class="sec-band-inner">
+        <div class="sec-scrolly-head">
+          <h2 id="sim">부품을 하나씩 켜 보기</h2>
+          <p>왼쪽 글이 화면 가운데에 오면 단면 그림에서 그 부품에 점선 고리가 켜집니다. 마지막 단계는 장비 전체를 위에서 본 그림입니다.</p>
+        </div>
+
+        <div class="sx" data-sx>
+          <div class="sx-steps" data-sx-steps>
+            <article class="sx-step" data-beat="0" id="hw-target" data-cap="타깃은 막의 재료. 이온에 맞은 자리가 조금씩 깎여 홈이 깊어집니다.">
+              <p class="sx-no"><b>1</b> / 8</p>
+              <h3>타깃 · 백킹 플레이트</h3>
+              <p><strong>하는 일</strong> 막의 재료(Ti·Ta·Cu 등)로 만든 판이 타깃이고, 그 뒤를 받치며 전기와 열을 전하는 판이 백킹 플레이트입니다.</p>
+              <p class="pv-bad"><strong>이게 나빠지면</strong> 타깃이 깊게 닳을수록 증착 속도와 두께 분포가 바뀌고, 표면 이물·들뜬 막은 아크(순간 방전)와 파티클의 원인이 됩니다 <span class="verify-tag">검증 필요</span>.</p>
+              <details class="sx-note"><summary>메모: 소모품 타깃</summary><div class="sx-note-body">
+                <p>타깃은 깎여 없어지는 소모품입니다. 레이스트랙 홈이 너무 깊어지기 전에 바꾸며, 얼마나 썼는지는 넣은 전력량을 쌓아 관리하는 경우가 많습니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p>타깃과 백킹 플레이트 사이가 잘 붙어 있지 않으면 열이 빠지지 않아 타깃이 과열될 수 있습니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p class="sx-links"><a href="../pvd.html#part=magnetron">타깃·마그네트론 패널</a><a href="principle.html#p-magnetron">원리: 레이스트랙</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="1" id="hw-magnetron" data-cap="타깃 뒤 자석 묶음이 돌며 전자를 타깃 앞에 가둡니다.">
+              <p class="sx-no"><b>2</b> / 8</p>
+              <h3>마그네트론 (회전 자석)</h3>
+              <p><strong>하는 일</strong> 타깃 뒤 냉각수 속에서 자석 묶음이 돌며 자기장으로 전자를 타깃 앞에 가둡니다. 이온이 많아져 증착이 빨라지고, 돌려서 깎이는 자리를 넓게 폅니다.</p>
+              <p class="pv-bad"><strong>이게 나빠지면</strong> 회전이 멈추거나 느려지면 한 자리만 깎여 타깃이 빨리 망가지고 막 두께 분포가 틀어질 수 있습니다 <span class="verify-tag">검증 필요</span>.</p>
+              <details class="sx-note"><summary>메모: 냉각수와 함께</summary><div class="sx-note-body">
+                <p>이온이 때리는 에너지 대부분은 열로 바뀌어 타깃에 남습니다. 그래서 자석이 도는 칸에 냉각수가 흘러 타깃을 식힙니다. 냉각수 유량이 줄면 과열 위험이 있어 감시합니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p class="sx-links"><a href="../pvd.html#part=magnetron">타깃·마그네트론 패널</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="2" id="hw-shield" data-cap="사방으로 날아간 원자는 벽 대신 실드에 쌓입니다.">
+              <p class="sx-no"><b>3</b> / 8</p>
+              <h3>실드 (차폐판)</h3>
+              <p><strong>하는 일</strong> 챔버 벽 안쪽을 감싸는 교체용 판입니다. 웨이퍼로 가지 않은 원자를 받아 내 벽을 깨끗하게 지킵니다.</p>
+              <p class="pv-bad"><strong>이게 나빠지면</strong> 실드에 막이 너무 두껍게 쌓이면 벗겨져 웨이퍼 위 파티클이 됩니다. 그래서 정해진 때에 실드째 바꿉니다 <span class="verify-tag">검증 필요</span>.</p>
+              <details class="sx-note"><summary>메모: 실드 교체와 진공</summary><div class="sx-note-body">
+                <p>실드를 바꾸려면 챔버를 대기에 열어야 합니다. 다시 닫은 뒤에는 펌프로 빼고, 벽·부품에 붙은 수분이 빠질 때까지 기다리고, 시험 웨이퍼로 확인하는 복구 과정이 필요합니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p class="sx-links"><a href="../pvd.html#part=pm">스퍼터 챔버 패널</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="3" id="hw-chuck" data-cap="척이 웨이퍼를 붙잡고 온도를 맞춥니다.">
+              <p class="sx-no"><b>4</b> / 8</p>
+              <h3>척 (온도 조절)</h3>
+              <p><strong>하는 일</strong> 웨이퍼를 받침대에 붙잡고(정전기로 붙이는 정전척 등), 데우거나 식혀 증착 중 웨이퍼 온도를 맞춥니다.</p>
+              <p class="pv-bad"><strong>이게 나빠지면</strong> 웨이퍼 온도가 달라지면 막의 결정 크기·응력·저항이 바뀔 수 있고, 잘 붙잡지 못하면 웨이퍼 안 온도가 고르지 않게 됩니다 <span class="verify-tag">검증 필요</span>.</p>
+              <details class="sx-note"><summary>메모: 왜 온도가 중요한가</summary><div class="sx-note-body">
+                <p>원자가 웨이퍼에 붙은 뒤 표면에서 움직여 자리를 잡는 정도가 온도에 따라 달라집니다. 그래서 같은 재료라도 온도에 따라 막 구조가 달라집니다(<a href="../../basics/thin-film-growth.html">박막 성장</a>) <span class="verify-tag">검증 필요</span>.</p>
+                <p>웨이퍼 쪽에 따로 RF 바이어스를 걸어 이온을 끌어오는 구성도 있습니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p class="sx-links"><a href="../pvd.html#part=pm">스퍼터 챔버 패널</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="4" id="hw-gas" data-cap="아르곤(과 반응성 스퍼터링 때 질소)을 정해진 양만큼 넣습니다.">
+              <p class="sx-no"><b>5</b> / 8</p>
+              <h3>가스 공급 (Ar · N₂)</h3>
+              <p><strong>하는 일</strong> 유량 조절기(MFC)로 아르곤을 정해진 양만큼 넣어 플라즈마를 만들고 압력을 맞춥니다. 반응성 스퍼터링 때는 질소도 함께 넣습니다.</p>
+              <p class="pv-bad"><strong>이게 나빠지면</strong> 유량이 흔들리면 압력과 플라즈마가 흔들려 두께·조성이 바뀌고, 가스에 수분·산소가 섞이면 막에 불순물이 들어갑니다 <span class="verify-tag">검증 필요</span>.</p>
+              <details class="sx-note"><summary>메모: CVD·ALD와 다른 점</summary><div class="sx-note-body">
+                <p>CVD·ALD에서는 막의 재료가 원료 가스로 들어오지만, PVD에서 막 재료는 타깃에서 옵니다. 가스는 플라즈마를 만드는 아르곤이 주인공이고, 질소는 반응성 스퍼터링 때만 막에 들어갑니다.</p>
+                <p class="sx-links"><a href="../pvd.html#part=gas">가스 공급부 패널</a><a href="principle.html#p-reactive">원리: 반응성 스퍼터링</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="5" id="hw-power" data-cap="DC 전원이 타깃에 음전압을 걸어 이온을 끌어당깁니다.">
+              <p class="sx-no"><b>6</b> / 8</p>
+              <h3>전원 (DC · RF)</h3>
+              <p><strong>하는 일</strong> 타깃에 음전압을 걸어 플라즈마를 켜고 이온을 끌어당깁니다. 금속 타깃은 DC, 절연체 타깃은 RF를 씁니다(맨 아래 비교 그림).</p>
+              <p class="pv-bad"><strong>이게 나빠지면</strong> 전력이 흔들리면 증착 속도와 두께가 흔들리고, 아크가 잦으면 파티클·막 결함이 늘 수 있습니다 <span class="verify-tag">검증 필요</span>.</p>
+              <details class="sx-note"><summary>메모: 전력과 속도</summary><div class="sx-note-body">
+                <p>전력을 올리면 타깃을 때리는 이온이 늘어 증착이 빨라집니다. 대신 타깃이 더 뜨거워지고 빨리 닳습니다. 아크가 생기면 전원이 감지해 잠깐 끊었다 다시 켜는 기능을 갖추는 경우가 많습니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p class="sx-links"><a href="../pvd.html#part=power">DC 전원 패널</a><a href="#bench">DC와 RF 비교</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="6" id="hw-pump" data-cap="크라이오 펌프가 기체를 얼려 붙잡아 아주 낮은 압력을 만듭니다.">
+              <p class="sx-no"><b>7</b> / 8</p>
+              <h3>진공 펌프 (크라이오 등)</h3>
+              <p><strong>하는 일</strong> 드라이 펌프가 먼저 공기를 거칠게 빼고, 챔버에 붙은 <strong>크라이오 펌프</strong>가 아주 차가운 면에 기체를 얼려 붙잡아 고진공을 만듭니다.</p>
+              <p class="pv-bad"><strong>이게 나빠지면</strong> 펌프 다운이 느려지거나 바닥 압력이 높아지고, 남은 수분·산소가 막에 섞여 막질이 나빠질 수 있습니다. 붙잡은 기체가 쌓이면 재생(데워서 내보내기)이 필요합니다 <span class="verify-tag">검증 필요</span>.</p>
+              <details class="sx-note"><summary>메모: 왜 PVD는 고진공이 중요한가</summary><div class="sx-note-body">
+                <p>금속 막은 산소·수분과 쉽게 반응합니다. 챔버에 남은 기체가 적을수록 막이 깨끗합니다. 또 압력이 낮아야 원자가 곧게 날아갑니다(<a href="../../basics/vacuum.html">진공</a>의 평균 자유 행로).</p>
+                <p class="sx-links"><a href="../pvd.html#part=cryo">크라이오 펌프 패널</a><a href="../pvd.html#part=pump">드라이 펌프 패널</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="7" id="hw-cluster" data-cap="웨이퍼는 진공을 깨지 않고 디개스 → 프리클린 → 스퍼터 챔버를 차례로 지나갑니다.">
+              <p class="sx-no"><b>8</b> / 8</p>
+              <h3>클러스터 안의 자리</h3>
+              <p>스퍼터 챔버는 혼자 있지 않고, 가운데 이송 로봇 방(TM) 둘레에 <strong>디개스·프리클린·스퍼터 챔버</strong>가 함께 붙은 클러스터 장비의 한 칸입니다. 진공 쪽(LL·TM·챔버)과 대기 쪽(EFEM·FOUP)은 로드락(LL)이 나눕니다.</p>
+              <details class="sx-note"><summary>메모: 왜 한 장비에 묶나</summary><div class="sx-note-body">
+                <p>프리클린으로 바닥을 깨끗하게 만든 뒤 대기에 꺼내면 산화막이 다시 생깁니다. 그래서 세정과 여러 막(배리어·시드)을 진공을 깨지 않고 이어서 쌓도록 한 장비에 묶습니다.</p>
+                <p class="sx-links"><a href="flow.html">공정 흐름 페이지</a><a href="../pvd.html#part=degas">디개스 패널</a><a href="../pvd.html#part=preclean">프리클린 패널</a></p>
+              </div></details>
+            </article>
+          </div>
+
+          <div class="sx-stage-col">
+            <figure class="sx-stage">
+              <div class="sx-top">
+                <div class="sx-where">
+                  <p class="sx-stage-name" data-sx-name aria-live="polite"></p>
+                  <ol class="sx-dots" data-sx-dots aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ol>
+                </div>
+              </div>
+              <div class="sx-svg-box pv-cv" data-sx-svg role="img" aria-label="스퍼터 챔버 단면에서 단계마다 타깃, 마그네트론, 실드, 척, 가스 주입구, 전원, 크라이오 펌프에 차례로 점선 고리가 켜지고, 마지막에 클러스터 장비를 위에서 본 그림에서 웨이퍼가 디개스, 프리클린, 두 스퍼터 챔버를 차례로 지나간다."></div>
+              <div class="sx-under"><p class="sx-desc" data-sx-desc></p></div>
+              <figcaption class="sx-cap">
+                <p class="sx-cap-note">개념도: 크기·위치는 실제 비율이 아닙니다. 점선 고리 = 지금 단계의 부품.</p>
+              </figcaption>
+            </figure>
+          </div>
+
+          <aside class="sx-notes-col" aria-label="보충 메모">
+            <div class="sx-notes"><div class="sx-note-live" data-sx-note aria-live="polite"></div></div>
+          </aside>
+        </div>
+
+        <!-- 맨 아래 방식 비교: DC와 RF -->
+        <div class="bn pv-bench" data-pv-bench>
+          <div class="bn-head">
+            <h2 id="bench">방식 비교: DC와 RF</h2>
+            <p>타깃이 금속인지 절연체인지에 따라 전원 방식이 달라집니다. 세 경우를 골라 보세요.</p>
+          </div>
+          <div class="pv-bench-grid">
+            <section class="bn-panel" aria-label="챔버 단면">
+              <div class="bn-panel-h"><h3>챔버 단면</h3><p>플라즈마와 타깃 표면</p></div>
+              <div class="pv-cv" data-pv-view role="img" aria-label="골라 둔 타깃·전원 조합에서 플라즈마와 스퍼터가 계속되는지 보여 주는 챔버 단면."></div>
+            </section>
+            <section class="bn-panel" aria-label="조합 고르기">
+              <div class="pv-knob"><span id="hk-mode">타깃 + 전원</span>
+                <div class="ui-seg" role="radiogroup" aria-labelledby="hk-mode" data-k="mode">
+                  <button type="button" role="radio" aria-checked="true" data-value="metal-dc">금속 + DC</button><button type="button" role="radio" aria-checked="false" data-value="ins-dc">절연체 + DC</button><button type="button" role="radio" aria-checked="false" data-value="ins-rf">절연체 + RF</button>
+                </div></div>
+              <p class="pv-verdict" data-pv-verdict aria-live="polite"></p>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="sec-read">
+      <h2 id="summary">정리</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>부품</th><th>하는 일</th><th>이게 나빠지면</th></tr></thead>
+          <tbody>
+            <tr><td><a href="#hw-target"><strong>타깃 · 백킹 플레이트</strong></a></td><td>막의 재료. 이온에 맞아 원자를 내줌</td><td>닳을수록 속도·분포 변화, 이물은 아크·파티클</td></tr>
+            <tr><td><a href="#hw-magnetron"><strong>마그네트론</strong></a></td><td>전자를 가둬 이온↑, 돌려서 고르게 깎음</td><td>회전 이상 → 한 자리만 깎임</td></tr>
+            <tr><td><a href="#hw-shield"><strong>실드</strong></a></td><td>벽 대신 원자를 받아 냄</td><td>두껍게 쌓여 벗겨지면 파티클</td></tr>
+            <tr><td><a href="#hw-chuck"><strong>척</strong></a></td><td>웨이퍼를 붙잡고 온도 조절</td><td>온도 차 → 막 구조·저항 변화</td></tr>
+            <tr><td><a href="#hw-gas"><strong>가스 공급</strong></a></td><td>아르곤(+질소) 유량으로 압력·플라즈마</td><td>유량 흔들림 → 두께·조성, 불순물</td></tr>
+            <tr><td><a href="#hw-power"><strong>전원 (DC·RF)</strong></a></td><td>타깃 음전압, 이온을 끌어당김</td><td>전력 흔들림 → 두께, 아크 → 결함</td></tr>
+            <tr><td><a href="#hw-pump"><strong>진공 펌프</strong></a></td><td>거친 진공(드라이) → 고진공(크라이오)</td><td>바닥 압력↑ → 막에 불순물</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>"이게 나빠지면" 칸은 경향만 적었습니다. 실제 증상과 점검 순서는 2부(문제와 점검)에서 다룹니다 <span class="verify-tag">검증 필요</span>.</p>
+
+      <h2 id="related">자세히 보기: 부품 패널</h2>
+      <p>장비 페이지의 분해 그림에서 해당 부품 설명 패널이 열린 채로 시작합니다.</p>
+      <ul class="related-links">
+        <li><a href="../pvd.html#part=pm"><span class="related-name">스퍼터 챔버</span><span class="related-desc">타깃·실드·척·가스 주입구</span></a></li>
+        <li><a href="../pvd.html#part=magnetron"><span class="related-name">타깃 · 마그네트론</span><span class="related-desc">막 재료 판, 회전 자석, 냉각수</span></a></li>
+        <li><a href="../pvd.html#part=power"><span class="related-name">DC 전원</span><span class="related-desc">음전압, 아크 처리, RF 선택</span></a></li>
+        <li><a href="../pvd.html#part=gas"><span class="related-name">가스 공급부</span><span class="related-desc">아르곤·질소 가스 스틱</span></a></li>
+        <li><a href="../pvd.html#part=cryo"><span class="related-name">크라이오 펌프</span><span class="related-desc">얼려서 붙잡는 펌프, 재생</span></a></li>
+        <li><a href="../pvd.html#part=degas"><span class="related-name">디개스 · 프리클린</span><span class="related-desc">증착 전에 웨이퍼를 준비하는 방</span></a></li>
+      </ul>
+
+      <h2 id="page-sources">이 페이지의 출처</h2>
+      <ul class="source-list">
+        <li>Wikipedia, "Sputter deposition" —
+          <a href="https://en.wikipedia.org/wiki/Sputter_deposition">https://en.wikipedia.org/wiki/Sputter_deposition</a>
+          (2026-12-02 확인). 확인한 내용: 마그네트론은 자기장으로 하전 입자를 타깃 가까이 가둬 증착 속도를 높임, 스퍼터 소스는 보통 물로 식힘, 절연 타깃은 극을 빠르게 바꾸는 RF로 전하 쌓임을 피하지만 RF 전원과 임피던스 매칭 장치가 더 필요함. 실드·척·크라이오 펌프·타깃 교체는 이 자료에서 확인하지 못함.</li>
+        <li>일반 교과서 내용 — 실드 교체, 척 온도와 막 구조, 크라이오 펌프 원리·재생, 타깃 사용량 관리, 아크 처리, 클러스터 구성</li>
+        <li>이 사이트의 부품 패널 내용 (각 패널의 출처 칸 참고)</li>
+        <li>비교 그림은 경향만 보여 주는 개념도입니다.</li>
+      </ul>
+    </div>
+  </main>
+
+  <nav class="sec-pager" data-sec-pager></nav>
+
+  <footer><a href="../../index.html">← 목차로 돌아가기</a></footer>
+
+  <script src="../../js/pages.js"></script>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/sections.js"></script>
+  <script src="../../js/motion-pref.js"></script>
+</body>
+</html>

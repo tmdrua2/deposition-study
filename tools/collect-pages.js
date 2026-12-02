@@ -36,6 +36,10 @@ const PAGES = [
   { path: "equipment/ald/flow.html",              group: "ALD 공정 흐름",    equip: "ald", section: "flow" },
   { path: "equipment/ald/parameters.html",        group: "ALD 공정변수",     equip: "ald", section: "parameters" },
   { path: "equipment/ald/troubleshooting.html",   group: "ALD 문제와 점검",  equip: "ald", section: "troubleshooting" },
+  // PVD 하위 페이지 (1부 2026-12-02: 원리·장비 구성·공정 흐름)
+  { path: "equipment/pvd/principle.html",         group: "PVD 원리",         equip: "pvd", section: "principle" },
+  { path: "equipment/pvd/hardware.html",          group: "PVD 장비 구성",    equip: "pvd", section: "hardware" },
+  { path: "equipment/pvd/flow.html",              group: "PVD 공정 흐름",    equip: "pvd", section: "flow" },
   { path: "basics/vacuum.html",                   group: "기초 · 진공" },
   { path: "basics/plasma.html",                   group: "기초 · 플라즈마" },
   { path: "basics/thin-film-growth.html",         group: "기초 · 박막 성장" },

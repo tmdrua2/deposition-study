@@ -436,6 +436,49 @@ body[data-equip="ald"], [data-equip-theme="ald"] {
 }
 /* ALD 하위 페이지(섹션 7개)만: 하늘색을 한 단계 짙게 → 카드 밖 글(제목 설명)도 크림 글자 대비 4.5 이상 (2026-12-01)
    장비 메인 페이지(ald.html) 무대는 그대로 */
+/* PVD 장비 페이지·하위 페이지 — 카키 톤 무대 (2026-12-02, ALD와 같은 방식: 남색 변수만 이 페이지 안에서 바꿈)
+   · --tone-pvd-top(#5F5B38)을 크림 글자 대비 5.9로 쓰고, 하위 페이지는 한 단계 짙게(대비 7.9)
+   · 강조 선·점(--c-cvd-bright 자리)은 공정 색 PVD 앰버의 밝은 값 */
+body[data-equip="pvd"], [data-equip-theme="pvd"] {
+  --navy-deep: #3F3C22;
+  --navy: #57532F;
+  --navy-lift: #7D774B;
+  --on-navy-muted: #ECE7D2;
+  --on-navy-soft: #F3F0E2;
+  --on-navy-faint: #D9D3B6;
+  --glow-rgb: 232, 221, 174;       /* --tone-pvd-glow */
+  --c-cvd-bright: #F2D58A;
+  --card-surface: rgba(52, 49, 26, 0.86);
+  --card-surface-strong: rgba(44, 41, 21, 0.93);
+  --card-surface-sunk: rgba(232, 221, 174, 0.08);
+  --card-border: rgba(232, 221, 174, 0.24);
+  --card-border-accent: #E8C66A;
+  --card-shadow-1: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 6px 16px rgba(24, 22, 8, 0.34);
+  --card-shadow-2: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 2px 6px rgba(24, 22, 8, 0.32), 0 16px 36px rgba(24, 22, 8, 0.44);
+  --card-shadow-3: 0 1px 0 rgba(255, 255, 255, 0.09) inset, 0 4px 10px rgba(24, 22, 8, 0.34), 0 26px 60px rgba(24, 22, 8, 0.52), 0 30px 90px -40px rgba(var(--glow-rgb), 0.55);
+  /* PVD 그림 색 (스퍼터 챔버 단면 캔버스·SVG가 읽음) */
+  --pvd-ar: #C9D6E8;               /* 아르곤 원자 */
+  --pvd-ion: #8FD0FF;              /* Ar+ 이온 */
+  --pvd-e: #F4F1E6;                /* 전자 */
+  --pvd-metal: #F2C66B;            /* 타깃 원자 · 쌓인 금속 막 */
+  --pvd-n: #9BE3B5;                /* 질소 (반응성) */
+  --pvd-tin: #D9B44A;              /* TiN 막 (금빛) */
+  --pvd-plasma: 255, 176, 120;     /* 플라즈마 빛 rgb */
+  --pvd-steel: #9AA1A8;            /* 챔버 벽·실드 */
+  --pvd-steel-lo: #5E656C;
+  --pvd-target: #B8BEC4;           /* 타깃 */
+  --pvd-magnet-n: #D96A5A;         /* 자석 N극 */
+  --pvd-magnet-s: #5A8FD9;         /* 자석 S극 */
+  --pvd-wafer: #3A4048;            /* 웨이퍼(실리콘) */
+  --pvd-oxide: #8C8FB8;            /* 절연막 */
+}
+body.sec-page[data-equip="pvd"] {
+  --navy-deep: #35321C;
+  --navy: #4A4628;
+  --navy-lift: #625D38;
+  --on-navy-muted: #F0ECDC;
+  --on-navy-faint: #DDD8C0;
+}
 body.sec-page[data-equip="ald"] {
   --navy-deep: #143D5E;
   --navy: #1E5480;

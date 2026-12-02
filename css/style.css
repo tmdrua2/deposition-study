@@ -4532,3 +4532,78 @@ body.sec-page[data-equip="ald"] .tg-all-lede .verify-tag { border-color: #F6DCAE
   .bx-meter { grid-template-columns: 6.5em minmax(0, 1fr) 4.8em; font-size: var(--fs-xs); }
 }
 @media (prefers-reduced-motion: reduce) { .bx-flow.is-on { animation: none; stroke-dasharray: none; } .bx-meter i { transition: none; } }
+
+/* =============================================================
+   PVD 장비 (2026-12-02) — 카키 톤 무대. 색 변수는 css/tokens.css body[data-equip="pvd"]
+   · 하위 페이지 그림은 캔버스 한 장(js/sim/pvd-sx.js) → .pv-cv 칸이 크기만 정함
+   · 장비 화면의 "스퍼터 챔버 단면 지도"(.pm-map): 부품에 마우스를 올리면 이름·한 줄 설명(툴팁), 누르면 하위 페이지
+   ============================================================= */
+body.sec-page[data-equip="pvd"] .sec-scrolly-glow, body.sec-page[data-equip="pvd"] .sec-hero-glow { opacity: 0.5; }
+body[data-equip="pvd"] .equip-stage-pin {
+  --st-accent-light: #6E5A1C;      /* 크림 단계 강조 (공정 색 앰버의 짙은 값) */
+  --st-floor: rgba(48, 45, 22, 0.5);
+  --st-shadow: rgba(24, 22, 8, 0.34);
+}
+body.sec-page[data-equip="pvd"] .sec-band .sec-scrolly-head .verify-tag, body.sec-page[data-equip="pvd"] .bn-head .verify-tag { border-color: #F6DCAE; color: #F6DCAE; }
+
+/* 캔버스 그림 칸: 논리 비율 600×440, 화면 높이에 맞춰 줄어듦 (안의 그림은 가운데 맞춤) */
+.pv-cv { position: relative; width: 100%; aspect-ratio: 600 / 440; max-height: calc(100svh - var(--header-h, 72px) - 300px); min-height: 220px; margin-top: var(--sp-2); }
+.pv-cv canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sx-still-fig .pv-cv { max-height: 320px; min-height: 0; }
+.pv-legend i { display: inline-block; width: 10px; height: 10px; margin-right: var(--sp-1); border-radius: var(--r-round); vertical-align: -1px; background: var(--k); }
+
+/* 맨 아래 실험대 (원리·장비 구성·공정 흐름 공용): 왼쪽 그림 + 오른쪽 손잡이·결과 */
+.pv-bench-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--sp-4); align-items: start; }
+.pv-bench .bn-panel { background: var(--card-surface); border-color: var(--card-border); box-shadow: var(--card-shadow-1); }
+.pv-bench .pv-cv { max-height: 420px; }
+.pv-knob { display: grid; gap: var(--sp-2); margin: 0 0 var(--sp-4); }
+.pv-knob > span { color: var(--on-navy); font-size: var(--fs-sm); font-weight: var(--fw-bold); }
+.pv-bench .bx-meter i { transform: scaleX(var(--v, 0.5)); }
+.pv-verdict { margin: var(--sp-3) 0 0; color: var(--on-navy); font-size: var(--fs-md); line-height: var(--lh-body, 1.6); }
+.pv-bench .bn-missions { margin-top: var(--sp-4); }
+
+/* 장비 화면: 스퍼터 챔버 단면 지도 */
+.pm-map { max-width: var(--max); margin: 0 auto; padding: var(--sp-8) var(--gutter) var(--sp-4); }
+.pm-map-head { max-width: 44em; margin-bottom: var(--sp-4); }
+.pm-map-head h2 { margin: 0 0 var(--sp-2); padding: 0; border: 0; font-size: var(--fs-2xl); font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
+.pm-map-head p { margin: 0; color: var(--text-muted, inherit); }
+.pm-map-fig { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--sp-5); align-items: center; margin: 0; padding: var(--sp-5);
+  border-radius: var(--r-2xl); background: var(--navy); color: var(--on-navy); box-shadow: var(--card-shadow-2); }
+.pm-map svg { display: block; width: 100%; height: auto; }
+.pm-map svg text { fill: var(--on-navy-soft); font-size: 13px; font-weight: 600; }
+.pm-map svg .pm-dim { fill: var(--on-navy-faint); font-size: 11.5px; font-weight: 500; }
+.pm-part { cursor: pointer; outline: none; }
+.pm-part .pm-hit { fill: transparent; stroke: transparent; stroke-width: 2.5; stroke-dasharray: 7 5; transition: stroke var(--dur-fast) var(--ease-standard); }
+.pm-part:hover .pm-hit, .pm-part:focus-visible .pm-hit, .pm-part.is-on .pm-hit { stroke: var(--card-border-accent); fill: rgba(var(--glow-rgb), 0.08); }
+.pm-info { margin: 0; padding: var(--sp-4); border-radius: var(--r-xl); background: var(--card-surface-strong); border: 1px solid var(--card-border); }
+.pm-info-k { margin: 0 0 var(--sp-1); color: var(--on-navy-faint); font-size: var(--fs-xs); }
+.pm-info h3 { margin: 0 0 var(--sp-2); color: var(--on-navy); font-size: var(--fs-lg); }
+.pm-info p { margin: 0 0 var(--sp-3); color: var(--on-navy-soft); font-size: var(--fs-sm); line-height: 1.6; }
+.pm-info a { color: var(--c-cvd-bright); font-weight: var(--fw-bold); }
+.pm-map-list { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-4) 0 0; padding: 0; list-style: none; }
+.pm-map-list a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--sp-3); border: 1px solid var(--card-border); border-radius: var(--r-pill);
+  color: var(--on-navy-soft); font-size: var(--fs-sm); text-decoration: none; }
+.pm-map-list a:hover, .pm-map-list a:focus-visible { border-color: var(--card-border-accent); color: var(--on-navy); }
+.pm-plasma { fill: url(#pm-glow); }
+.pm-ion { fill: var(--pvd-ion); }
+.pm-atom { fill: var(--pvd-metal); }
+@media (prefers-reduced-motion: no-preference) {
+  .pm-map-fig:not([data-offscreen]) .pm-atom { animation: pm-fly 2.4s linear infinite; }
+  .pm-map-fig:not([data-offscreen]) .pm-ion { animation: pm-up 1.6s ease-in infinite; }
+}
+@keyframes pm-fly { from { transform: translateY(0); opacity: 1; } 85% { opacity: 1; } to { transform: translateY(150px); opacity: 0; } }
+@keyframes pm-up { from { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } to { transform: translateY(-70px); opacity: 0; } }
+.pm-map-fig[data-offscreen] .pm-atom, .pm-map-fig[data-offscreen] .pm-ion { animation-play-state: paused; }
+
+@media (max-width: 899px) {
+  .pv-bench-grid, .pm-map-fig { grid-template-columns: minmax(0, 1fr); }
+  .pv-cv { max-height: 30svh; min-height: 0; }
+  .pm-map-fig { padding: var(--sp-3); }
+}
+/* 단면 지도 아래 부품 목록: 크림 바탕 위 → 의미 토큰(종이) */
+.pm-map-list a { border-color: var(--border-strong); color: var(--text-body); }
+.pm-map-list a:hover, .pm-map-list a:focus-visible { border-color: var(--accent); color: var(--text-strong); }
+.pm-map .equip-stage-note { margin-top: var(--sp-3); }
+.pv-bench .bx-meter em { font-style: normal; }
+/* 단면 지도 속 이름표: 툴팁 부품의 점선 밑줄은 끔 (그림 위 고리가 대신 알려 줌) */
+.pm-map .pm-part.ui-term, .pm-map .pm-part text { text-decoration: none; border-bottom: 0; }

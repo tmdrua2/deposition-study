@@ -87,8 +87,10 @@ const MENU_GROUPS = [
     { path: "equipment/ald.html", name: "ALD", en: "Atomic Layer Deposition", sections: "ald",
       partLabel: "장비 화면 완성 · 내용 작성 중",
       desc: "장비 분해 연출 + 전구체·퍼지·반응 기체 사이클 기체 흐름" },
-    { path: "equipment/pvd.html", name: "PVD", en: "Physical Vapor Deposition", status: "wip",
-      desc: "스퍼터링 공정 모션 — 본문은 채우는 중" },
+    // PVD (2026-12-02 1부): 장비 화면 + 원리·장비 구성·공정 흐름 완성, 2부(공정변수·문제와 점검·면접·출처)는 준비 중
+    { path: "equipment/pvd.html", name: "PVD", en: "Physical Vapor Deposition", sections: "pvd",
+      partLabel: "1부 완성 · 보러 가기",
+      desc: "마그네트론 스퍼터 장비 분해 + 챔버 단면 지도" },
     { path: "equipment/epi.html", name: "Epi", en: "Epitaxy", status: "soon",
       desc: "기판 결정을 이어 단결정 막을 키우는 에피택시" },
     { path: "equipment/ecd.html", name: "전기도금", en: "ECD", status: "soon",
