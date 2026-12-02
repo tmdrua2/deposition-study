@@ -70,8 +70,6 @@
 
   /* 장비별 색 톤 (표지 장비 진열·장비 무대의 배경 분위기 전용 — 글자·선·버튼에는 쓰지 않음)
      -top: 카드 위쪽(진한 색, 글자가 놓임) / -low: 카드 아래쪽 / -glow: 빛 번짐 / -tint: 표지 바탕이 물드는 색 */
-  --cover-bg: #ECEBE6;      /* 표지 바탕: 중립 크림·연회색 */
-  --cover-sand: #E2DCCF;    /* 표지 아래 "장비사·실습 기록" 바탕: 따뜻한 모래색 */
   --tone-pecvd-top: #14213D; --tone-pecvd-low: #1E2C4E; --tone-pecvd-glow: #FF6B5B; --tone-pecvd-tint: #D8DBE3; /* 남색 + 코랄 */
   --tone-ald-top: #2C6A99;   --tone-ald-low: #6EA9D2;   --tone-ald-glow: #CDE8F7;   --tone-ald-tint: #DAE7F0;   /* 하늘 */
   --tone-pvd-top: #5F5B38;   --tone-pvd-low: #A39A68;   --tone-pvd-glow: #E8DDAE;   --tone-pvd-tint: #E4E1D1;   /* 카키 */
