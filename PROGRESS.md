@@ -18,7 +18,11 @@
 ## 완료 — PECVD·ALD 하위 페이지 14개 모두 형식 표준 (2026-12-01)
 
 ## 다음 할 일
-- 다음: **PVD 장비 페이지** (`equipment/pvd.html` — PECVD·ALD와 같은 분해 무대 + 7개 섹션 하위 페이지 형식)
+- 다음: **8대 공정 페이지 디자인 보강** (`process/index.html`)
+  1. [검증 필요] 8문장 교과서 대조 (층별 증착 방식 등)
+  2. 전체 메뉴(☰, `js/main.js` `MENU_GROUPS`)에 8대 공정 줄 추가
+  3. 넓은 화면에서 단면 그림 크기 키우기 (지금은 칸 폭에 비해 작고 아래 여백이 큼)
+- 그다음: **PVD 장비 페이지** (`equipment/pvd.html` — PECVD·ALD와 같은 분해 무대 + 7개 섹션 하위 페이지 형식)
 
 ## 완료 (최신)
 - **반도체 8대 공정 한 페이지 요약** (2026-12-02, `process/index.html` + `css/process.css` + `js/sim/process-sx.js`, 공정별 상세 페이지는 만들지 않음)
