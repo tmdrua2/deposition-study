@@ -18,7 +18,7 @@
 
 ## 폴더 구조
 ```
-index.html            표지: 첫 화면(제목·검색 버튼·SVG 웨이퍼·막 단면) → 장비 갤러리 카드 5장 → 전공 기초 → 8대 공정(자리) → 장비사·실습 → 소개
+index.html            표지: 첫 화면(제목·검색 버튼·캔버스 웨이퍼 js/home-wafer.js·막 단면) → 장비 갤러리 카드 5장 → 전공 기초 → 8대 공정(자리) → 장비사·실습 → 소개
 js/home.js            표지 카드(MENU_GROUPS로 자동)·호버 확대·공유 요소 전환·패럴랙스·아래 목차 / data/lineup.js 준비 중 장비 단순 형태
 css/tokens.css        ★ 디자인 토큰(값은 여기서만) · css/ui.css 공용 부품 모양 · css/style.css 페이지 스타일(앞의 둘을 @import)
 fonts/                Pretendard(한글) + IBM Plex Mono(영문 약어·번호) woff2 + 라이선스 — CDN 대신 직접 넣어 둠
@@ -53,9 +53,8 @@ lab/index.html        내 실습 기록
 - 공정 페이지는 `<body data-process="pvd">`처럼 공정 이름을 적으면 포인트 색이 바뀐다
   (pvd 앰버, cvd 청록, ald 코발트, epi 올리브, ecd 구리 — 값은 `:root`의 `--c-*`).
   공정 색은 선·점·버튼에만 쓰고 본문 글자색으로는 쓰지 않는다.
-- 장비별 색 톤(`:root`의 `--tone-<장비>-top/low/glow/tint`): 표지 진열·장비 무대의 **배경 분위기 전용**.
-  PECVD 남색(→코랄 빛) · ALD 하늘 · PVD 카키 · Epi 청자(셀라돈) · ECD 구리. 옆 장비 색과 서서히 섞이게 쓰고,
-  글자·선·버튼에는 쓰지 않는다(그건 위 공정 색). 사이트 이름은 영문 LAYER BY LAYER + 한글 "증착 공정 노트".
+- 장비별 색 톤(`--tone-<장비>-top/low/glow/tint`, PECVD 남색 · ALD 하늘 · PVD 카키 · Epi 청자 · ECD 구리): 장비 무대 배경 분위기 +
+  표지 카드 안 포인트(위 띠·그림 칸 바닥 빛)에만. 글자·선·버튼에는 쓰지 않는다. 사이트 이름: LAYER BY LAYER + "증착 공정 노트".
 - 장비 무대(`class="page-stage"` 페이지): 남색(`--navy`) 바탕 + 코랄(`--coral`) 빛 번짐 + 세로 골유리 질감, 본문은 크림(`--cream`).
   남색은 코랄·질감과 함께 쓸 때만 허용. 코랄은 배경 분위기에만 쓰고 글자·선·버튼에는 쓰지 않는다(강조·지시선은 공정 색).
 - 금지: 보라 네온 글로우, 의미 없이 떠다니는 파티클, 무거운 3D(WebGL). 움직임 줄이기 설정이면 효과 없이 정지 화면.
@@ -65,6 +64,7 @@ lab/index.html        내 실습 기록
   모서리 `--r-xs~3xl·pill·round` · 그림자 `--shadow-1~3`(종이)·`--card-shadow-1~3`(남색) · 층 `--z-*`(같은 칸 안 0~3만 숫자). 맞는 단계가 없으면 tokens.css에 더한다
 - 색은 두 층: 원재료(`--navy` 등) → 의미(`--surface-*`·`--text-*`·`--border-*`·`--ui-*`). **공용 부품은 의미 토큰만** → 종이·남색·장비 색 어디서나 맞음.
   남색 영역은 `data-surface="stage"`(하위 페이지 머리·스크롤 띠·장비 무대는 자동). 장비 색은 `body[data-equip]`에서 원재료만 바꾼다(일부 칸만: `data-equip-theme`)
+- **색 체계(시맨틱 컬러, 2026-12-02)**: 표지·메뉴 = 팹 팔레트 `data-surface="fab"`(`--fab-*` 흰·연회색 바탕, 스틸 구조·글씨) · `--status-pass`(완성·현재 하늘, 글자 `-ink`) · `--status-fail`(불량 붉음, **작은 점만**) · `--status-soon`(회색). 남색+코랄 = PECVD 전용
 - 움직임: 시간 `--dur-fast·base·slow·slowmo`, 곡선 `--ease-standard·enter·exit·inout·linear`. GSAP는 `duration: Motion.dur.base, ease: "ds-standard"`
   (`js/ui/motion.js`가 같은 곡선 등록). 움직임 줄이기·`?still=1`이면 시간 0 → 즉시. 그림 속 무한 반복 흐름 속도만 예외
 - 부품 = `js/ui/*.js` + `css/ui.css`. `main.js`가 모든 페이지에 자동으로 넣는다(HTML은 pages.js → main.js 그대로)

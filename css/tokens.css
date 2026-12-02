@@ -78,6 +78,35 @@
   --tone-epi-top: #35685F;   --tone-epi-low: #84B3A5;   --tone-epi-glow: #D3EBE0;   --tone-epi-tint: #DCE6E1;   /* 청자(셀라돈) */
   --tone-ecd-top: #643626;   --tone-ecd-low: #B07A56;   --tone-ecd-glow: #F0CDAF;   --tone-ecd-tint: #EADDD3;   /* 구리 */
 
+  /* 팹 팔레트 (2026-12-02) — 표지·메뉴·공통 화면. 의미는 아래 [data-surface="fab"]와 --status-*
+     클린룸 흰색·연회색 바탕 / 스틸 그레이 구조 / 양품(pass) 하늘색 / 불량(fail) 붉은색
+     붉은색은 작은 점·경고 표시에만 (넓은 면적 금지). 대비는 각 줄 끝에 적음(WCAG, 4.5 이상이 글자용) */
+  --fab-white: #FBFCFC;       /* 클린룸 흰색: 카드·메뉴 패널 */
+  --fab-mist: #EDEFF1;        /* 연회색: 표지 바탕 */
+  --fab-haze: #DDE2E6;        /* 천장 필터 격자 선·들어간 칸 */
+  --fab-steel: #8B959E;       /* 구조 선·테두리 (글자 X) */
+  --fab-steel-ink: #4B5662;   /* 스틸 그레이 글자: 흰 7.3 · 연회색 6.5 · haze 5.7 */
+  --fab-soon-ink: #646D76;    /* 준비 중 회색 글자: 흰 5.0 · 연회색 4.6 */
+  --fab-ink: #1D2630;         /* 제목·본문: 연회색 13.3 */
+  --fab-steel-deep: #28313A;  /* 짙은 스틸: 사이트 소개 띠 (위 글자 #E9EDF0 11.2) */
+  --fab-on-steel: #E9EDF0;
+  --fab-on-steel-muted: #AEB8C1;  /* 짙은 스틸 위 보조 글: 6.5 */
+  --fab-pass: #3A9BDC;        /* 양품 하늘색: 선·점·테두리 (글자 X) */
+  --fab-pass-ink: #17669C;    /* 하늘색 글자 (현재 페이지·완성): 흰 6.0 · 연회색 5.3 */
+  --fab-pass-tint: #E3F0F9;   /* 하늘색 옅은 바탕 (현재 페이지 줄) */
+  --fab-fail: #D23F3A;        /* 불량 붉은색: 작은 점·경고 표시만 */
+  --fab-fail-ink: #B4322D;    /* 붉은 글자(경고 문구): 흰 6.0 */
+  --fab-grid: rgba(75, 86, 98, 0.07);   /* 천장 필터(FFU) 격자 선 — 아주 옅게 */
+  --fab-grid-on-steel: rgba(233, 237, 240, 0.08);   /* 짙은 스틸 위 격자·구분선 */
+  --fab-floor-shadow: rgba(29, 38, 48, 0.10);       /* 장비 카드 그림 발밑 그림자 */
+  /* 박막 간섭색 띠 (얇음 → 두꺼움: 금색 → 보라 → 파랑 → 초록) — 표지 범례. 캔버스(js/home-wafer.js FILM 표)와 같은 순서 */
+  --fab-film-ramp: linear-gradient(90deg, #C9A05C, #C48A3A, #964A78, #6048A8, #3068C0, #48A0D6, #54AA80);
+  /* 밝은 바탕 카드 그림자 (스틸 색으로, 남색 --card-shadow 대신) */
+  --fab-shadow-1: 0 1px 2px rgba(29, 38, 48, 0.06), 0 4px 12px rgba(29, 38, 48, 0.06);
+  --fab-shadow-2: 0 1px 2px rgba(29, 38, 48, 0.08), 0 10px 28px rgba(29, 38, 48, 0.10);
+  --fab-shadow-3: 0 2px 6px rgba(29, 38, 48, 0.10), 0 24px 56px rgba(29, 38, 48, 0.18);
+  --fab-scrim: rgba(237, 239, 241, 0.62);   /* 포커스 모드 덮개 (흐림 filter 대신) */
+
   /* 공정 첫 화면 (어두운 도면) */
   --hero-bg: #161B21;
   --hero-line: #3A414B;   /* 얇은 도면 선 */
@@ -302,6 +331,41 @@ html.is-still { --dur-fast: 0s; --dur-base: 0s; --dur-slow: 0s; --dur-slowmo: 0s
   --skel-shine: rgba(244, 237, 224, 0.10);
 }
 .process-hero { --text-muted: var(--hero-muted); --surface-raised: var(--hero-bg); }
+
+/* 팹 영역 (2026-12-02): 표지 구역·전체 메뉴 — 공용 부품은 그대로 팹 색이 됨
+   상태 색(시맨틱): 양품/완성 = pass 하늘, 불량/경고 = fail 붉음(작은 점만), 준비 중 = 회색 */
+:root {
+  --status-pass: var(--fab-pass);
+  --status-pass-ink: var(--fab-pass-ink);
+  --status-fail: var(--fab-fail);
+  --status-fail-ink: var(--fab-fail-ink);
+  --status-soon: var(--fab-soon-ink);
+}
+[data-surface="fab"] {
+  --surface-page: var(--fab-mist);
+  --surface-raised: var(--fab-white);
+  --surface-sunk: var(--fab-haze);
+  --text-strong: var(--fab-ink);
+  --text-body: var(--fab-ink);
+  --text-muted: var(--fab-steel-ink);
+  --border: rgba(75, 86, 98, 0.18);
+  --border-strong: rgba(75, 86, 98, 0.36);
+  --focus-ring: var(--fab-pass-ink);
+  --ui-accent: var(--fab-pass);
+  --ui-on-accent: var(--fab-white);
+  --ui-link: var(--fab-pass-ink);
+  --ui-elev: var(--fab-shadow-3);
+  --skel-shine: rgba(255, 255, 255, 0.8);
+  /* 카드 토큰: 밝은 바탕용 */
+  --card-surface: var(--fab-white);
+  --card-surface-strong: var(--fab-white);
+  --card-surface-sunk: var(--fab-mist);
+  --card-border: rgba(75, 86, 98, 0.16);
+  --card-border-accent: var(--fab-pass);
+  --card-shadow-1: var(--fab-shadow-1);
+  --card-shadow-2: var(--fab-shadow-2);
+  --card-shadow-3: var(--fab-shadow-3);
+}
 
 /* =============================================================
    공정 색 · 장비 색 (body 속성으로 바뀜)

@@ -1,6 +1,7 @@
 // =============================================================
-// 표지(index.html) — 2026-12-02 개편
+// 표지(index.html) — 2026-12-02 개편 (같은 날 팹 팔레트로 겉모습 변경: 색은 css/tokens.css 팹 팔레트)
 //   장면 1 첫 화면: 검색 버튼(커맨드 팔레트) · 스크롤하면 배경 세 겹이 다른 속도로 움직임(패럴랙스)
+//              웨이퍼 그림은 js/home-wafer.js (캔버스, 증착 간섭색)
 //   장면 2 장비 갤러리: MENU_GROUPS "증착 장비"로 같은 크기 카드 5장 → 화면에 들어오면 차례로 등장(stagger)
 //   장면 3 확대: 마우스를 0.3초 올려 두면(호버 인텐트) 그 카드만 슬로모션으로 커지고 나머지는 흐려짐(포커스 모드)
 //               누르면 카드가 장비 페이지 첫 무대로 커지며 이동(View Transitions 공유 요소, js/main.js가 도착 쪽 처리)
@@ -218,15 +219,19 @@
     }).join("");
   }
 
-  // ---------- 상단 바 색: 바 아래 화면이 남색(첫 화면·갤러리·사이트 소개)이면 dark, 모래색이면 sand, 나머지 light ----------
+  // ---------- 상단 바 색 (2026-12-02 팹 팔레트): 바 아래 화면이
+  //   클린룸 흰색(장비 갤러리 가운데·장비사 목록)이면 white, 짙은 스틸(사이트 소개)이면 steel, 나머지(연회색) light ----------
   const gallery = document.querySelector(".cv-gallery");
   const secMore = document.querySelector(".cover-sec.is-more"), secAbout = document.querySelector(".cover-sec.is-about");
   function themeNow() {
     const y = 36;                                   // 바 가운데 높이
     let t = "light";
-    if (gallery && gallery.getBoundingClientRect().bottom - 160 > y) t = "dark";   // 갤러리 아래쪽은 크림으로 녹아듦
-    if (secMore && secMore.getBoundingClientRect().top + 120 < y) t = "sand";
-    if (secAbout && secAbout.getBoundingClientRect().top + 200 < y) t = "dark";
+    if (gallery) {
+      const g = gallery.getBoundingClientRect();
+      if (g.top + 96 < y && g.bottom - 96 > y) t = "white";   // 갤러리 위·아래 끝은 연회색으로 녹아듦
+    }
+    if (secMore && secMore.getBoundingClientRect().top + 120 < y) t = "white";
+    if (secAbout && secAbout.getBoundingClientRect().top + 200 < y) t = "steel";
     if (document.body.dataset.hdr !== t) document.body.dataset.hdr = t;
   }
   let hdrRaf = 0;
@@ -408,6 +413,7 @@
       tl.to(".cv-hero-bg", { yPercent: 28 }, 0)
         .to(".cv-wafer-wrap", { yPercent: 22, scale: 0.92 }, 0)
         .to(".cv-hero-text", { yPercent: 18, scale: 0.94, autoAlpha: 0, transformOrigin: "0% 50%" }, 0)   // 히어로가 뒤로 물러남
+        .to(".cv-wafer-note", { yPercent: -60, autoAlpha: 0 }, 0)
         .to(".cv-stack", { yPercent: -40 }, 0)
         .to(".cv-cue", { autoAlpha: 0, duration: 0.15 }, 0);
     }

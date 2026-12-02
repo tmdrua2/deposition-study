@@ -166,6 +166,7 @@ function renderHeader() {
   const menu = document.createElement("div");
   menu.id = "site-menu";
   menu.className = "site-menu";
+  menu.dataset.surface = "fab";   // 메뉴는 어느 페이지에서나 팹 팔레트(흰·연회색 패널, 스틸 글씨) — css/tokens.css
   menu.setAttribute("role", "dialog");
   menu.setAttribute("aria-modal", "true");
   menu.setAttribute("aria-label", "전체 메뉴");
