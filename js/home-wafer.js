@@ -259,11 +259,9 @@
   let raf = 0, last = 0, visible = true;
   function loop(now) {
     raf = requestAnimationFrame(loop);
-    // 30장/초 제한: 화면 주기가 조금 흔들려도(33.2ms 등) 한 장을 건너뛰지 않게 1ms 여유,
-    //   마지막 시각은 33.3ms 칸에 맞춰 둬서 60Hz·120Hz 화면 모두 고르게 30장
-    const gap = now - last;
-    if (gap < FPS_MS - 1) return;
-    last = gap > FPS_MS * 3 ? now : last + FPS_MS * Math.floor(gap / FPS_MS);
+    // 30장/초 제한 (느린 연출이라 화면 주기가 흔들려 한 장씩 건너뛰어도 티 안 남 → 그리는 횟수가 적은 쪽을 택함)
+    if (now - last < FPS_MS) return;
+    last = now;
     if (W) draw(clock());
   }
   function run() {

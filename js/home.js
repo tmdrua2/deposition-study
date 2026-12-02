@@ -340,7 +340,34 @@
     img.decoding = "async";
     img.src = url;
     const swap = () => { f.scene.replaceChildren(img); };
-    return (img.decode ? img.decode() : Promise.resolve()).then(swap, swap);   // 이미지가 준비된 뒤 바꿔서 깜빡임 없음
+    return (img.decode ? img.decode() : Promise.resolve()).then(() => toBitmap(f, root, img)).then(swap, swap);   // 이미지가 준비된 뒤 바꿔서 깜빡임 없음
+  }
+  // SVG 이미지를 보이는 크기 × 화면 배율(상한 2) × 호버 확대 비율의 PNG 한 장으로 다시 굳힘.
+  //   SVG 그대로면 카드가 처음 화면에 들어올 때 GPU가 선을 전부 다시 그려(측정 약 23ms) 스크롤이 한 번 끊김.
+  //   PNG는 이미 칠해진 그림이라 붙이기만 함. 실패하면(크기 0·브라우저 제한) SVG 이미지 그대로 둠
+  function toBitmap(f, root, svgImg) {
+    const w = f.scene.clientWidth, h = f.scene.clientHeight;   // 이미지가 들어갈 칸(.lineup-img가 100%로 채우는 곳) 크기
+    if (!w || !h || !window.HTMLCanvasElement) return;
+    const lift = parseFloat(getComputedStyle(f.box.closest(".eq-card") || f.box).getPropertyValue("--focus-scale")) || 1;
+    const s = Math.min(window.devicePixelRatio || 1, 2) * lift;
+    const cw = Math.round(w * s), ch = Math.round(h * s);
+    // 크기를 적은 SVG로 그려야 <img>와 같은 자리 맞춤(가운데·비율 유지)이 됨
+    root.setAttribute("width", cw); root.setAttribute("height", ch);
+    const src = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(root)], { type: "image/svg+xml" }));
+    const big = new Image();
+    big.src = src;
+    return big.decode().then(() => new Promise((done) => {
+      const c = document.createElement("canvas");
+      c.width = cw; c.height = ch;
+      c.getContext("2d").drawImage(big, 0, 0, cw, ch);
+      URL.revokeObjectURL(src);
+      c.toBlob((blob) => {
+        if (!blob) return done();
+        const old = svgImg.src;
+        svgImg.src = URL.createObjectURL(blob);
+        svgImg.decode().then(() => { URL.revokeObjectURL(old); done(); }, done);
+      }, "image/png");
+    })).catch(() => {});   // 실패해도 SVG 이미지는 그대로 쓸 수 있음
   }
   // 한 장씩 쉬어 가며 굳힘 → 긴 작업 하나로 몰리지 않게
   const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 800 }) : setTimeout(fn, 30));
