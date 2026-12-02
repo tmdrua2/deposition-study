@@ -3,41 +3,103 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#ECEBE6">
+  <meta name="theme-color" content="#14213D">
   <title>LAYER BY LAYER · 증착 공정 노트</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body data-root="" class="is-cover">
+<!-- data-hdr="dark": 첫 화면이 남색이라 상단 바도 처음부터 남색 (js/home.js가 스크롤 위치에 맞춰 바꿈) -->
+<body data-root="" class="is-cover" data-hdr="dark">
   <header id="site-header"></header>
 
   <main class="cover">
-    <!-- 첫 화면: 위 줄(소개 + 검색) → 장비들이 나란히 선 무대 -->
-    <section class="cover-hero" aria-labelledby="cover-title">
-      <div class="cover-bar">
-        <p class="cover-intro">반도체 증착 장비를 원리, 장비 구성, 점검 순서로 정리하는 학습 노트입니다.</p>
-        <div class="search-box cover-search">
-          <input id="search" type="search" placeholder="검색: 예) ALD, 스퍼터, 플라즈마, 샤워헤드" autocomplete="off" aria-label="페이지 검색">
-          <ul id="search-results"></ul>
+    <!-- ===== 장면 1: 첫 화면 — 큰 제목 + 검색 버튼. 장비는 아직 안 보임 =====
+         배경 그림은 직접 그린 SVG 세 겹(멀리 → 가까이): 바탕 빛 · 칩 격자가 있는 웨이퍼 · 박막이 쌓이는 단면
+         스크롤하면 겹마다 다른 속도로 움직임(js/home.js + GSAP). 움직임 줄이기·?still=1이면 정지 그림 -->
+    <section class="cv-hero" data-surface="stage" aria-labelledby="cover-title">
+      <div class="cv-hero-bg" aria-hidden="true"></div>
+
+      <!-- 웨이퍼: 비스듬히 누운 원판 위 칩(다이) 격자. 아주 천천히 돎 -->
+      <div class="cv-wafer-wrap" aria-hidden="true">
+        <div class="cv-wafer-tilt">
+          <svg class="cv-wafer" viewBox="0 0 600 600" focusable="false">
+            <defs>
+              <clipPath id="wf-clip"><circle cx="300" cy="300" r="282"/></clipPath>
+              <pattern id="wf-die" width="40" height="32" patternUnits="userSpaceOnUse">
+                <rect class="wf-die" x="2" y="2" width="36" height="28" rx="1.5"/>
+              </pattern>
+            </defs>
+            <circle class="wf-body" cx="300" cy="300" r="292"/>
+            <rect width="600" height="600" fill="url(#wf-die)" clip-path="url(#wf-clip)"/>
+            <rect class="wf-hot" x="282" y="290" width="36" height="28" rx="1.5"/>
+            <rect class="wf-hot is-2" x="362" y="226" width="36" height="28" rx="1.5"/>
+            <rect class="wf-hot is-3" x="202" y="354" width="36" height="28" rx="1.5"/>
+            <circle class="wf-rim" cx="300" cy="300" r="292"/>
+            <path class="wf-notch" d="M291 592 a9 9 0 0 1 18 0"/>
+          </svg>
         </div>
       </div>
 
-      <!-- 무대: 위에서 아래로 ① 큰 이름 글자 ② 장비(js/home.js가 MENU_GROUPS로 채움). 글자와 장비는 겹치지 않음. 바탕은 단색 + 장비마다 둥근 빛 -->
-      <div class="cover-stage">
-        <div class="cs-tones" aria-hidden="true"></div>
-        <h1 class="cs-word" id="cover-title">
-          <span class="cs-word-en">LAYER BY LAYER</span>
-          <span class="cs-word-ko">증착 공정 노트</span>
+      <!-- 단면: 홈이 파인 기판 위에 막이 한 층씩 쌓임 (안쪽부터 Epi → CVD → ALD → PVD → 도금, 마지막 층이 홈을 메움)
+           두꺼운 선을 먼저, 얇은 선을 나중에 그리고 기판으로 아래 절반을 덮어 "모양을 따라 덮인 막"처럼 보이게 함 -->
+      <svg class="cv-stack" viewBox="0 0 1440 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+        <g fill="none" stroke-linejoin="miter">
+          <path class="st-layer st-5" stroke-width="80" d="M-40 150 H260 V205 H320 V150 H620 V205 H660 V150 H980 V205 H1060 V150 H1480"/>
+          <path class="st-layer st-4" stroke-width="64" d="M-40 150 H260 V205 H320 V150 H620 V205 H660 V150 H980 V205 H1060 V150 H1480"/>
+          <path class="st-layer st-3" stroke-width="48" d="M-40 150 H260 V205 H320 V150 H620 V205 H660 V150 H980 V205 H1060 V150 H1480"/>
+          <path class="st-layer st-2" stroke-width="32" d="M-40 150 H260 V205 H320 V150 H620 V205 H660 V150 H980 V205 H1060 V150 H1480"/>
+          <path class="st-layer st-1" stroke-width="16" d="M-40 150 H260 V205 H320 V150 H620 V205 H660 V150 H980 V205 H1060 V150 H1480"/>
+        </g>
+        <path class="st-sub" d="M-40 150 H260 V205 H320 V150 H620 V205 H660 V150 H980 V205 H1060 V150 H1480 V640 H-40 Z"/>
+      </svg>
+
+      <div class="cv-hero-text">
+        <h1 class="cv-title" id="cover-title">
+          <span class="cv-title-en"><span>LAYER</span><span>BY</span><span>LAYER</span></span>
+          <span class="cv-title-ko">증착 공정 노트</span>
         </h1>
-        <div class="cs-floor" aria-hidden="true"></div>
-        <ul class="cs-lineup" id="lineup" aria-label="증착 장비"></ul>
+        <p class="cv-intro">반도체 증착 장비를 원리, 장비 구성, 점검 순서로 나눠 그림과 함께 정리한 학습 노트입니다.</p>
+        <!-- 누르면 커맨드 팔레트(js/ui/palette.js)가 열림 — 머리줄 검색 버튼·Ctrl+K와 같은 검색 -->
+        <button class="cv-search" id="cv-search" type="button" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>페이지 검색</span>
+          <kbd>Ctrl K</kbd>
+        </button>
       </div>
+
+      <!-- 아래로 내리라는 작은 신호 -->
+      <a class="cv-cue" href="#equipment"><span>장비 보기</span><span class="cv-cue-line" aria-hidden="true"></span></a>
     </section>
 
-    <!-- 아래로 이어지는 목차: 기초 → 장비사·실습 기록 → 사이트 소개 -->
-    <section class="cover-sec">
-      <h2 id="basics">기초</h2>
-      <p class="cover-sec-lead">장비를 이해하기 전에 알아 둘 세 가지. 장비 페이지에서도 이 페이지로 이어집니다.</p>
-      <ul class="cover-index" id="index-basics"></ul>
+    <!-- ===== 장면 2·3: 장비 갤러리 — 같은 크기 카드 5장 (js/home.js가 MENU_GROUPS로 채움)
+         마우스를 0.3초 올려 두면 그 카드만 커지고 나머지는 흐려짐 · 누르면 카드가 장비 페이지 무대로 커지며 이동
+         휴대폰: 한 번 탭 = 확대 미리보기, 한 번 더 = 이동 · 키보드: Tab으로 이동, Enter로 열기 ===== -->
+    <section class="cv-gallery" data-surface="stage" aria-labelledby="equipment">
+      <div class="cv-head">
+        <h2 id="equipment"><span class="cv-h-ko">증착 장비</span> <span class="cv-h-en">Deposition Equipment</span></h2>
+        <p class="cv-lead">다섯 가지 증착 방식을 장비 단위로 봅니다. 완성된 장비는 분해 연출부터 시작해 원리, 점검, 면접 질문까지 이어집니다.</p>
+      </div>
+      <ul class="eq-grid" id="lineup" aria-label="증착 장비 5종"></ul>
+    </section>
+
+    <!-- ===== 장면 4: 아래로 이어짐 ===== -->
+    <section class="cv-basics" aria-labelledby="basics">
+      <div class="cv-head">
+        <h2 id="basics"><span class="cv-h-ko">전공 기초</span> <span class="cv-h-en">Fundamentals</span></h2>
+        <p class="cv-lead">장비를 이해하기 전에 알아 둘 세 가지. 각 페이지는 그림을 단계별로 넘기며 읽고, 마지막에 직접 조건을 바꿔 봅니다.</p>
+      </div>
+      <ul class="bx-cards" id="index-basics"></ul>
+    </section>
+
+    <section class="cv-process" aria-labelledby="processes">
+      <div class="cv-head">
+        <h2 id="processes"><span class="cv-h-ko">반도체 8대 공정</span> <span class="cv-h-en">Eight Major Processes</span></h2>
+        <p class="cv-lead"><span class="todo">작성 예정</span> 웨이퍼 제조부터 패키징까지 여덟 단계를 훑어보고, 증착이 그중 어디에 들어가는지 짚는 개요입니다.</p>
+      </div>
+      <!-- 자리만 잡아 둔 뼈대 (다음 작업에서 공정 카드 8장으로 바꿈) -->
+      <ol class="pc-skel" aria-hidden="true">
+        <li class="ui-skel"></li><li class="ui-skel"></li><li class="ui-skel"></li><li class="ui-skel"></li>
+        <li class="ui-skel"></li><li class="ui-skel"></li><li class="ui-skel"></li><li class="ui-skel"></li>
+      </ol>
     </section>
 
     <section class="cover-sec is-more">
@@ -65,11 +127,7 @@
   <script src="js/pages.js"></script>
   <script src="js/main.js"></script>
   <script src="js/motion-pref.js"></script>  <!-- 정지 화면 판정 (움직임 줄이기·?still=1) -->
-  <script src="data/platform.js"></script>
-  <script src="data/pecvd.js"></script>
-  <script src="data/ald.js"></script>   <!-- ALD 장비 그림 (platform.js의 공용 펌프를 씀) -->
-  <script src="data/lineup.js"></script>
-  <script src="js/explode/render-iso.js"></script>
-  <script src="js/home.js"></script>        <!-- 표지 장비 진열·깊이감·아래 목차 -->
+  <!-- 장비 그림(data/*.js, render-iso.js)과 GSAP는 js/home.js가 필요할 때 늦게 불러옴 → 첫 화면이 가벼움 -->
+  <script src="js/home.js"></script>        <!-- 표지: 장비 카드·확대·패럴랙스·아래 목차 -->
 </body>
 </html>

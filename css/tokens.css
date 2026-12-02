@@ -174,6 +174,7 @@
   --fs-4xl: clamp(2.5rem, 6vw, 3.75rem);    /* 40~60px 큰 제목 */
   --fs-5xl: clamp(2.75rem, 6.4vw, 4.5rem);  /* 44~72px 메인 화면 제목 */
   --fs-6xl: clamp(3.75rem, 12vw, 9rem);     /* 60~144px 섹션 하위 페이지 큰 제목 */
+  --fs-hero: clamp(3.5rem, min(12vw, 12.5vh), 9rem); /* 56~144px 표지 첫 화면 제목 (낮은 화면에서는 높이에 맞춰 작아짐) */
   /* 글자 굵기 단계 (Pretendard 가변 글꼴) */
   --fw-regular: 400;      /* 고정폭 영문 번호 */
   --fw-medium: 500;       /* 그림 속 보조 글 */

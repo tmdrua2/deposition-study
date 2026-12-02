@@ -43,6 +43,16 @@ function loadUiScripts() {
 // 정지 화면 점검(?still=1)에서는 전환 없이 바로 바꿈. 움직임 줄이기는 CSS가 전환 자체를 끔
 window.addEventListener("pageswap", (e) => { if (STILL && e.viewTransition) e.viewTransition.skipTransition(); });
 window.addEventListener("pagereveal", (e) => { if (STILL && e.viewTransition) e.viewTransition.skipTransition(); });
+// 표지 장비 카드를 눌러 왔으면(js/home.js가 표시를 남김) 장비 무대에 같은 이름을 붙여 카드가 무대로 커지게 → 전환이 끝나면 이름 뗌
+window.addEventListener("pagereveal", (e) => {
+  let fromCover = false;
+  try { fromCover = sessionStorage.getItem("vt-equip") === "1"; sessionStorage.removeItem("vt-equip"); } catch (_) { /* 저장 꺼짐 */ }
+  if (!fromCover || STILL || !e.viewTransition) return;
+  const stage = document.querySelector(".equip-stage-pin, .equip-stage");
+  if (!stage) return;
+  stage.style.viewTransitionName = "equip-hero";
+  e.viewTransition.finished.finally(() => { stage.style.viewTransitionName = ""; });
+});
 
 // 화살표 아이콘 (→) — 카드·버튼에서 같이 씀
 const ARROW = `<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;

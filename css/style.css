@@ -2117,7 +2117,7 @@ main.sec-main { max-width: none; padding: 0 0 64px; }
 .scrolly-fig {
   grid-area: fig;
   position: sticky;
-  top: calc(var(--header-h, 72px) + 20px);
+  top: calc(var(--sticky-top) + 20px);
   align-self: start;
   display: flex;
   flex-direction: column;
@@ -2262,7 +2262,7 @@ a.sec-pager-link:focus-visible, .sec-pager-home:focus-visible { outline: 2px sol
   .sec-scrolly-inner { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "fig" "steps"; padding-top: 88px; padding-bottom: 72px; }
   .scrolly-fig {
     z-index: 2;
-    top: var(--header-h, 60px);           /* 헤더 바로 아래에 붙음 → 틈으로 글이 보이지 않게 */
+    top: var(--sticky-top);           /* 헤더 바로 아래에 붙음 → 틈으로 글이 보이지 않게 */
     height: 50vh;
     height: 50svh;
     margin: 24px 0 0;
@@ -2406,7 +2406,7 @@ a.sec-pager-link:focus-visible, .sec-pager-home:focus-visible { outline: 2px sol
 
 /* ---------- 웨이퍼 이동 경로 ---------- */
 .wr { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(20px, 3vw, 40px); align-items: start; }
-.wr-fig { position: sticky; top: calc(var(--header-h, 72px) + 16px); margin: 0; padding: 12px 14px 10px; border: 1px solid rgba(244, 237, 224, 0.14); border-radius: var(--r-2xl); background: rgba(12, 21, 41, 0.5); }
+.wr-fig { position: sticky; top: calc(var(--sticky-top) + 16px); margin: 0; padding: 12px 14px 10px; border: 1px solid rgba(244, 237, 224, 0.14); border-radius: var(--r-2xl); background: rgba(12, 21, 41, 0.5); }
 .wr-svg svg { display: block; width: 100%; height: auto; max-height: calc(100vh - var(--header-h, 72px) - 150px); max-height: calc(100svh - var(--header-h, 72px) - 150px); }
 .wr-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 6px; color: var(--on-navy-muted); font-size: var(--fs-xs); }
 .wr-cap { flex: 1 1 100%; margin: 0; color: var(--on-navy); font-size: var(--fs-md); line-height: 1.5; }
@@ -2503,7 +2503,7 @@ a.sec-pager-link:focus-visible, .sec-pager-home:focus-visible { outline: 2px sol
 .pl-panel-title { margin: 0; color: var(--on-navy-faint); font-size: var(--fs-xs); font-weight: var(--fw-bold); }
 .sec-band .sec-scrolly-head strong { color: var(--on-navy); }   /* 남색 띠 설명 글 속 굵은 글자 */
 /* 변수 칸은 스크롤해도 화면 위에 붙어 있음 → 결과 막대를 내려 보면서도 바로 바꿀 수 있음 */
-.pl-controls { position: sticky; top: calc(var(--header-h, 72px) + 12px); z-index: 2; }
+.pl-controls { position: sticky; top: calc(var(--sticky-top) + 12px); z-index: 2; }
 .pl-summary { flex: 1 1 100%; margin: 0; color: var(--on-navy-muted); font-size: var(--fs-sm); line-height: 1.5; }
 .pl-reset {
   padding: 6px 14px; border: 1px solid rgba(244, 237, 224, 0.22); border-radius: var(--r-pill);
@@ -2561,7 +2561,7 @@ a.sec-pager-link:focus-visible, .sec-pager-home:focus-visible { outline: 2px sol
   .pl { grid-template-columns: minmax(0, 1fr); }
   .pl-panel { padding: 12px 12px 10px; }
   /* 휴대폰: 변수 칸을 헤더 바로 아래에 고정, 결과는 그 밑으로 지나감 (불투명 바탕으로 겹침 방지) */
-  .pl-controls { top: var(--header-h, 60px); padding: 8px 10px 6px; border-radius: 0 0 18px 18px; background: rgba(12, 21, 41, 0.94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .pl-controls { top: var(--sticky-top); padding: 8px 10px 6px; border-radius: 0 0 18px 18px; background: rgba(12, 21, 41, 0.94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
   .pl-controls .pl-panel-head { margin-bottom: 2px; }
   .pl-reset { padding: 4px 12px; }
   /* 휴대폰: 이름(왼쪽) + 세 칸 버튼(오른쪽)을 한 줄에 → 변수 칸이 낮아져 아래 결과 막대가 함께 보임 */
@@ -2617,7 +2617,7 @@ a.sec-pager-link:focus-visible, .sec-pager-home:focus-visible { outline: 2px sol
 .tf-sum-hint { color: var(--on-navy-muted); font-size: var(--fs-sm); font-weight: var(--fw-medium); }
 details.tf > .tf-body { display: grid; grid-template-columns: minmax(0, 0.32fr) minmax(0, 1fr); gap: clamp(16px, 2.4vw, 32px); margin: 0; padding: 4px 18px 22px; }
 /* 고객에게 먼저 물어볼 것 */
-.tf-ask { align-self: start; position: sticky; top: calc(var(--header-h, 72px) + 16px); padding: var(--sp-4); border-radius: var(--r-xl); background: rgba(244, 237, 224, 0.05); color: var(--on-navy-muted); font-size: var(--fs-sm); }
+.tf-ask { align-self: start; position: sticky; top: calc(var(--sticky-top) + 16px); padding: var(--sp-4); border-radius: var(--r-xl); background: rgba(244, 237, 224, 0.05); color: var(--on-navy-muted); font-size: var(--fs-sm); }
 .tf-ask-title { margin: 0 0 8px; color: var(--on-navy); font-weight: var(--fw-bold); }
 .tf-ask ul { margin: 0; padding-left: 1.1em; }
 .tf-ask li { margin: 0 0 6px; line-height: 1.6; }
@@ -2874,15 +2874,12 @@ a.src-title:hover { text-decoration-color: var(--c-cvd); }
 }
 
 /* =============================================================
-   표지 (index.html) — "LAYER BY LAYER" 장비 진열 무대
-   위에서 아래로: 큰 이름 글자(.cs-word) → 장비(.cs-lineup). 바탕(.cs-tones)은 단색 + 장비 주변 둥근 빛(.slot-glow)
-                 → 바닥(.cs-floor) → 장비(.slot: 빛 번짐 · 바닥 그림자 · 그림 · 바닥 반사 · 이름)
-   카드 테두리·구획 없이 장비별 색이 옆 장비 쪽으로 섞여 하나의 무대가 된다.
-   PECVD 윗부분이 큰 글자 아랫부분을 가려 앞뒤 층이 생긴다.
-   깊이감: js/home.js가 마우스 위치에 따라 층마다 다른 거리만큼 transform을 직접 바꾼다(rAF 한 번에 묶음).
-   장비별 색 변수는 :root의 --tone-* (CLAUDE.md 색 규칙).
+   표지 (index.html) — 2026-12-02 개편: 네 장면이 위에서 아래로 이어짐
+   장면 1 첫 화면(.cv-hero, 남색) → 장면 2·3 장비 갤러리(.cv-gallery, 남색 → 아래에서 크림으로 녹아듦)
+   → 장면 4 전공 기초(.cv-basics) · 8대 공정(.cv-process) · 장비사·실습(.cover-sec.is-more, 모래색) · 사이트 소개(남색)
+   움직임(패럴랙스·등장·포커스 모드)은 js/home.js, 시간·곡선은 모션 토큰. 장비별 색은 :root의 --tone-* (배경 분위기 전용)
    ============================================================= */
-body.is-cover { --cover-max: 1360px; background: var(--cover-bg); }
+body.is-cover { --cover-max: 1360px; --edge-x: max(var(--gutter), calc((100% - var(--cover-max)) / 2 + var(--gutter))); background: var(--cover-bg); }
 /* 상단 바 색: js/home.js가 body[data-hdr]을 light/sand/dark로 바꿈 → 색 변수만 바뀌고 transition으로 부드럽게 (blur 없음)
    대비: 크림 위 --ink, 모래색 위 --ink, 남색 위 --on-navy (모두 4.5 이상) */
 body.is-cover { --hdr-bg: var(--cover-bg); --hdr-ink: var(--ink); --hdr-line: transparent; }
@@ -2900,163 +2897,217 @@ body.is-cover[data-hdr="dark"] { --hdr-bg: var(--navy-deep); --hdr-ink: var(--on
 .is-cover .header-inner { max-width: var(--cover-max); }
 main.cover { max-width: none; padding: 0; }
 
-/* 장비별 색 톤을 변수 하나로: --top(진한) · --low(밝은) · --glow(빛) · --edge(마우스를 올렸을 때 외곽선) */
-.slot { --top: var(--tone-pecvd-top); --low: var(--tone-pecvd-low); --glow: var(--tone-pecvd-glow); --edge: var(--c-cvd-bright); }
-.slot[data-tone="ald"] { --top: var(--tone-ald-top); --low: var(--tone-ald-low); --glow: var(--tone-ald-glow); --edge: var(--tone-ald-glow); }
-.slot[data-tone="pvd"] { --top: var(--tone-pvd-top); --low: var(--tone-pvd-low); --glow: var(--tone-pvd-glow); --edge: var(--tone-pvd-glow); }
-.slot[data-tone="epi"] { --top: var(--tone-epi-top); --low: var(--tone-epi-low); --glow: var(--tone-epi-glow); --edge: var(--tone-epi-glow); }
-.slot[data-tone="ecd"] { --top: var(--tone-ecd-top); --low: var(--tone-ecd-low); --glow: var(--tone-ecd-glow); --edge: var(--tone-ecd-glow); }
-
-/* ---------- 첫 화면 = 위 줄 + 무대, 화면 높이에 딱 맞춤 (무대 아래 녹아드는 띠만 화면 밖으로) ---------- */
-.cover-hero { --fade: 110px; display: flex; flex-direction: column;
-  min-height: calc(max(640px, 100svh - 72px) + var(--fade)); }
-
-/* ---------- 위 줄: 소개 + 큰 검색창 ---------- */
-.cover-bar {
-  position: relative; z-index: var(--z-dropdown);          /* 검색 결과 목록이 무대 위로 펼쳐지게 */
-  width: 100%; max-width: var(--cover-max); margin: 0 auto;
-  padding: 6px var(--gutter) 18px;
-  display: flex; align-items: center; justify-content: space-between; gap: 32px;
+/* ---------- 장면 1: 첫 화면 (남색 + 코랄 빛 + 골유리 질감, 장비 없음) ----------
+   겹: 바탕(.cv-hero-bg) → 웨이퍼(.cv-wafer-wrap) → 박막 단면(.cv-stack) → 글(.cv-hero-text). 스크롤 패럴랙스는 js/home.js */
+.cv-hero {
+  --stack-h: clamp(7.5rem, 20vh, 13.75rem);          /* 아래 단면 띠 높이 */
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: max(560px, calc(100svh - var(--header-h, 72px)));
+  display: flex; flex-direction: column; justify-content: center;
+  padding: clamp(var(--sp-5), 6vh, var(--sp-8)) var(--edge-x) calc(var(--stack-h) + var(--sp-6));   /* 낮은 화면(1280×720)에서도 단면까지 한 화면에 */
+  background: var(--navy); color: var(--text-strong);
 }
-.cover-intro { margin: 0; max-width: 24em; color: var(--muted); font-size: var(--fs-md); line-height: 1.6; }
-.cover-search { flex: 0 1 640px; max-width: 640px; }
-.cover-search input { padding: 18px 26px; font-size: var(--fs-lg); background: rgba(255, 255, 255, 0.72); }
-
-/* ---------- 무대 ---------- */
-.cover-stage {
-  --label-h: 112px;                          /* 장비 이름이 놓이는 바닥 높이 */
-  --edge-x: max(var(--gutter), calc((100% - var(--cover-max)) / 2 + var(--gutter)));  /* 글·장비가 서는 좌우 여백 */
-  position: relative; flex: 1 1 auto; min-height: 560px;
-  display: flex; flex-direction: column;   /* 위: 큰 글자 / 아래: 장비 — 서로 겹치지 않음 */
-  overflow: hidden;
-  /* 위는 길게, 아래는 이름표 밑 여백(--fade)에서만 크림 바탕으로 녹아듦 → 네모난 띠로 보이지 않게 */
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,0.5) 36px, #000 80px, #000 calc(100% - var(--fade)), transparent 100%);
-          mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,0.5) 36px, #000 80px, #000 calc(100% - var(--fade)), transparent 100%);
-}
-/* 색 톤 바탕: 장비가 서는 자리마다 그 장비 색, 사이는 서로 섞임 + 장비 뒤 빛 번짐 */
-.cs-tones {
-  position: absolute; inset: -30px;
-  /* 한 가지 남색 바탕(위 → 아래). 장비별 색은 바탕에 깔지 않고 장비 주변의 둥근 빛(.slot-glow)으로만 퍼짐 */
+.cv-hero-bg {
+  position: absolute; inset: -12% 0 0; z-index: -3;
   background:
-    linear-gradient(180deg, rgba(8, 12, 24, 0) 0%, rgba(8, 12, 24, 0) 50%, rgba(8, 12, 24, 0.18) 100%),
-    linear-gradient(180deg, var(--tone-pecvd-top) 0%, var(--tone-pecvd-low) 100%);
+    radial-gradient(55% 45% at 16% 88%, color-mix(in srgb, var(--coral) 26%, transparent) 0%, transparent 100%),
+    radial-gradient(40% 40% at 88% 18%, color-mix(in srgb, var(--coral) 10%, transparent) 0%, transparent 100%),
+    linear-gradient(180deg, var(--navy-deep) 0%, var(--navy) 55%, var(--navy-lift) 100%);
 }
-/* 세로 골유리 질감 — 위쪽 녹아드는 곳에서는 질감부터 먼저 사라짐 (줄무늬 커튼처럼 보이지 않게) */
-.cs-tones::before {
-  content: ""; position: absolute; inset: 0;
+/* 세로 골유리 질감 (위쪽은 옅게 시작) */
+.cv-hero-bg::before, .cv-gallery::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
   background-image: repeating-linear-gradient(90deg,
-    rgba(255, 255, 255, 0.07) 0 1px, rgba(255, 255, 255, 0.02) 1px 4px, rgba(255, 255, 255, 0) 4px 8px,
-    rgba(6, 10, 24, 0.14) 8px 12px, rgba(6, 10, 24, 0.05) 12px 13px);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent 120px, #000 300px);
-          mask-image: linear-gradient(180deg, transparent 0, transparent 120px, #000 300px);
+    color-mix(in srgb, var(--cream) 6%, transparent) 0 1px, transparent 1px var(--sp-2),
+    color-mix(in srgb, var(--navy-deep) 32%, transparent) var(--sp-2) var(--sp-3), transparent var(--sp-3) var(--sp-4));
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 60%);
+          mask-image: linear-gradient(180deg, transparent 0, #000 60%);
 }
-/* 큰 이름 글자: 장비 뒤에 깔리고 PECVD 윗부분이 글자 아랫부분을 가림 */
-/* 큰 이름 글자: 장비 위쪽 줄에 놓임 (장비가 글자를 가리지 않음). 영문 왼쪽 + 한글 오른쪽 아래 */
-.cs-word {
-  position: relative; z-index: 1; flex: none;
-  margin: 0 var(--edge-x) 30px; padding-top: 56px;          /* 아래 30px = 앞 장비가 마우스로 위로 움직일 여유 */
-  display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-5); color: var(--cream);
-  pointer-events: none;
+/* 웨이퍼: 비스듬히 누운 원판(3D 기울임은 CSS transform 하나 — WebGL 아님). 돌기는 SVG 통째로 → 가벼움 */
+.cv-wafer-wrap {
+  --wafer: min(62vw, 880px);
+  position: absolute; z-index: -2; right: calc(var(--wafer) * -0.16); top: 46%;
+  width: var(--wafer); aspect-ratio: 1; margin-top: calc(var(--wafer) / -2);
+  perspective: 1600px; pointer-events: none; will-change: transform;
 }
-.cs-word-en {
-  font-size: clamp(2.6rem, min(9.6vw, 17vh), 11.6rem); font-weight: var(--fw-heavy); line-height: 0.84;
-  letter-spacing: -0.045em; white-space: nowrap; opacity: 0.95;
-  text-shadow: 0 18px 40px rgba(6, 10, 24, 0.18);
+.cv-wafer-tilt { width: 100%; height: 100%; transform: rotateX(58deg) rotateZ(-20deg); }
+.cv-wafer { display: block; width: 100%; height: 100%; animation: cv-spin 240s var(--ease-linear) infinite; }
+@keyframes cv-spin { to { transform: rotate(360deg); } }
+.wf-body { fill: color-mix(in srgb, var(--navy-lift) 60%, var(--navy-deep)); }
+.wf-die { fill: color-mix(in srgb, var(--cream) 7%, transparent); stroke: color-mix(in srgb, var(--cream) 18%, transparent); stroke-width: 0.7; }
+.wf-hot { fill: color-mix(in srgb, var(--c-cvd-bright) 46%, transparent); animation: cv-hot 9s var(--ease-inout) infinite alternate; }
+.wf-hot.is-2 { animation-delay: -3s; }
+.wf-hot.is-3 { animation-delay: -6s; }
+@keyframes cv-hot { from { opacity: 0.15; } to { opacity: 1; } }
+.wf-rim { fill: none; stroke: color-mix(in srgb, var(--cream) 34%, transparent); stroke-width: 1.5; }
+.wf-notch { fill: var(--navy); stroke: color-mix(in srgb, var(--cream) 34%, transparent); stroke-width: 1.5; }
+
+/* 박막 단면: 안쪽부터 Epi → CVD → ALD → PVD → 도금 (공정 색을 남색에 섞어 차분하게) · 30초마다 한 층씩 쌓였다 사라짐 */
+.cv-stack { position: absolute; z-index: -1; left: 0; bottom: 0; width: 100%; height: var(--stack-h); overflow: visible; pointer-events: none; will-change: transform; }   /* 기판이 아래로 길게 이어져서 위로 움직여도 틈이 안 생김 */
+.st-1 { stroke: color-mix(in srgb, var(--c-epi) 72%, var(--navy)); animation: cv-l1 30s var(--ease-linear) infinite; }
+.st-2 { stroke: color-mix(in srgb, var(--c-cvd) 72%, var(--navy)); animation: cv-l2 30s var(--ease-linear) infinite; }
+.st-3 { stroke: color-mix(in srgb, var(--c-ald) 78%, var(--navy)); animation: cv-l3 30s var(--ease-linear) infinite; }
+.st-4 { stroke: color-mix(in srgb, var(--c-pvd) 72%, var(--navy)); animation: cv-l4 30s var(--ease-linear) infinite; }
+.st-5 { stroke: color-mix(in srgb, var(--c-ecd) 76%, var(--navy)); animation: cv-l5 30s var(--ease-linear) infinite; }
+.st-sub { fill: var(--navy-deep); }
+.st-layer { animation-delay: -8s; }   /* 처음 열 때 이미 두 층이 쌓인 모습에서 시작 */
+@keyframes cv-l1 { 0% { opacity: 0; } 5%, 90% { opacity: 1; } 97%, 100% { opacity: 0; } }
+@keyframes cv-l2 { 0%, 12% { opacity: 0; } 17%, 90% { opacity: 1; } 97%, 100% { opacity: 0; } }
+@keyframes cv-l3 { 0%, 24% { opacity: 0; } 29%, 90% { opacity: 1; } 97%, 100% { opacity: 0; } }
+@keyframes cv-l4 { 0%, 36% { opacity: 0; } 41%, 90% { opacity: 1; } 97%, 100% { opacity: 0; } }
+@keyframes cv-l5 { 0%, 48% { opacity: 0; } 53%, 90% { opacity: 1; } 97%, 100% { opacity: 0; } }
+
+/* 글: 왼쪽 정렬. 영문 세 줄이 막처럼 쌓임 */
+.cv-hero-text { position: relative; max-width: 40rem; will-change: transform, opacity; }
+.cv-title { display: grid; gap: var(--sp-4); margin: 0; }
+.cv-title-en { display: grid; font-size: var(--fs-hero); font-weight: var(--fw-heavy); line-height: 0.86; letter-spacing: -0.045em; color: var(--on-navy); }
+.cv-title-ko { font-size: var(--fs-2xl); font-weight: var(--fw-bold); letter-spacing: -0.02em; line-height: var(--lh-tight); color: var(--on-navy); }
+.cv-intro { margin: var(--sp-4) 0 0; max-width: 26em; color: var(--on-navy-soft); font-size: var(--fs-md); line-height: var(--lh-body); }
+.cv-search {
+  display: inline-flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-6);
+  min-height: var(--tap); padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-5);
+  border: 1px solid var(--border-strong); border-radius: var(--r-pill);
+  background: var(--card-surface); box-shadow: var(--card-shadow-1);
+  color: var(--text-strong); font: inherit; font-size: var(--fs-md); font-weight: var(--fw-semibold); cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard);
 }
-.cs-word-ko { flex: none; white-space: nowrap; font-size: var(--fs-2xl); font-weight: var(--fw-bold); letter-spacing: -0.02em; line-height: 1.2; text-align: right; }
-/* 바닥: 장비들이 함께 서는 바닥 — 경계선 없이, 바닥선 바로 위는 빛이 닿아 밝고 앞으로 올수록 어두워짐 */
-.cs-floor {
-  position: absolute; z-index: 2; left: -30px; right: -30px;
-  bottom: 0; height: calc(var(--label-h) + var(--fade) + 40px);
+.cv-search:hover { border-color: var(--ui-accent); background: var(--card-surface-strong); }
+.cv-search:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+.cv-search svg { width: var(--sp-5); height: var(--sp-5); flex: none; }
+.cv-search span { padding-right: var(--sp-6); }
+@media (hover: none) { .cv-search kbd { display: none; } }   /* 터치 기기는 단축키 표시 없음 */
+.cv-search kbd { font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: var(--fw-regular); padding: var(--sp-1) var(--sp-2);
+  border: 1px solid var(--border); border-radius: var(--r-pill); color: var(--text-muted); }
+/* 스크롤 큐: 가운데 아래, 선 위를 점 하나가 내려감 */
+.cv-cue { position: absolute; z-index: 1; left: 50%; bottom: calc(var(--stack-h) * 0.5 + var(--sp-3)); translate: -50% 0;   /* 단면 띠 바로 위 */
+  display: grid; justify-items: center; gap: var(--sp-2); padding: var(--sp-2);
+  color: var(--on-navy-muted); font-size: var(--fs-xs); text-decoration: none; }
+.cv-cue:hover { color: var(--on-navy); }
+.cv-cue:focus-visible { outline: 2px solid var(--focus-ring); border-radius: var(--r-sm); }
+.cv-cue-line { position: relative; width: 1px; height: var(--sp-7); overflow: hidden; background: color-mix(in srgb, var(--cream) 26%, transparent); }
+.cv-cue-line::after { content: ""; position: absolute; left: -2px; top: 0; width: 5px; height: 5px; border-radius: var(--r-round);
+  background: var(--ui-accent); animation: cv-cue 2.4s var(--ease-inout) infinite; }
+@keyframes cv-cue { 0% { transform: translateY(calc(-1 * var(--sp-2))); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(var(--sp-7)); opacity: 0; } }
+
+/* ---------- 섹션 머리 (장면 2·4 공통): 한글 제목 + 영문 + 한 줄 설명 ---------- */
+.cv-head { display: grid; gap: var(--sp-3); max-width: 44rem; margin-bottom: var(--sp-7); }
+.cv-head h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2) var(--sp-4); margin: 0; padding: 0; border: 0;
+  font-size: var(--fs-3xl); letter-spacing: -0.02em; line-height: var(--lh-tight); color: var(--text-strong); scroll-margin-top: var(--sp-9); }
+.cv-h-en { font-family: var(--font-mono); font-size: var(--fs-sm); font-weight: var(--fw-regular); letter-spacing: 0; color: var(--text-muted); }
+.cv-lead { margin: 0; color: var(--text-body); font-size: var(--fs-md); line-height: var(--lh-body); }
+.cv-lead .todo { margin-right: var(--sp-2); }
+
+/* ---------- 장면 2: 장비 갤러리 (남색 무대 위 같은 크기 카드 5장) ---------- */
+.cv-gallery {
+  position: relative; isolation: isolate;
+  padding: var(--sp-9) var(--edge-x) calc(var(--sp-9) * 2);
   background:
-    radial-gradient(70% 60px at 50% 40px, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 100%),
-    linear-gradient(180deg, rgba(8, 12, 24, 0) 0, rgba(255, 255, 255, 0.05) 40px, rgba(8, 12, 24, 0.10) 50%, rgba(8, 12, 24, 0.20) 100%);
+    radial-gradient(45% 40% at 84% 34%, color-mix(in srgb, var(--coral) 16%, transparent) 0%, transparent 100%),
+    linear-gradient(180deg, var(--navy-deep) 0, var(--navy) 30%, var(--navy) calc(100% - var(--sp-9) * 2), var(--cover-bg) 100%);
 }
+.cv-gallery::before { z-index: -1;   /* 질감: 위(첫 화면 기판과 맞닿는 곳)와 아래(크림으로 녹는 곳)에서 서서히 사라짐 */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 calc(var(--sp-9) * 2), #000 60%, transparent 90%);
+          mask-image: linear-gradient(180deg, transparent 0, #000 calc(var(--sp-9) * 2), #000 60%, transparent 90%); }
+.eq-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-4); margin: 0; padding: 0; list-style: none; }
+/* 장비별 색 톤(배경 분위기) + 강조 테두리 색 */
+.eq-card { --t-top: var(--tone-pecvd-top); --t-low: var(--tone-pecvd-low); --t-glow: var(--tone-pecvd-glow); --card-border-accent: var(--c-cvd-bright);
+  --focus-scale: 1.12; display: flex; margin: 0; }
+.eq-card[data-tone="ald"] { --t-top: var(--tone-ald-top); --t-low: var(--tone-ald-low); --t-glow: var(--tone-ald-glow); --card-border-accent: var(--tone-ald-glow); }
+.eq-card[data-tone="pvd"] { --t-top: var(--tone-pvd-top); --t-low: var(--tone-pvd-low); --t-glow: var(--tone-pvd-glow); --card-border-accent: var(--tone-pvd-glow); }
+.eq-card[data-tone="epi"] { --t-top: var(--tone-epi-top); --t-low: var(--tone-epi-low); --t-glow: var(--tone-epi-glow); --card-border-accent: var(--tone-epi-glow); }
+.eq-card[data-tone="ecd"] { --t-top: var(--tone-ecd-top); --t-low: var(--tone-ecd-low); --t-glow: var(--tone-ecd-glow); --card-border-accent: var(--tone-ecd-glow); }
+/* 카드 = 링크(완성) 또는 버튼(준비 중). 글은 아래쪽 진한 톤 위에 → 크림 글자 대비 4.5 이상 */
+.eq-link {
+  position: relative; display: flex; flex-direction: column; width: 100%; margin: 0; padding: 0; overflow: hidden;
+  border: 1px solid var(--card-border); border-radius: var(--r-2xl);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--t-low) 70%, var(--t-top)) 0%, var(--t-top) 58%);
+  box-shadow: var(--card-shadow-2);
+  color: var(--cream); font: inherit; text-align: left; text-decoration: none; cursor: pointer;
+  transform-origin: 50% 60%;
+  transition: transform var(--dur-slowmo) var(--ease-standard), opacity var(--dur-slowmo) var(--ease-standard),
+    box-shadow var(--dur-slowmo) var(--ease-standard), border-color var(--dur-base) var(--ease-standard);
+}
+.eq-link:hover { color: var(--cream); border-color: var(--card-border-accent); }
+.eq-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
+.eq-fig-wrap { position: relative; display: block; aspect-ratio: 1 / 0.86; }
+.eq-fig-wrap::before { content: ""; position: absolute; inset: 0;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--t-glow) 50%, transparent) 0%, transparent 100%); }
+.eq-fig { position: absolute; inset: var(--sp-5) var(--sp-4) var(--sp-2); display: block; }
+.eq-fig.ui-skel { --skel-h: 0px; border-radius: var(--r-lg); }
+.lineup-scene { position: absolute; pointer-events: none; }
+.eq-body { display: grid; gap: var(--sp-1); align-content: start; flex: 1; padding: var(--sp-3) var(--sp-4) var(--sp-5); }
+.eq-abbr { font-family: var(--font-mono); font-size: var(--fs-2xl); font-weight: var(--fw-medium); line-height: var(--lh-tight); }
+.eq-ko { font-size: var(--fs-sm); font-weight: var(--fw-semibold); line-height: var(--lh-snug); }
+.eq-en { font-family: var(--font-mono); font-size: var(--fs-xs); line-height: var(--lh-snug); color: color-mix(in srgb, var(--cream) 84%, var(--t-top)); }
+.eq-desc { margin-top: var(--sp-2); font-size: var(--fs-sm); line-height: var(--lh-snug); }
+.eq-status { display: inline-flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-3); font-size: var(--fs-xs); font-weight: var(--fw-semibold); line-height: var(--lh-snug); }
+.eq-status::before { content: ""; flex: none; width: var(--sp-2); height: var(--sp-2); border-radius: var(--r-round); border: 1px solid currentColor; }
+.eq-card.is-done .eq-status::before { background: var(--card-border-accent); border-color: var(--card-border-accent); }
+.eq-hint { display: none; font-size: var(--fs-xs); color: color-mix(in srgb, var(--cream) 84%, var(--t-top)); }
+.eq-card.is-touch .eq-hint { display: block; }
+/* 준비 중: 카드 색을 남색 쪽으로 가라앉히고 그림은 색을 빼고 흐릿하게 */
+.eq-card.is-soon .eq-link { background: linear-gradient(180deg, color-mix(in srgb, var(--t-low) 38%, var(--navy)) 0%, color-mix(in srgb, var(--t-top) 50%, var(--navy)) 58%); }
+.eq-card.is-soon .eq-fig { opacity: 0.45; filter: saturate(0.2); }
+.eq-card.is-soon .eq-abbr, .eq-card.is-soon .eq-ko { color: var(--on-navy-soft); }
+.eq-card.is-soon .eq-fig-wrap::before { opacity: 0.5; }
 
-/* ---------- 장비 진열 ---------- */
-.cs-lineup {
-  position: relative; z-index: 3; flex: 1 1 auto; min-height: 0;
-  margin: 0 var(--edge-x) var(--fade); padding: 0; list-style: none;
-  display: grid; grid-template-columns: 40fr 28fr repeat(3, 11fr); column-gap: 1.2%;   /* 완성 장비 둘(PECVD·ALD)이 앞 두 칸 */ align-items: end;
-}
-.cs-lineup .slot { margin: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
-.slot-link { display: flex; flex-direction: column; justify-content: flex-end; height: 100%;
-  color: var(--cream); text-decoration: none; border-radius: var(--r-lg); }
-.slot-link:hover { color: var(--cream); }
-.slot.is-soon .slot-link { cursor: default; }
-/* 깊이감 이동(앞 장비 가장 많이)은 js/home.js가 transform을 직접 바꿈 */
+/* ---------- 장면 3: 포커스 모드 (움직임 켜짐일 때만, js/home.js가 .is-motion·.has-focus·.is-focus를 붙임) ----------
+   슬로모션(--dur-slowmo)으로: 고른 카드는 커지고 나머지는 흐려지며 뒤로 물러남. transform·opacity만 바뀜 */
+.eq-grid.is-motion .eq-link { will-change: transform, opacity; }
+.eq-grid.has-focus .eq-link { opacity: 0.38; transform: scale(0.94); box-shadow: var(--card-shadow-1); }
+.eq-grid.has-focus .eq-card.is-focus { position: relative; z-index: 2; }
+.eq-grid.has-focus .eq-card.is-focus .eq-link { opacity: 1; transform: scale(var(--focus-scale)); box-shadow: var(--card-shadow-3); border-color: var(--card-border-accent); }
+.eq-card:first-child .eq-link { transform-origin: 0% 60%; }      /* 양 끝 카드는 화면 밖으로 넘치지 않게 안쪽으로 커짐 */
+.eq-card:last-child .eq-link { transform-origin: 100% 60%; }
 
-/* 그림 자리: 아래 끝 = 바닥선 (이름표 높이만큼 위) */
-.slot-depth { position: relative; display: block; flex: none; height: clamp(110px, 24%, 190px); margin: 0 4%;
-  transition: transform var(--dur-slow) var(--ease-standard); transform-origin: 50% 100%; }
-.slot.is-ready .slot-depth { height: 66%; margin: 0 2% 0 -2%; }
-.slot-fig, .slot-reflect { position: absolute; inset: 0; display: block; }
-.slot-fig { z-index: 2; }
-.lineup-scene { position: absolute; }
-/* 마우스·터치는 "장비 그림의 실제 모양"과 "장비 이름 글씨"에서만 받음 — 주변 빈 영역은 반응 없음(손 모양도 안 바뀜)
-   (SVG 안의 칠해진 도형만 받게 하고, 그림틀·그림자·빛·반사·바닥 그림자는 모두 통과) */
-.cs-lineup .slot-link, .cs-lineup .slot-depth, .slot-glow, .slot-shadow, .slot-reflect, .lineup-scene, .lineup-scene svg { pointer-events: none; }
-.lineup-scene svg * { pointer-events: visiblePainted; }
-.lineup-scene svg .iso-shadow, .lineup-scene svg [class*="shadow"], .lineup-scene svg [class*="floor"] { pointer-events: none; }
-.cs-lineup .slot-label { pointer-events: none; }
-.cs-lineup .slot-label > * { pointer-events: auto; }
-.slot.is-ready .slot-link { cursor: pointer; }
-/* 바닥 반사: 그림 복사본을 바닥선 기준으로 뒤집고, 바닥에 가까운 쪽만 아주 옅게 */
-.slot-reflect {
-  z-index: 1; transform: scaleY(-1); transform-origin: 50% 100%; opacity: 0.2;   /* blur 없음(성능) */
-  -webkit-mask-image: linear-gradient(0deg, #000 0%, rgba(0,0,0,0.4) 14%, transparent 30%);
-          mask-image: linear-gradient(0deg, #000 0%, rgba(0,0,0,0.4) 14%, transparent 30%);
-}
-/* 바닥 그림자: 발밑에 붙은 진한 그림자 + 넓게 퍼지는 옅은 그림자 두 겹 */
-.slot-shadow {
-  position: absolute; z-index: 1; left: -4%; right: -4%; bottom: -22px; height: 52px;
-  background:
-    radial-gradient(42% 26% at 50% 40%, rgba(6, 10, 22, 0.42) 0%, rgba(6, 10, 22, 0) 100%),
-    radial-gradient(50% 50% at 50% 45%, rgba(6, 10, 22, 0.26) 0%, rgba(6, 10, 22, 0) 100%);
-}
-/* 장비 뒤 빛 번짐: 장비 색의 빛이 장비 뒤에서 바탕·바닥으로 이어짐 */
-/* 장비 주변 둥근 빛: 가장자리가 상자 안에서 완전히 0으로 사라지는 원(closest-side) → 네모 경계가 생기지 않음.
-   마우스를 올리면 opacity만 올라가 더 진하게 퍼짐 */
-.slot-glow {
-  position: absolute; z-index: 0; left: -75%; right: -75%; top: -32%; bottom: -40%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--glow) 46%, transparent) 0%,
-    color-mix(in srgb, var(--glow) 22%, transparent) 50%, transparent 100%);
-  opacity: 0.6; transition: opacity var(--dur-slow) var(--ease-standard);
-}
-.slot.is-ready .slot-glow { left: -22%; right: -22%; top: -30%; bottom: -42%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--tone-pecvd-glow) 36%, transparent) 0%,
-    color-mix(in srgb, var(--tone-pecvd-glow) 16%, transparent) 50%, transparent 100%); }
-/* 준비 중: 같은 바닥·조명 + 안개 (색을 빼고 살짝 흐리게, 그 장비 색 안개가 아래에서 감쌈) */
-.slot.is-soon .lineup-scene { filter: saturate(0.4) contrast(0.78) brightness(1.04) blur(0.5px); opacity: 0.78; }
-/* 안개: 색을 뺀 장비 아래를 그 장비 색 안개가 둥글게 감쌈 (원형, 경계 없음) */
-.slot.is-soon .slot-depth::after {
-  content: ""; position: absolute; z-index: 3; left: -30%; right: -30%; top: -22%; bottom: -70px; pointer-events: none;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--low) 52%, transparent) 0%,
-    color-mix(in srgb, var(--low) 20%, transparent) 60%, transparent 100%);
-  transition: opacity var(--dur-slow);
-}
+/* ---------- 장면 4: 전공 기초 (종이 바탕 카드 3장, 위에 남색 그림 미리보기) ---------- */
+.cv-basics { padding: var(--sp-8) var(--edge-x) var(--sp-8); }
+.bx-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-5); margin: 0; padding: 0; list-style: none; }
+.bx-card { margin: 0; }
+.bx-card a { display: flex; flex-direction: column; gap: var(--sp-2); height: 100%; padding: var(--sp-3) var(--sp-3) var(--sp-5);
+  border: 1px solid var(--border); border-radius: var(--r-xl); background: var(--surface-raised);
+  color: var(--text-body); text-decoration: none;
+  transition: box-shadow var(--dur-base) var(--ease-standard), border-color var(--dur-base) var(--ease-standard); }
+.bx-card a:hover { color: var(--text-body); border-color: var(--border-strong); box-shadow: var(--shadow-2); }
+.bx-card a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+.bx-prev { display: block; aspect-ratio: 12 / 7; margin-bottom: var(--sp-3); overflow: hidden; border-radius: var(--r-lg);
+  background: radial-gradient(70% 90% at 84% 100%, color-mix(in srgb, var(--coral) 20%, transparent) 0%, transparent 100%), var(--navy); }
+.bx-prev svg { display: block; width: 100%; height: 100%; }
+.bx-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-3); padding: 0 var(--sp-2); }
+.bx-ko { font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: var(--lh-snug); color: var(--text-strong); }
+.bx-en { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-muted); }
+.bx-desc { padding: 0 var(--sp-2); font-size: var(--fs-sm); line-height: var(--lh-snug); color: var(--text-muted); }
+/* 미리보기 그림 속 색 (기초 페이지 그림과 같은 토큰) */
+.bxp-wall { fill: none; stroke: var(--on-navy-faint); stroke-width: 1.5; }
+.bxp-pump { fill: var(--sim-wafer); }
+.bxp-gas { fill: var(--bx-gas); }
+.bxp-imp { fill: none; stroke: var(--bx-imp); stroke-width: 1.4; stroke-dasharray: 2 2; }
+.bxp-plate { fill: var(--sim-wafer); }
+.bxp-sheath { fill: var(--bx-sheath); }
+.bxp-glow-a { stop-color: var(--coral); stop-opacity: 0.55; }
+.bxp-glow-b { stop-color: var(--coral); stop-opacity: 0; }
+.bxp-el { fill: var(--bx-electron); }
+.bxp-ion circle { fill: var(--bx-tracer); }
+.bxp-ion path { stroke: var(--navy-deep); stroke-width: 1.4; }
+.bxp-sub { fill: var(--bx-sub); }
+.bxp-film { fill: var(--bx-film); stroke: var(--bx-film-edge); stroke-width: 0.8; }
+.bxp-tracer { fill: var(--bx-tracer); }
+/* 아주 약한 움직임 (그림 속 반복 흐름 — 시간 값은 예외) */
+.bxp-drift { animation: bxp-drift 9s var(--ease-inout) infinite alternate; }
+@keyframes bxp-drift { to { transform: translateX(var(--sp-3)); } }
+.bxp-breathe { animation: bxp-breathe 6s var(--ease-inout) infinite alternate; }
+@keyframes bxp-breathe { from { opacity: 0.55; } to { opacity: 1; } }
+.bxp-fall { animation: bxp-fall 7s var(--ease-standard) infinite; }
+@keyframes bxp-fall { 0% { transform: translateY(-60px); opacity: 0; } 15% { opacity: 1; } 60%, 88% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(0); opacity: 0; } }
 
-/* 이름: 바닥 위에 적힌 글 */
-.slot-label { display: grid; gap: 2px; height: var(--label-h); padding: 18px 0 0; align-content: start; }
-.slot-abbr { font-family: var(--font-mono); font-weight: var(--fw-medium); font-size: var(--fs-xl); line-height: 1.2; }
-.slot.is-ready .slot-abbr { font-size: var(--fs-3xl); line-height: 1.05; }
-.slot-ko { font-size: var(--fs-sm); color: color-mix(in srgb, var(--cream) 80%, var(--top)); line-height: 1.4; }  /* 반투명이면 뒤 반사가 비쳐 보여서 불투명 색 */
-.slot-status { display: inline-flex; align-items: center; gap: var(--sp-2); margin-top: 6px; font-size: var(--fs-xs); line-height: 1.4;
-  color: color-mix(in srgb, var(--cream) 70%, transparent); }
-.slot-status::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: var(--r-round); border: 1px solid currentColor; }
-.slot-status.is-done { color: var(--cream); }
-.slot-status.is-done::before { background: var(--c-cvd-bright); border-color: var(--c-cvd-bright); }
-.slot.is-ready .slot-label { grid-template-columns: auto 1fr; column-gap: 18px; align-items: baseline; }
-.slot.is-ready .slot-abbr { grid-row: 1 / span 2; }
+/* ---------- 장면 4: 반도체 8대 공정 (자리만, 내용은 다음 작업) ---------- */
+.cv-process { padding: var(--sp-6) var(--edge-x) var(--sp-8); }
+.pc-skel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-4); margin: 0; padding: 0; list-style: none; }
+.pc-skel li { --skel-h: calc(var(--sp-9) + var(--sp-7)); margin: 0; border-radius: var(--r-xl); }
 
-/* ---------- 마우스를 올리면(키보드 초점 포함): 바탕이 그 장비 색으로 물들고, 장비는 살짝 커지며 외곽선 ---------- */
-.slot-link:hover .slot-depth, .slot-link:focus-visible .slot-depth { transform: scale(1.035); }
-.slot-link:hover .slot-fig, .slot-link:focus-visible .slot-fig {
-  filter: drop-shadow(0 0 1px var(--edge)) drop-shadow(0 0 1px var(--edge));
-}
-.slot-link:focus-visible { outline: 2px solid var(--c-cvd-bright); outline-offset: 6px; }
-.slot-link:hover .slot-glow, .slot-link:focus-visible .slot-glow { opacity: 1; }
-.slot.is-soon .slot-link:hover .slot-depth::after { opacity: 0.6; }
+/* ---------- 정지 화면(움직임 줄이기·?still=1·데이터 절약 → body.cv-static): 반복 움직임 없음, 단면은 다 쌓인 모습 ---------- */
+.cv-static .cv-wafer, .cv-static .wf-hot, .cv-static .st-layer, .cv-static .cv-cue-line::after, .cv-static .bxp-drift, .cv-static .bxp-breathe, .cv-static .bxp-fall { animation: none; }
+.cv-static .cv-hero-text, .cv-static .cv-wafer-wrap, .cv-static .cv-stack, .cv-static .eq-link { will-change: auto; }
 
 /* ---------- 아래로 이어지는 목차: 기초(표지 바탕) → 장비사·실습 기록(따뜻한 모래색) → 사이트 소개(남색 + 코랄 빛 + 골유리)
    섹션마다 위쪽이 앞 섹션 색에서 시작해 서서히 바뀜 → 경계선 없이 한 면처럼 이어짐 ---------- */
@@ -3114,37 +3165,24 @@ main.cover { max-width: none; padding: 0; }
   color: color-mix(in srgb, var(--cream) 55%, transparent); }
 .is-cover footer > span { display: block; padding-top: 24px; border-top: 1px solid color-mix(in srgb, var(--cream) 16%, transparent); }
 
-/* ---------- 휴대폰·좁은 화면: 큰 글자 → PECVD(글자 아랫부분을 가림) → 준비 중 장비 4대가 한 줄 ---------- */
+/* ---------- 태블릿: 장비 카드 3+2, 기초 카드 한 줄씩 ---------- */
+@media (max-width: 1100px) {
+  .eq-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .eq-card { grid-column: span 2; }
+  .eq-card:nth-child(4) { grid-column: 2 / span 2; }
+  .eq-card:first-child .eq-link, .eq-card:last-child .eq-link { transform-origin: 50% 60%; }
+  .pc-skel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* ---------- 휴대폰·좁은 화면 ---------- */
 @media (max-width: 900px) {
-  .cover-hero { --fade: 56px; min-height: 0; }
-  .cover-bar { flex-direction: column; align-items: stretch; gap: 14px; padding-top: 4px; }
-  .cover-search { flex: none; max-width: none; }
-  .cover-search input { padding: 15px 20px; font-size: var(--fs-md); }
-  .cover-stage {
-    --label-h: auto; min-height: 0; padding: 72px 0 var(--fade);
-    -webkit-mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,0.5) 30px, #000 72px, #000 calc(100% - var(--fade)), transparent 100%);
-            mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,0.5) 30px, #000 72px, #000 calc(100% - var(--fade)), transparent 100%);
-  }
-  .cs-tones::before { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 160px); mask-image: linear-gradient(180deg, transparent 0, #000 160px); }
-  .cs-tones {   /* 휴대폰도 단색 바탕(위 남색 → 아래로 옅어짐). 장비별 색은 장비 주변 둥근 빛으로만 */
-    background: linear-gradient(180deg, var(--tone-pecvd-top) 0%, var(--tone-pecvd-low) 60%, rgba(30, 44, 78, 0) 100%);
-  }
-  .cs-word { display: grid; margin: 0 0 8px; padding: 0 var(--gutter); gap: 0; }
-  .cs-word-en { font-size: 11.2vw; }
-  .cs-word-ko { font-size: var(--fs-lg); margin-top: 0.35em; justify-self: end; }
-  .cs-floor { display: none; }
-  .cs-lineup { position: relative; inset: auto; margin: 0; padding: 0 var(--gutter);
-    grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--sp-2); }
-  .cs-lineup .slot, .slot-link { height: auto; }
-  .slot.is-ready { grid-column: 1 / -1; margin-bottom: 18px; }
-  .slot.is-ready .slot-depth { height: min(70vw, 360px); margin: 0 4% 0 0; }
-  .slot-depth { height: 22vw; margin: 0 2%; }
-  .slot-label { height: auto; padding: 16px 0 0; }
-  .slot.is-ready .slot-label { padding-top: 22px; }
-  .slot.is-soon .slot-ko { display: none; }
-  .slot.is-soon .slot-abbr { font-size: var(--fs-md); }
-  .slot.is-soon .slot-status { margin-top: 2px; font-size: var(--fs-2xs); gap: 5px; }
-  .slot.is-ready .slot-abbr { font-size: var(--fs-2xl); }
+  .cv-hero { justify-content: flex-end; padding-top: var(--sp-9); min-height: max(520px, calc(100svh - var(--header-h, 60px))); }
+  .cv-wafer-wrap { --wafer: 118vw; right: -46vw; top: 28%; opacity: 0.8; }
+  .cv-search span { padding-right: var(--sp-2); }
+  .bx-cards { grid-template-columns: 1fr; }
+  .bx-card a { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: auto 1fr; gap: var(--sp-1) var(--sp-3); align-content: center; padding: var(--sp-3); }
+  .bx-prev { grid-row: 1 / span 2; align-self: center; margin: 0; }
+  .bx-title, .bx-desc { padding: 0; }
+  .bx-title { align-self: end; }
   .cover-sec { grid-template-columns: 1fr; grid-template-rows: none; padding-top: 64px; }
   .cover-sec.is-more { padding-top: 110px; }
   .cover-sec.is-about { padding-top: 180px; padding-bottom: 96px; }
@@ -3153,11 +3191,25 @@ main.cover { max-width: none; padding: 0; }
   .ix-desc { grid-column: 1 / -1; grid-row: 3; margin-top: 6px; }
   .ix-status { grid-column: 2; }
 }
+/* ---------- 휴대폰: 장비 카드 한 장씩 가로형(왼쪽 그림 · 오른쪽 글), 확대는 살짝만 ---------- */
+@media (max-width: 599px) {
+  .cv-gallery { padding-top: var(--sp-8); }
+  .eq-grid { grid-template-columns: 1fr; gap: var(--sp-3); }
+  .eq-card, .eq-card:nth-child(4) { grid-column: auto; --focus-scale: 1.03; }
+  .eq-link { flex-direction: row; background: linear-gradient(90deg, color-mix(in srgb, var(--t-low) 70%, var(--t-top)) 0%, var(--t-top) 46%); }
+  .eq-card .eq-link { transform-origin: 50% 50%; }
+  .eq-fig-wrap { flex: 0 0 40%; aspect-ratio: auto; min-height: calc(var(--sp-9) + var(--sp-7)); }
+  .eq-fig { inset: var(--sp-3) var(--sp-2); }
+  .eq-body { padding: var(--sp-3) var(--sp-4) var(--sp-4) var(--sp-2); }
+  .eq-abbr { font-size: var(--fs-xl); }
+  .eq-grid.has-focus .eq-link { transform: scale(0.98); }
+  .pc-skel li { --skel-h: var(--sp-9); }
+}
 
-/* ---------- 움직임 줄이기 · 정지 화면(?still=1): 깊이감 이동·물드는 전환 없음 ---------- */
+/* ---------- 움직임 줄이기: 반복 움직임·확대 없음 (js/home.js도 .cv-static을 붙이지만 스크립트 없이도 멈추게) ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .is-cover #site-header, .is-cover .logo, .is-cover .menu-btn span, .slot-depth, .slot-glow { transition: none; }
-  .slot-link:hover .slot-depth, .slot-link:focus-visible .slot-depth { transform: none; }
+  .is-cover #site-header, .is-cover .logo, .is-cover .menu-btn span { transition: none; }
+  .cv-wafer, .wf-hot, .st-layer, .cv-cue-line::after, .bxp-drift, .bxp-breathe, .bxp-fall { animation: none; }
 }
 
 /* =============================================================
@@ -3469,7 +3521,7 @@ body[data-equip="ald"] .wr-plasma-b { stop-color: var(--ald-film); }
 
 /* 가운데: 고정 그림 */
 .sx-stage-col, .sx-notes-col { align-self: stretch; }
-.sx-stage { position: sticky; top: calc(var(--header-h, 72px) + 16px); margin: 0; padding: 14px 16px 12px;
+.sx-stage { position: sticky; top: calc(var(--sticky-top) + 16px); margin: 0; padding: 14px 16px 12px;
   border: 1px solid rgba(244, 237, 224, 0.14); border-radius: var(--r-2xl); background: rgba(12, 21, 41, 0.42); }
 .sx-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-3); }
 .sx-where { min-width: 0; }
@@ -3507,7 +3559,7 @@ body[data-equip="ald"] .wr-plasma-b { stop-color: var(--ald-film); }
 .sx-cap-note { margin: 6px 0 0; line-height: 1.55; }
 
 /* 오른쪽: 사이드 노트 */
-.sx-notes { position: sticky; top: calc(var(--header-h, 72px) + 16px); padding-top: 28px; }
+.sx-notes { position: sticky; top: calc(var(--sticky-top) + 16px); padding-top: 28px; }
 
 /* 정지 화면: 단계마다 그림 + 글을 세로로 */
 .sx.is-still { grid-template-columns: minmax(0, 1fr); max-width: 760px; margin: 0 auto; }
@@ -3613,13 +3665,13 @@ body[data-equip="ald"] .wr-plasma-b { stop-color: var(--ald-film); }
 
 /* ---------- 정리 한 칸 ---------- */
 .sum-card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; margin: 1em 0 1.6em; padding: 18px; border: 1px solid var(--line); border-radius: var(--r-xl); background: color-mix(in srgb, var(--bg) 70%, var(--white)); }
-.sum-item { min-width: 0; scroll-margin-top: calc(var(--header-h, 72px) + 16px); }
+.sum-item { min-width: 0; scroll-margin-top: calc(var(--sticky-top) + 16px); }
 .sum-item.is-wide { grid-column: 1 / -1; }
 .sum-item h3 { margin: 0 0 6px; font-size: var(--fs-md); }
 .sum-item p, .sum-item li { font-size: var(--fs-sm); line-height: 1.7; }
 .sum-item ol { margin: 0 0 8px; padding-left: 1.3em; }
 .sum-item p { margin: 0 0 8px; }
-.sx-step { scroll-margin-top: calc(var(--header-h, 72px) + 16px); }
+.sx-step { scroll-margin-top: calc(var(--sticky-top) + 16px); }
 
 /* ---------- 좁은 화면 ---------- */
 @media (max-width: 1180px) {
@@ -3637,7 +3689,7 @@ body[data-equip="ald"] .wr-plasma-b { stop-color: var(--ald-film); }
 /* 휴대폰: 그림은 위에 고정, 단계 글은 아래, 메모는 접었다 펴기 */
 @media (max-width: 760px) {
   .sx { display: flex; flex-direction: column-reverse; }
-  .sx-stage-col { position: sticky; top: var(--header-h, 56px); z-index: var(--z-sticky); margin: 0 calc(-1 * var(--gutter)); padding: 6px var(--gutter) 8px;
+  .sx-stage-col { position: sticky; top: var(--sticky-top); z-index: var(--z-sticky); margin: 0 calc(-1 * var(--gutter)); padding: 6px var(--gutter) 8px;
     background: var(--navy-deep); box-shadow: 0 10px 24px rgba(6, 28, 50, 0.35); }
   .sx-stage { position: static; padding: 8px 10px; border-radius: var(--r-xl); }
   .sx-ch-box { width: 92px; }
@@ -4057,7 +4109,7 @@ body[data-equip="ald"] .wr-plasma-b { stop-color: var(--ald-film); }
 .tg-all-lede { max-width: 44em; margin: 0 0 18px; color: var(--on-navy-soft); }
 @media (max-width: 899px) {
   .tg-grid { grid-template-columns: minmax(0, 1fr); }
-  .tg-map { order: -1; position: sticky; top: calc(var(--header-h, 64px) + 6px); z-index: 2; padding: 8px 10px; background: rgba(12, 21, 41, 0.92); }
+  .tg-map { order: -1; position: sticky; top: calc(var(--sticky-top) + 6px); z-index: 2; padding: 8px 10px; background: rgba(12, 21, 41, 0.92); }
   .tg-cap { display: none; }
   .tg-hints, .tg-cands { grid-template-columns: minmax(0, 1fr); }
 }

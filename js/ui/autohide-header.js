@@ -33,6 +33,8 @@
     function update() {
       const hide = pastHead() && !hover && !peek && !pinned();
       header.classList.toggle("is-hdr-hidden", hide);
+      // 바가 숨으면 <html>에도 표시 → css/ui.css가 --sticky-top(고정 그림이 붙는 높이)을 0으로 부드럽게 줄임
+      document.documentElement.classList.toggle("hdr-hidden", hide);
     }
     // 잠시 뒤 다시 숨김 (마우스가 벗어난 순간 바로 숨으면 어지러우니)
     function later() { clearTimeout(timer); timer = setTimeout(update, HIDE_DELAY); }

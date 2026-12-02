@@ -448,6 +448,10 @@ html.is-still .ui-skel::after { animation: none; opacity: 0; }
 ::view-transition-old(root) { animation: ui-vt-out var(--dur-fast) var(--ease-exit) both; }
 ::view-transition-new(root) { animation: ui-vt-in var(--dur-slow) var(--ease-enter) both; }
 ::view-transition-group(site-header) { animation-duration: var(--dur-base); }
+/* 표지 장비 카드 → 장비 페이지: 누른 카드(equip-hero)가 장비 페이지 첫 무대 크기로 커짐 (공유 요소 전환)
+   이름은 js/home.js(누를 때 카드에) · js/main.js(도착한 장비 페이지 무대에)가 잠깐만 붙인다 */
+::view-transition-group(equip-hero) { animation-duration: var(--dur-slow); animation-timing-function: var(--ease-enter); }
+::view-transition-old(equip-hero), ::view-transition-new(equip-hero) { height: 100%; object-fit: cover; }
 @keyframes ui-vt-out { to { opacity: 0; } }
 @keyframes ui-vt-in { from { opacity: 0; transform: translateY(10px); } }
 
@@ -458,8 +462,15 @@ html.is-still .ui-skel::after { animation: none; opacity: 0; }
    · 터치 기기는 이 규칙이 적용되지 않아 항상 보임
    ============================================================= */
 :root { --hdr-slide: translate 0s; }   /* 기본(터치 기기): 움직임 없음 — 헤더 transition 목록에 같이 들어감 */
+/* 고정 그림(sticky)이 붙는 높이: 평소 = 헤더 높이(--header-h, js/sections.js가 잼), 헤더가 숨으면 0
+   · 그림 크기 계산(max-height)은 --header-h 그대로 써서, 헤더가 숨고 나와도 그림 크기는 안 바뀌고 위치만 올라감
+   · @property로 "길이"라고 알려 줘야 값이 부드럽게 바뀜(transition). 모르는 브라우저는 그냥 즉시 바뀜 */
+@property --sticky-top { syntax: "<length>"; inherits: true; initial-value: 72px; }
+:root { --sticky-top: var(--header-h, 72px); }
 @media (hover: hover) and (pointer: fine) {
   :root { --hdr-slide: translate var(--dur-slow) var(--ease-standard); }
   #site-header { transition: var(--hdr-slide); }
   #site-header.is-hdr-hidden { translate: 0 -100%; }
+  html { transition: --sticky-top var(--dur-slow) var(--ease-standard); }   /* 헤더와 같은 시간·곡선 */
+  html.hdr-hidden { --sticky-top: 0px; }
 }

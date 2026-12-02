@@ -18,8 +18,8 @@
 
 ## 폴더 구조
 ```
-index.html            표지 "LAYER BY LAYER · 증착 공정 노트": 검색창 + 장비 진열 무대 → 기초 → 장비사·실습 기록 → 사이트 소개
-js/home.js            표지 장비 진열(MENU_GROUPS로 자동)·마우스 깊이감·아래 목차 / data/lineup.js 준비 중 장비 단순 형태
+index.html            표지: 첫 화면(제목·검색 버튼·SVG 웨이퍼·막 단면) → 장비 갤러리 카드 5장 → 전공 기초 → 8대 공정(자리) → 장비사·실습 → 소개
+js/home.js            표지 카드(MENU_GROUPS로 자동)·호버 확대·공유 요소 전환·패럴랙스·아래 목차 / data/lineup.js 준비 중 장비 단순 형태
 css/tokens.css        ★ 디자인 토큰(값은 여기서만) · css/ui.css 공용 부품 모양 · css/style.css 페이지 스타일(앞의 둘을 @import)
 fonts/                Pretendard(한글) + IBM Plex Mono(영문 약어·번호) woff2 + 라이선스 — CDN 대신 직접 넣어 둠
 js/pages.js           ★ 전체 페이지 목록 — 목차·메뉴·검색이 모두 여기서 만들어짐
