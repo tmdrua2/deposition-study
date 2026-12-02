@@ -28,6 +28,17 @@
     : window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const mobile = () => window.matchMedia("(max-width: 899px)").matches;
 
+  // 성능(공용): el이 화면 밖이면 data-offscreen → 안의 CSS 반복 움직임이 멈춤(css/ui.css). onChange(보임 여부)는 선택
+  //   그림 칸·맨 아래 비교 그림처럼 계속 도는 애니메이션이 있는 칸에 씀
+  function pauseOffscreen(el, onChange) {
+    if (!el || !("IntersectionObserver" in window)) return;
+    new IntersectionObserver((en) => {
+      const on = en[en.length - 1].isIntersecting;
+      el.toggleAttribute("data-offscreen", !on);
+      if (onChange) onChange(on);
+    }).observe(el);
+  }
+
   // 단계 안 <details class="sx-note"> 메모를 오른쪽 사이드 노트 칸에 옮겨 담음
   function showNote(noteEl, step, b) {
     const det = $(".sx-note", step);
@@ -60,9 +71,8 @@
       if (want && !ticking) { gsap.ticker.add(tick); ticking = true; }
       else if (!want && ticking) { gsap.ticker.remove(tick); ticking = false; }
     }
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver((en) => { onScreen = en[en.length - 1].isIntersecting; sync(); }).observe($(".sx-stage", root) || root);
-    }
+    // 화면 밖이면: 시계(그림 다시 그리기)를 멈추고 + 칸 안 CSS 반복 움직임(계통도 흐름 점선 등)도 멈춤 (css/ui.css [data-offscreen])
+    pauseOffscreen($(".sx-stage", root) || root, (on) => { onScreen = on; sync(); });
     document.addEventListener("visibilitychange", sync);
 
     // ---- 단계 바꾸기 ----
@@ -108,5 +118,5 @@
     });
   }
 
-  window.SxEngine = { $, $$, isStill, mobile, story, still };
+  window.SxEngine = { $, $$, isStill, mobile, story, still, pauseOffscreen };
 })();

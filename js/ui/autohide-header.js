@@ -23,15 +23,20 @@
     let timer = 0;
 
     // 첫 화면(머리말 영역)을 지났는지: 화면 높이의 절반 이상 내려왔을 때
-    const pastHead = () => window.scrollY > Math.max(header.offsetHeight, window.innerHeight * 0.5);
+    //   성능: 헤더 높이는 미리 재 둠(창 크기가 바뀔 때만 다시) — 스크롤마다 offsetHeight를 읽으면 강제 레이아웃이 생김
+    let headH = header.offsetHeight;
+    const pastHead = () => window.scrollY > Math.max(headH, window.innerHeight * 0.5);
     // 항상 보여야 하는 상황: 바 안 초점 · 메뉴 · 팔레트
     const pinned = () =>
       header.contains(document.activeElement) && document.activeElement !== document.body ||
       document.body.classList.contains("menu-open") ||
       !!document.querySelector("dialog.ui-palette[open]");
 
+    let shown = null;     // 지금 상태 (바뀔 때만 class를 씀)
     function update() {
       const hide = pastHead() && !hover && !peek && !pinned();
+      if (hide === shown) return;
+      shown = hide;
       header.classList.toggle("is-hdr-hidden", hide);
       // 바가 숨으면 <html>에도 표시 → css/ui.css가 --sticky-top(고정 그림이 붙는 높이)을 0으로 부드럽게 줄임
       document.documentElement.classList.toggle("hdr-hidden", hide);
@@ -39,8 +44,10 @@
     // 잠시 뒤 다시 숨김 (마우스가 벗어난 순간 바로 숨으면 어지러우니)
     function later() { clearTimeout(timer); timer = setTimeout(update, HIDE_DELAY); }
 
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
+    // 스크롤: 한 프레임에 한 번만 판단
+    let raf = 0;
+    window.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); }, { passive: true });
+    window.addEventListener("resize", () => { headH = header.offsetHeight; update(); });
     document.addEventListener("mousemove", (e) => {
       const inZone = e.clientY <= ZONE;
       if (inZone === peek) return;
@@ -53,7 +60,11 @@
     header.addEventListener("focusin", () => { clearTimeout(timer); update(); });
     header.addEventListener("focusout", () => setTimeout(update, 0));   // 초점이 옮겨 간 뒤에 판단
     // 메뉴(body.menu-open)·팔레트(dialog open)가 열리고 닫히는 것을 지켜봄
-    new MutationObserver(update).observe(document.body, { attributes: true, attributeFilter: ["class", "open"], subtree: true });
+    //   성능: 예전에는 body 아래 모든 요소의 class를 지켜봐서, 시뮬레이션이 매 프레임 그림 속 class를 바꿀 때마다
+    //   update()가 돌았음(진공 페이지 스크롤 5초에 약 1.5초). → body 자신의 class + 문서 안 "open" 속성만 지켜봄
+    new MutationObserver(update).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    new MutationObserver((recs) => { if (recs.some((r) => r.target.localName === "dialog")) update(); })
+      .observe(document.body, { attributes: true, attributeFilter: ["open"], subtree: true });
     update();
     return true;
   }

@@ -37,6 +37,14 @@
     searchBtn.addEventListener("click", () => { if (window.Palette) Palette.open(); });
   }
 
+  // 성능: 첫 화면이 화면 밖으로 나가면 웨이퍼 회전·단면 쌓임·큐 반복 움직임을 멈춤 (css/ui.css [data-offscreen])
+  const heroSec = document.querySelector(".cv-hero");
+  if (heroSec && !STILL && "IntersectionObserver" in window) {
+    new IntersectionObserver((en) => {
+      heroSec.toggleAttribute("data-offscreen", !en[en.length - 1].isIntersecting);
+    }).observe(heroSec);
+  }
+
   // ---------- 장면 2: 장비 카드 ----------
   // 카드 글: 한글 이름 · 영문 이름 · 한 줄 설명 (설명은 각 장비 페이지 원리 요약, 수치 없음)
   const INFO = {
@@ -265,29 +273,112 @@
     f.scene.style.left = w / 2 - ((body[0] + body[2]) / 2 - vb[0]) * s + "px";
     f.scene.style.top = h - (body[3] - vb[1]) * s + "px";
   }
+  // ---------- 성능: 그린 장비 그림을 이미지 한 장으로 굳히기 (2026-12-02) ----------
+  //   IsoRender는 장비 하나에 SVG 요소를 1,000개 넘게 만든다(카드 5장이면 약 6,700개).
+  //   표지 카드 그림은 움직이지 않으므로, 한 번 그린 뒤 → 색·선 굵기(CSS 계산값)를 속성으로 박아 넣고
+  //   → 층(div > svg)들을 SVG 하나로 합쳐 → <img>로 바꾼다. 브라우저는 그림을 "사진 한 장"으로 다루게 되어
+  //   스크롤·호버 확대 때 수천 개 요소를 다시 그리지 않는다. (측정: 긴 작업 20 → 0, 레이어 합성 시간 약 1/4)
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const INHERIT = ["fill", "fill-opacity", "fill-rule", "stroke", "stroke-width", "stroke-opacity", "stroke-dasharray",
+    "stroke-dashoffset", "stroke-linecap", "stroke-linejoin", "stroke-miterlimit", "paint-order"];   // 부모에게 물려받는 속성
+  // visibility는 넣지 않음: 카드가 등장 애니메이션 전(visibility: hidden)일 때 굳히면 그림이 영영 숨겨지기 때문
+  const OWN = { opacity: "1", "mix-blend-mode": "normal", filter: "none" };                                       // 물려받지 않음 (기본값이면 생략)
+  // 1) 먼저 모든 요소의 계산값을 읽기만 함(out에 모음) → 2) 다 읽은 뒤 한꺼번에 씀
+  //    (읽는 중에 class를 지우면 자식의 선택자가 깨지고, 읽기·쓰기를 섞으면 매번 다시 계산해서 느림)
+  function bake(el, parentCs, out) {
+    const cs = getComputedStyle(el);
+    if (cs.display === "none") { out.push([el, null]); return; }
+    let css = "";
+    INHERIT.forEach((p) => { const v = cs.getPropertyValue(p); if (!parentCs || v !== parentCs[p]) css += p + ":" + v + ";"; });
+    Object.keys(OWN).forEach((p) => { const v = cs.getPropertyValue(p); if (v !== OWN[p]) css += p + ":" + v + ";"; });
+    if (el.localName === "stop") css += "stop-color:" + cs.stopColor + ";stop-opacity:" + cs.stopOpacity + ";";
+    out.push([el, css.replace(/url\("[^"#]*(#[^"]+)"\)/g, "url($1)")]);   // url(#id)는 파일 안 참조로
+    const mine = {};
+    INHERIT.forEach((p) => { mine[p] = cs.getPropertyValue(p); });
+    [...el.children].forEach((c) => bake(c, mine, out));
+  }
+  function applyBaked(out) {
+    out.forEach(([el, css]) => {
+      if (css === null) { el.remove(); return; }
+      el.removeAttribute("class");
+      if (css) el.setAttribute("style", css);
+    });
+  }
+  function toImage(f) {
+    const vb = f.info.viewBox;
+    const root = document.createElementNS(SVGNS, "svg");
+    root.setAttribute("xmlns", SVGNS);
+    root.setAttribute("viewBox", vb.join(" "));
+    // 층 순서 = 화면에 겹치는 순서 (z-index, 같으면 문서 순서)
+    const layers = [...f.scene.children].filter((d) => d.classList.contains("iso-layer"))
+      .map((d, i) => ({ d: d, i: i, z: parseFloat(d.style.zIndex) || 0 }))
+      .sort((a, b) => a.z - b.z || a.i - b.i);
+    const pct = (v) => (parseFloat(v) || 0) / 100;
+    const out = [];
+    layers.forEach(({ d }) => { const svg = d.querySelector("svg"); if (svg) bake(svg, null, out); });
+    applyBaked(out);
+    layers.forEach(({ d }) => {
+      const svg = d.querySelector("svg");
+      if (!svg) return;
+      const floor = d.classList.contains("iso-layer-floor");
+      svg.setAttribute("x", floor ? vb[0] : vb[0] + pct(d.style.left) * vb[2]);
+      svg.setAttribute("y", floor ? vb[1] : vb[1] + pct(d.style.top) * vb[3]);
+      svg.setAttribute("width", floor ? vb[2] : pct(d.style.width) * vb[2]);
+      svg.setAttribute("height", floor ? vb[3] : pct(d.style.height) * vb[3]);
+      svg.setAttribute("overflow", "visible");
+      root.appendChild(svg);
+    });
+    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(root)], { type: "image/svg+xml" }));
+    const img = new Image();
+    img.className = "lineup-img";
+    img.alt = "";
+    img.decoding = "async";
+    img.src = url;
+    const swap = () => { f.scene.replaceChildren(img); };
+    return (img.decode ? img.decode() : Promise.resolve()).then(swap, swap);   // 이미지가 준비된 뒤 바꿔서 깜빡임 없음
+  }
+  // 한 장씩 쉬어 가며 굳힘 → 긴 작업 하나로 몰리지 않게
+  const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 800 }) : setTimeout(fn, 30));
+  function bakeAll(list) {
+    if (!list.length) return;
+    idle(() => {
+      const f = list.shift();
+      try { toImage(f).finally(() => bakeAll(list)); }
+      catch (err) { console.warn("장비 그림을 이미지로 바꾸지 못해 SVG 그대로 둡니다:", err); bakeAll(list); }
+    });
+  }
+
   function drawFigs() {
     if (!window.IsoRender) return;
     const ro = window.ResizeObserver ? new ResizeObserver((list) => list.forEach((en) => {
       const f = figs.find((x) => x.box === en.target);
       if (f) fit(f);
     })) : null;
-    document.querySelectorAll(".eq-fig[data-equip]").forEach((box) => {
-      box.classList.remove("ui-skel");
-      const eq = dataOf(box.dataset.equip);
-      if (!eq) return;
-      const scene = document.createElement("div");
-      scene.className = "lineup-scene";
-      box.appendChild(scene);
-      try {
-        const f = { box: box, scene: scene, info: IsoRender.render(scene, eq, window.EQUIPMENT_PLATFORMS) };
-        figs.push(f);
-        fit(f);
-        if (ro) ro.observe(box);
-      } catch (err) {
-        scene.remove();      // 그림이 실패해도 이름·링크는 그대로
-        console.warn("표지 장비 그림을 그리지 못했습니다:", box.dataset.equip, err);
-      }
-    });
+    const boxes = [...document.querySelectorAll(".eq-fig[data-equip]")];
+    // 장비 하나씩 쉬어 가며 그림 (그리기 → 이미지로 굳히기)
+    (function next() {
+      const box = boxes.shift();
+      if (!box) { bakeAll(figs.slice()); return; }
+      idle(() => {
+        box.classList.remove("ui-skel");
+        const eq = dataOf(box.dataset.equip);
+        if (eq) {
+          const scene = document.createElement("div");
+          scene.className = "lineup-scene";
+          box.appendChild(scene);
+          try {
+            const f = { box: box, scene: scene, info: IsoRender.render(scene, eq, window.EQUIPMENT_PLATFORMS) };
+            figs.push(f);
+            fit(f);
+            if (ro) ro.observe(box);
+          } catch (err) {
+            scene.remove();      // 그림이 실패해도 이름·링크는 그대로
+            console.warn("표지 장비 그림을 그리지 못했습니다:", box.dataset.equip, err);
+          }
+        }
+        next();
+      });
+    })();
   }
   const FIG_SCRIPTS = ["data/platform.js", "data/pecvd.js", "data/ald.js", "data/lineup.js", "js/explode/render-iso.js"].map((s) => ROOT + s);
 

@@ -195,7 +195,10 @@
     </svg>`;
   }
   function setupDual(root) {
-    root.querySelectorAll("[data-hd]").forEach((box) => { box.innerHTML = dualSvg(box.dataset.hd); });
+    root.querySelectorAll("[data-hd]").forEach((box) => {
+      box.innerHTML = dualSvg(box.dataset.hd);
+      if (window.SxEngine && SxEngine.pauseOffscreen) SxEngine.pauseOffscreen(box);   // 성능: 화면 밖이면 이온 화살표·맥박 멈춤
+    });
     const still = window.SxEngine ? SxEngine.isStill() : true;
     if (still) root.classList.add("is-still");
   }

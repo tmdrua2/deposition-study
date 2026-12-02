@@ -261,22 +261,28 @@
     return el;
   }
 
+  // 성능(2026-12-02): 값이 바뀐 속성만 씀. 같은 값을 다시 써도 브라우저는 스타일·SVG 레이아웃을 다시 계산하기 때문
+  //   (측정: 표면 칸 수백 개를 매 프레임 다시 쓰고 있었음 — 대부분은 그 단계 동안 그대로인 칸)
+  function set(n, k, v) {
+    const m = n._sxA || (n._sxA = {});
+    if (m[k] !== v) { m[k] = v; n.setAttribute(k, v); }
+  }
   function apply(el, o) {
     const put = (nodes, arr) => arr.forEach((v, n) => {
       const c = nodes[n];
-      c.setAttribute("transform", `translate(${f1(v[0])} ${f1(v[1])}) scale(${v[3].toFixed(2)})`);
-      c.setAttribute("opacity", v[2].toFixed(2));
+      set(c, "transform", `translate(${f1(v[0])} ${f1(v[1])}) scale(${v[3].toFixed(2)})`);
+      set(c, "opacity", v[2].toFixed(2));
     });
     ["P", "E", "R", "RE", "B", "U", "G"].forEach((k) => put(el[k], o[k]));
     o.cells.forEach((v, n) => {
       const r = el.cells[n];
-      r.setAttribute("x", f1(v[0])); r.setAttribute("y", f1(v[1]));
-      r.setAttribute("width", f1(v[2])); r.setAttribute("height", f1(Math.max(0, v[3])));
-      r.setAttribute("opacity", v[4].toFixed(2));
+      set(r, "x", f1(v[0])); set(r, "y", f1(v[1]));
+      set(r, "width", f1(v[2])); set(r, "height", f1(Math.max(0, v[3])));
+      set(r, "opacity", v[4].toFixed(2));
     });
     o.sites.forEach((v, n) => {
       const s = el.sites[n];
-      s.setAttribute("cx", f1(v[0])); s.setAttribute("cy", f1(v[1])); s.setAttribute("opacity", v[2].toFixed(2));
+      set(s, "cx", f1(v[0])); set(s, "cy", f1(v[1])); set(s, "opacity", v[2].toFixed(2));
     });
   }
 

@@ -27,10 +27,9 @@ js/main.js            공통 동작: 헤더 메뉴, 목차, 검색, 페이지 �
 js/motion-pref.js     정지 화면 판정(움직임 줄이기·데이터 절약·저사양) — 공정 모션·장비 무대가 함께 씀
 js/ui/                공용 부품(main.js가 모든 페이지에 자동) + trouble-page.js(문제와 점검 공용, 데이터: js/sim/<장비>-trouble-sx.js)
 js/sim/               공정 모션: sim-core.js(캔버스 공용) + 공정별 장면(pvd.js 등) + sx-engine.js(스크롤 단계 공용) + 페이지별 *-sx.js
-                      (scrolly.js·pecvd-recipe.js는 2026-12-01부터 쓰는 페이지 없음)
 js/figs/              하위 페이지 인터랙티브 그림: hardware-map.js(계통도) · wafer-route.js(웨이퍼 경로) · param-lab.js
                       collect.js(패널·페이지의 질문·출처·[검증 필요] 모으기) → iv-cards.js(카드 표준) · sources-index.js
-                      (trouble-flow.js·interview-practice.js는 2026-12-01부터 쓰는 페이지 없음)
+                      (쓰는 페이지 없음: sim/scrolly.js·pecvd-recipe.js, figs/trouble-flow.js·interview-practice.js)
 tools/collect-pages.js  (선택 도우미) HTML 글의 출처·[검증 필요]를 data/pecvd-pages.js로 뽑음 — 페이지 글을 고친 뒤 `node tools/collect-pages.js`
 js/explode/           장비 분해 연출: render-iso.js(그리기) · callouts.js(이름표) · stage.js(스크롤) · panel.js(부품 패널)
 data/                 장비 데이터: platform.js(공통 플랫폼) · pecvd.js · ald.js · pecvd-pages.js(자동 생성, 직접 고치지 않음)
@@ -82,6 +81,10 @@ lab/index.html        내 실습 기록
 | 자동 숨김 헤더 `autohide-header.js` | 마우스 기기만: 첫 화면 뒤 스크롤하면 상단 바가 위로 숨고, 마우스를 맨 위(24px)에 두면 내려옴. Tab 초점·메뉴·팔레트 열림이면 항상 보임. 터치 기기는 항상 보임. 시간·곡선은 모션 토큰(`--hdr-slide`) |
 
 - **새 페이지·표지 개편·8대 공정 페이지는 반드시 이 토큰과 부품을 쓴다.** 같은 일을 하는 새 모양을 만들지 말고, 필요하면 부품을 고쳐 모두 같이 쓴다
+- **성능 규칙** (2026-12-02 측정 기반): ① 움직이지 않는 큰 SVG(장비 그림 등)는 그린 뒤 `<img>` 한 장으로 굳힌다(표지 `home.js` `toImage`)
+  ② 움직임은 transform·opacity만, `will-change`는 움직이는 동안만 ③ 계속 도는 그림·CSS 반복은 화면 밖이면 멈춤: `SxEngine.pauseOffscreen(el)` → `[data-offscreen]`
+  ④ 스크롤·매 프레임 코드에서 레이아웃 읽기(offsetHeight·getBoundingClientRect·여러 요소 위치) 금지 — 미리 재 두거나 스크롤이 멈춘 뒤, 넓은 범위 MutationObserver 금지
+  ⑤ 매 프레임 SVG 속성은 바뀐 값만 쓴다 ⑥ 아래쪽 큰 구역은 `content-visibility: auto` + `contain-intrinsic-size` ⑦ 캔버스 배율 상한 2 ⑧ filter·backdrop-filter는 움직이는 요소에 쓰지 않는다
 
 ## 장비 페이지 틀 (모든 장비 페이지는 반드시 이 순서)
 1. **원리** (`#principle`)
@@ -194,6 +197,4 @@ PECVD는 본문을 **섹션 카드 7개 + 하위 페이지**(`equipment/pecvd/<i
 - 사용자가 여러 수정을 한 메시지로 보내면 **한 번에** 처리한다.
 - 결과가 많이 어긋나면 조금씩 고치기보다 **되돌리고 다시 하자고** 제안한다.
 - `CLAUDE.md`는 **200줄 이하**로 짧게 유지한다.
-
-## 확인 방법
-- `index.html`을 브라우저로 열어 목차 링크, 검색, 각 페이지의 헤더 메뉴가 동작하는지 본다.
+- 확인: `index.html`을 브라우저로 열어 목차 링크, 검색, 각 페이지의 헤더 메뉴가 동작하는지 본다.

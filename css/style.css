@@ -3035,6 +3035,7 @@ main.cover { max-width: none; padding: 0; }
 .eq-fig { position: absolute; inset: var(--sp-5) var(--sp-4) var(--sp-2); display: block; }
 .eq-fig.ui-skel { --skel-h: 0px; border-radius: var(--r-lg); }
 .lineup-scene { position: absolute; pointer-events: none; }
+.lineup-img { display: block; width: 100%; height: 100%; }   /* js/home.js가 그린 그림을 이미지 한 장으로 굳힌 것 */
 .eq-body { display: grid; gap: var(--sp-1); align-content: start; flex: 1; padding: var(--sp-3) var(--sp-4) var(--sp-5); }
 .eq-abbr { font-family: var(--font-mono); font-size: var(--fs-2xl); font-weight: var(--fw-medium); line-height: var(--lh-tight); }
 .eq-ko { font-size: var(--fs-sm); font-weight: var(--fw-semibold); line-height: var(--lh-snug); }
@@ -3053,7 +3054,8 @@ main.cover { max-width: none; padding: 0; }
 
 /* ---------- 장면 3: 포커스 모드 (움직임 켜짐일 때만, js/home.js가 .is-motion·.has-focus·.is-focus를 붙임) ----------
    슬로모션(--dur-slowmo)으로: 고른 카드는 커지고 나머지는 흐려지며 뒤로 물러남. transform·opacity만 바뀜 */
-.eq-grid.is-motion .eq-link { will-change: transform, opacity; }
+/* will-change는 움직일 때만: 마우스가 갤러리 안에 있거나(0.3초 뒤 확대 시작 → 그 사이 층 준비) 확대 중일 때 */
+.eq-grid.is-motion:hover .eq-link, .eq-grid.is-motion.has-focus .eq-link { will-change: transform, opacity; }
 .eq-grid.has-focus .eq-link { opacity: 0.38; transform: scale(0.94); box-shadow: var(--card-shadow-1); }
 .eq-grid.has-focus .eq-card.is-focus { position: relative; z-index: 2; }
 .eq-grid.has-focus .eq-card.is-focus .eq-link { opacity: 1; transform: scale(var(--focus-scale)); box-shadow: var(--card-shadow-3); border-color: var(--card-border-accent); }
@@ -3108,6 +3110,11 @@ main.cover { max-width: none; padding: 0; }
 /* ---------- 정지 화면(움직임 줄이기·?still=1·데이터 절약 → body.cv-static): 반복 움직임 없음, 단면은 다 쌓인 모습 ---------- */
 .cv-static .cv-wafer, .cv-static .wf-hot, .cv-static .st-layer, .cv-static .cv-cue-line::after, .cv-static .bxp-drift, .cv-static .bxp-breathe, .cv-static .bxp-fall { animation: none; }
 .cv-static .cv-hero-text, .cv-static .cv-wafer-wrap, .cv-static .cv-stack, .cv-static .eq-link { will-change: auto; }
+
+/* ---------- 성능 (2026-12-02) ----------
+   · 첫 화면을 지나면(js/home.js가 data-offscreen) 웨이퍼·단면·큐 반복 움직임을 멈춤 — 멈춤 규칙은 css/ui.css [data-offscreen]
+   · 아래쪽 구역은 화면에 가까워질 때만 그림(content-visibility). 높이 자리는 contain-intrinsic-size로 잡아 스크롤바가 튀지 않음 */
+.cv-basics, .cv-process, .cover-sec { content-visibility: auto; contain-intrinsic-size: auto 640px; }
 
 /* ---------- 아래로 이어지는 목차: 기초(표지 바탕) → 장비사·실습 기록(따뜻한 모래색) → 사이트 소개(남색 + 코랄 빛 + 골유리)
    섹션마다 위쪽이 앞 섹션 색에서 시작해 서서히 바뀜 → 경계선 없이 한 면처럼 이어짐 ---------- */

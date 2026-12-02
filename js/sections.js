@@ -192,6 +192,8 @@
   // 7칸 탭의 글자 줄들: 번호 줄과 이름 줄은 높이가 달라 뒤 배경 밝기가 다를 수 있음 → 줄마다 따로 색을 고름
   const tabSpans = rail ? [...rail.querySelectorAll(".sec-rail-no, .sec-rail-name")] : [];
   let F = 300, vw = innerWidth, vh = innerHeight, heroBottom = 0, hdrH = 72, fadeMids = [], tabBoxes = [];
+  // 성능(2026-12-02): 머리말을 완전히 지난 뒤(pastHero)에는 더 내려가도 값이 같으므로 update()가 계산을 건너뜀
+  let pastHero = false;
   function measure() {
     const sy = window.scrollY;
     vw = document.documentElement.clientWidth;
@@ -210,7 +212,7 @@
     });
     fades.forEach((el) => { el.style.transform = ""; });
     fadeMids = fades.map((el) => { const r = el.getBoundingClientRect(); return r.top + sy + r.height / 2; });
-    lastHdr = ""; tabKeys = []; lastLine = "";
+    lastHdr = ""; tabKeys = []; lastLine = ""; pastHero = false;
     update();
   }
 
@@ -218,6 +220,7 @@
   function update() {
     const s = Math.max(0, window.scrollY);
     const solid = heroBottom - s * (1 + RISE);           // 화면에서 크림이 다 찬 줄
+    if (pastHero && solid < -vh) return;
     const edge = solid - F;                               // 번짐이 시작되는 줄
     cover.style.transform = `translate3d(0,${Math.max(edge, -F).toFixed(1)}px,0)`;
     cover.style.setProperty("--sky-reed", clamp01(solid / (vh * 0.9)).toFixed(3));
@@ -270,12 +273,15 @@
     }
 
     // 큰 제목·설명: 크림이 다가오면 올라가며 사라짐
+    let gone = true;
     fades.forEach((el, i) => {
       const t = clamp01(tAt(fadeMids[i] - s) / TITLE_GONE);
+      if (t < 1) gone = false;
       el.style.opacity = (1 - t).toFixed(3);
       el.style.transform = t > 0 ? `translate3d(0,${(-t * 18).toFixed(1)}px,0)` : "";
       el.style.visibility = t >= 1 ? "hidden" : "";   // 다 사라진 링크는 Tab 이동에서도 빠짐
     });
+    pastHero = gone && solid < -vh;     // 머리말을 완전히 지나 크림이 다 찼고 제목도 다 사라짐
   }
 
   let ticking = false;

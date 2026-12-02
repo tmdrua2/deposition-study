@@ -56,6 +56,10 @@
 @media (prefers-reduced-motion: reduce) { .ui-skel::after { animation: none; opacity: 0; } }
 html.is-still .ui-skel::after { animation: none; opacity: 0; }
 
+/* 화면 밖 멈춤 (성능, 공용): JS가 IntersectionObserver로 data-offscreen을 붙이면 안의 CSS 반복 움직임이 모두 멈춤
+   — js/sim/sx-engine.js(시뮬레이션 칸)·js/home.js(표지 첫 화면)가 씀. 다시 보이면 멈춘 자리에서 이어서 움직임 */
+[data-offscreen], [data-offscreen] *, [data-offscreen] *::before, [data-offscreen] *::after { animation-play-state: paused !important; }
+
 /* =============================================================
    2) 브레드크럼 (js/ui/breadcrumb.js)
    ============================================================= */

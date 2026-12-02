@@ -385,20 +385,26 @@ function setupToTop() {
   // 버튼 바로 밑에 누를 수 있는 것(버튼·링크·입력칸)이 겹쳐 있으면 잠깐 숨김
   //   (휴대폰에서 면접 연습 카드의 "다시 볼 것"·"다음" 버튼 끝을 가리던 문제)
   const TAPPABLE = "main a, main button, main input, main select, main summary, main label";
+  //   성능(2026-12-02): 예전에는 스크롤 프레임마다 본문의 모든 링크·버튼 위치를 쟀음(링크 많은 페이지일수록 느림)
+  //   → 버튼 자리(+여백 8px)의 가운데·모서리·변 가운데 아홉 점에서 "그 아래 무엇이 있나"만 브라우저에게 물어봄
   const coversSomething = () => {
     const b = btn.getBoundingClientRect();
-    const pad = 8;
-    const box = { l: b.left - pad, r: b.right + pad, t: b.top - pad, b: b.bottom + pad };
-    return [...document.querySelectorAll(TAPPABLE)].some((el) => {
-      const r = el.getBoundingClientRect();
-      return r.width > 0 && r.right > box.l && r.left < box.r && r.bottom > box.t && r.top < box.b;
-    });
+    if (!b.width) return false;
+    const pad = 8, xs = [b.left - pad, (b.left + b.right) / 2, b.right + pad], ys = [b.top - pad, (b.top + b.bottom) / 2, b.bottom + pad];
+    return xs.some((x) => ys.some((y) => document.elementsFromPoint(x, y)
+      .some((el) => el !== btn && !btn.contains(el) && el.closest(TAPPABLE))));
   };
-  let raf = 0;
+  //   겹침 검사도 비싸서 스크롤이 멈춘 뒤(0.12초) 한 번만. 스크롤 중에는 "숨겨야 할 때"만 바로 숨김
+  let raf = 0, settle = 0;
   const update = () => {
-    cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(() =>
-      btn.classList.toggle("is-shown", window.scrollY > 400 && !stageFills() && !coversSomething()));
+    if (raf) return;      // 한 프레임에 한 번
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const want = window.scrollY > 400 && !stageFills();
+      if (!want) btn.classList.remove("is-shown");
+      clearTimeout(settle);
+      if (want) settle = setTimeout(() => btn.classList.toggle("is-shown", !coversSomething()), 120);
+    });
   };
   window.addEventListener("scroll", update, { passive: true });
   window.addEventListener("resize", update);

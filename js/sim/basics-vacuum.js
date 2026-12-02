@@ -66,7 +66,16 @@
     p.rot.setAttribute("transform", `translate(${p.cx} ${p.cy}) rotate(${on ? (t * 540) % 360 : 0})`);
     p.rot.classList.toggle("is-on", !!on);
   }
-  const show = (c, x, y, op) => { c.setAttribute("cx", x.toFixed(1)); c.setAttribute("cy", y.toFixed(1)); c.style.opacity = op; };
+  // 성능(2026-12-02): 바뀐 값만 씀 (같은 값을 다시 써도 브라우저가 다시 계산함). 안 보이는(투명) 분자는 위치를 옮기지 않음
+  const show = (c, x, y, op) => {
+    const m = c._sxA || (c._sxA = {});
+    const o = String(op);
+    if (m.o !== o) { m.o = o; c.style.opacity = o; }
+    if (o === "0") return;
+    const cx = x.toFixed(1), cy = y.toFixed(1);
+    if (m.x !== cx) { m.x = cx; c.setAttribute("cx", cx); }
+    if (m.y !== cy) { m.y = cy; c.setAttribute("cy", cy); }
+  };
 
   // ---------- 스크롤 단계 장면 ----------
   function make(box) {
@@ -148,7 +157,7 @@
           // 원료 입자: 0.16초마다 하나, 1.5초 동안 내려감. 압력 높으면 이리저리 꺾이고 일부는 옆으로 빠짐
           deps.forEach((c, j) => {
             const born = j * 0.16, age = tt - born, P = depPlan[j];
-            if (age < 0 || age > 1.5) { c.style.opacity = 0; return; }
+            if (age < 0 || age > 1.5) { show(c, 0, 0, 0); return; }   // show()로 숨겨야 바뀐 값 기억(캐시)이 맞음
             const u = age / 1.5;
             let x = P.x0;
             if (hi) {
