@@ -18,7 +18,9 @@
 ## 완료 — PECVD·ALD 하위 페이지 14개 모두 형식 표준 (2026-12-01)
 
 ## 다음 할 일
-- 다음: **PVD 2부 — 공정변수 · 문제와 점검 · 면접 질문 · 출처** (+ 실습 기록은 `lab/index.html`에 PVD 칸으로)
+- 다음: **PVD 2부: 공정변수(실습 기록 포함), 문제와 점검, 면접 질문, 출처**
+  - 메모: 공정 흐름의 Ti/TiN 라이너 [검증 필요]는 교과서 내용이라 표시 빼기
+  - 메모: 실습 자료는 `docs/practicum/`에 있을 때만 사용, 없으면 비워 두기
   - 하위 페이지 4개(`equipment/pvd/parameters·troubleshooting·interview·sources.html`), 문제·점검은 공용 `js/ui/trouble-page.js` + `js/sim/pvd-trouble-sx.js`(데이터만)
   - `data/pvd.js` 부품마다 params·issues·pm·interview 칸 채우기 → 다 되면 `js/pages.js` EQUIP_SECTIONS.pvd `ready: true`, `js/main.js` PVD `partLabel` 지우기(저절로 "완성")
 
