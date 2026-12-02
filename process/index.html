@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#EDEFF1">
+  <title>반도체 8대 공정 | LAYER BY LAYER · 증착 공정 노트</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/process.css">  <!-- 이 페이지 전용 모양 (값은 tokens.css의 변수만 씀) -->
+</head>
+<!-- 반도체 8대 공정 한 페이지 요약 (2026-12-02)
+     ① 스크롤 단계 체험 [data-sx]: 위 스텝퍼(1~8) · 왼쪽 단계 카드 · 가운데 고정 웨이퍼 단면(앞 단계 결과가 남아 쌓임) · 오른쪽 사이드 노트
+        5단계(증착·이온주입) 카드가 켜지면 스포트라이트: 나머지 화면을 덮개로 살짝 어둡게 (filter 안 씀)
+     ② 증착의 역할: 완성된 칩 단면에서 증착으로 만든 층만 하나씩 켜짐 + 핵심 메시지 3줄 + 방식 비교 카드
+     ③ 한눈에 보기 요약판
+     동작: js/sim/process-sx.js (gsap → ScrollTrigger → sx-engine 다음에 지연 로딩). 움직임 줄이기·?still=1 → 단계마다 정지 그림 -->
+<body data-root="../" class="pr-page">
+  <header id="site-header"></header>
+
+  <main class="pr" data-surface="fab">
+    <!-- page-head: 브레드크럼(js/ui/breadcrumb.js)이 이 안 맨 앞에 들어옴 -->
+    <section class="pr-hero page-head">
+      <h1 class="pr-title"><span class="pr-title-ko">반도체 8대 공정</span> <span class="pr-title-en">Eight Major Processes</span></h1>
+      <p class="pr-lede">맨 아래 그림의 웨이퍼 단면이 단계마다 한 겹씩 바뀝니다. 스크롤을 내리며 칩이 만들어지는 순서를 따라가고, 그중 증착이 어디서 무엇을 만드는지 확인하세요.</p>
+    </section>
+
+    <!-- ① 스크롤 단계 체험 — 스크립트는 이 띠가 화면에 가까워지면 순서대로 불러옴(js/ui/lazy.js) -->
+    <section class="pr-band" aria-labelledby="steps"
+      data-lazy-scripts="../vendor/gsap/gsap.min.js ../vendor/gsap/ScrollTrigger.min.js ../js/sim/sx-engine.js ../js/sim/process-sx.js">
+      <h2 id="steps" class="pr-visually-hidden">스크롤로 보는 8단계</h2>
+      <div class="pr-scrim" aria-hidden="true"></div>
+
+      <div class="pr-sx" data-sx>
+        <!-- 위쪽 스텝퍼: 지금 단계 표시 + 누르면 그 단계로 이동 (li의 is-on·is-done은 sx-engine이 붙임) -->
+        <nav class="pr-stepper" aria-label="8단계 바로 가기">
+          <ol data-sx-dots>
+            <li><button type="button" data-go="0"><b>1</b><span>웨이퍼</span></button></li>
+            <li><button type="button" data-go="1"><b>2</b><span>산화</span></button></li>
+            <li><button type="button" data-go="2"><b>3</b><span>포토</span></button></li>
+            <li><button type="button" data-go="3"><b>4</b><span>식각</span></button></li>
+            <li class="is-dep"><button type="button" data-go="4"><b>5</b><span>증착·이온주입</span></button></li>
+            <li><button type="button" data-go="5"><b>6</b><span>금속 배선</span></button></li>
+            <li><button type="button" data-go="6"><b>7</b><span>EDS</span></button></li>
+            <li><button type="button" data-go="7"><b>8</b><span>패키징</span></button></li>
+          </ol>
+        </nav>
+
+        <div class="pr-grid">
+        <!-- 가운데: 고정 웨이퍼 단면 (js/sim/process-sx.js가 그림) -->
+        <div class="pr-fig-col">
+          <figure class="pr-fig">
+            <p class="pr-fig-name" data-sx-name aria-live="polite"></p>
+            <div class="pr-svg" data-sx-svg></div>
+            <p class="pr-fig-desc" data-sx-desc></p>
+            <figcaption class="pr-legend">
+              <span><i class="k-dep"></i>증착으로 만든 막</span>
+              <span><i class="k-ox"></i>산화막</span>
+              <span><i class="k-res"></i>감광액</span>
+              <span><i class="k-dop"></i>이온주입한 곳</span>
+              <span><i class="k-met"></i>금속</span>
+              <span class="pr-legend-note">개념도: 두께·크기는 실제 비율이 아닙니다.</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <!-- 왼쪽: 단계 카드. 카드마다 한 줄 원리 · 대표 장비 · 이것만 기억하기 + 접는 메모(넓은 화면은 오른쪽 사이드 노트로) -->
+        <div class="pr-steps">
+          <article class="pr-step" data-beat="0" id="step-1">
+            <p class="pr-no"><b>1</b> / 8 <span>Wafer</span></p>
+            <h3>웨이퍼 제조</h3>
+            <p>아주 순수한 실리콘 덩어리(잉곳)를 얇게 잘라 거울처럼 연마한 원판이 모든 공정의 바탕이 됩니다.</p>
+            <p class="pr-tools"><span>대표 장비</span><em>단결정 성장로</em><em>연마 장비</em></p>
+            <p class="pr-key"><span>이것만 기억하기</span>모든 층은 평평하고 깨끗한 웨이퍼 위에 쌓인다.</p>
+            <details class="sx-note"><summary>메모: 왜 거울처럼 연마하나</summary><div class="sx-note-body">
+              <p>표면이 울퉁불퉁하면 그 위에 쌓는 막과 새기는 무늬가 모두 흐트러집니다. 그래서 웨이퍼 표면은 매우 평평하고 깨끗해야 합니다.</p>
+            </div></details>
+          </article>
+
+          <article class="pr-step" data-beat="1" id="step-2">
+            <p class="pr-no"><b>2</b> / 8 <span>Oxidation</span></p>
+            <h3>산화</h3>
+            <p>웨이퍼를 높은 온도에서 산소나 수증기와 만나게 해 표면에 얇은 산화막(SiO<sub>2</sub>, 전기를 막는 유리 같은 막)을 키웁니다.</p>
+            <p class="pr-tools"><span>대표 장비</span><em>확산로(퍼니스)</em></p>
+            <p class="pr-key"><span>이것만 기억하기</span>산화막은 실리콘이 변해서 "자라는" 막, 증착막은 위에 "얹는" 막.</p>
+            <details class="sx-note"><summary>메모: 산화와 증착의 차이</summary><div class="sx-note-body">
+              <p>열산화는 웨이퍼의 실리콘 자체가 산소와 반응해 막이 되므로 실리콘 위에서만 생깁니다. 증착은 바깥에서 재료를 가져와 얹으므로 어떤 표면 위에도 막을 만들 수 있습니다.</p>
+              <p>산화막은 전기를 막는 절연막이자, 다음 공정에서 표면을 지키는 보호막으로 쓰입니다.</p>
+            </div></details>
+          </article>
+
+          <article class="pr-step" data-beat="2" id="step-3">
+            <p class="pr-no"><b>3</b> / 8 <span>Photolithography</span></p>
+            <h3>포토</h3>
+            <p>빛에 반응하는 감광액을 바르고, 회로 무늬가 그려진 마스크를 통해 빛을 쬐어 무늬를 옮깁니다. 현상하면 빛 받은 부분이 녹아 나갑니다.</p>
+            <p class="pr-tools"><span>대표 장비</span><em>노광기</em><em>도포·현상 장비(트랙)</em></p>
+            <p class="pr-key"><span>이것만 기억하기</span>포토는 무늬를 "그리는" 단계. 아직 깎지는 않는다.</p>
+            <details class="sx-note"><summary>메모: 빛 받은 곳이 녹는 경우</summary><div class="sx-note-body">
+              <p>그림은 빛 받은 곳이 녹아 나가는 감광액(양성 감광액)입니다. 반대로 빛 받은 곳이 남는 감광액(음성)도 있습니다.</p>
+            </div></details>
+          </article>
+
+          <article class="pr-step" data-beat="3" id="step-4">
+            <p class="pr-no"><b>4</b> / 8 <span>Etching</span></p>
+            <h3>식각</h3>
+            <p>감광액이 덮지 않은 부분만 깎아 무늬를 아래 막에 새깁니다. 다 깎으면 남은 감광액은 벗겨 냅니다.</p>
+            <p class="pr-tools"><span>대표 장비</span><em>식각 장비</em></p>
+            <p class="pr-key"><span>이것만 기억하기</span>포토가 그린 무늬를 실제로 새기는 짝꿍.</p>
+            <details class="sx-note"><summary>메모: 건식과 습식</summary><div class="sx-note-body">
+              <p><a href="../basics/plasma.html">플라즈마</a>로 만든 이온·라디칼로 깎는 건식 식각과, 약액으로 녹이는 습식 식각이 있습니다. 미세한 무늬는 주로 건식으로 곧게 깎습니다 <span class="verify-tag">검증 필요</span>.</p>
+            </div></details>
+          </article>
+
+          <article class="pr-step is-dep" data-beat="4" id="step-5">
+            <p class="pr-no"><b>5</b> / 8 <span>Deposition &amp; Ion Implantation</span></p>
+            <h3>증착 · 이온주입</h3>
+            <p><strong>증착</strong>은 기체 원료나 금속 원자로 웨이퍼 위에 얇은 막을 얹습니다. <strong>이온주입</strong>은 불순물 이온을 빠르게 쏘아 실리콘의 전기 성질을 바꿉니다.</p>
+            <p class="pr-tools"><span>대표 장비</span><em>CVD</em><em>ALD</em><em>PVD</em><em>이온주입기</em></p>
+            <p class="pr-key"><span>이것만 기억하기</span>칩을 이루는 층 대부분은 증착으로 만든다.</p>
+            <p class="pr-go"><a class="pr-btn" href="../equipment/pecvd.html">PECVD 장비 보기</a><a class="pr-btn" href="../equipment/ald.html">ALD 장비 보기</a></p>
+            <details class="sx-note"><summary>메모: 그림 속 순서</summary><div class="sx-note-body">
+              <p>그림은 먼저 게이트 쪽 얇은 막과 게이트를 증착하고, 그 게이트를 가림막 삼아 양옆에 이온을 넣는 모습입니다. 실제 순서와 막 종류는 소자마다 다릅니다 <span class="verify-tag">검증 필요</span>.</p>
+              <p>증착은 <a href="../basics/vacuum.html">진공</a> 챔버 안에서 <a href="../basics/thin-film-growth.html">원자가 표면에 붙어 막으로 자라는 과정</a>입니다.</p>
+              <p class="sx-links"><a href="#role">아래: 증착이 만드는 층</a></p>
+            </div></details>
+          </article>
+
+          <article class="pr-step" data-beat="5" id="step-6">
+            <p class="pr-no"><b>6</b> / 8 <span>Metallization</span></p>
+            <h3>금속 배선</h3>
+            <p>트랜지스터들을 전선으로 잇습니다. 절연막에 구멍과 홈을 내고 금속을 채운 뒤, 넘친 부분을 연마해 평평하게 만듭니다.</p>
+            <p class="pr-tools"><span>대표 장비</span><em>PVD</em><em>전기도금</em><em>CMP</em></p>
+            <p class="pr-key"><span>이것만 기억하기</span>배선층마다 증착 → 포토 → 식각 → 채우기 → 연마가 되풀이된다.</p>
+            <details class="sx-note"><summary>메모: CMP</summary><div class="sx-note-body">
+              <p>CMP(화학적 기계적 연마)는 약액과 연마 패드로 표면을 평평하게 깎는 공정입니다. 평평해야 그 위에 다음 배선층을 정확히 쌓을 수 있습니다.</p>
+              <p>구리를 채우기 전에 구리가 절연막으로 번지지 않게 막는 얇은 막(배리어)을 먼저 입힙니다.</p>
+            </div></details>
+          </article>
+
+          <article class="pr-step" data-beat="6" id="step-7">
+            <p class="pr-no"><b>7</b> / 8 <span>Electrical Die Sorting</span></p>
+            <h3>EDS (전기 검사)</h3>
+            <p>웨이퍼 상태에서 칩마다 가는 바늘(프로브)을 대고 전기 신호를 넣어 좋은 칩과 나쁜 칩을 가립니다.</p>
+            <p class="pr-tools"><span>대표 장비</span><em>프로버</em><em>테스터</em></p>
+            <p class="pr-key"><span>이것만 기억하기</span>불량 칩을 미리 걸러 패키징에 드는 비용을 아낀다.</p>
+            <details class="sx-note"><summary>메모: 검사 결과는 앞 공정으로</summary><div class="sx-note-body">
+              <p>불량이 웨이퍼의 어느 자리에 모이는지 보면 어느 공정이 문제인지 거꾸로 추적할 수 있습니다. 가장자리만 나쁘면 막 두께가 고르지 않았는지 의심해 볼 수 있습니다 <span class="verify-tag">검증 필요</span>.</p>
+            </div></details>
+          </article>
+
+          <article class="pr-step" data-beat="7" id="step-8">
+            <p class="pr-no"><b>8</b> / 8 <span>Packaging</span></p>
+            <h3>패키징</h3>
+            <p>웨이퍼를 칩 하나씩 잘라 기판에 붙이고, 가는 금속 선으로 바깥과 연결한 뒤 수지로 감싸 보호합니다.</p>
+            <p class="pr-tools"><span>대표 장비</span><em>본더</em><em>몰딩 장비</em></p>
+            <p class="pr-key"><span>이것만 기억하기</span>칩이 바깥과 전기로 이어지고, 충격·습기에서 보호받는 단계.</p>
+            <details class="sx-note"><summary>메모: 선 대신 범프</summary><div class="sx-note-body">
+              <p>그림은 금속 선으로 잇는 와이어 본딩입니다. 칩을 뒤집어 작은 금속 돌기(범프)로 바로 붙이는 방식도 있습니다.</p>
+            </div></details>
+          </article>
+        </div>
+
+        <!-- 오른쪽: 사이드 노트 (지금 단계 메모를 sx-engine이 옮겨 담음) -->
+        <aside class="pr-notes-col" aria-label="보충 메모">
+          <div class="pr-notes"><div class="sx-note-live" data-sx-note aria-live="polite"></div></div>
+        </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ② 증착의 역할과 중요성 -->
+    <section class="pr-role" aria-labelledby="role">
+      <div class="pr-head">
+        <h2 id="role">증착이 만드는 층</h2>
+        <p>완성된 칩을 세로로 자른 개념도입니다. 하늘색으로 켜지는 층이 모두 증착으로 만든 막입니다.</p>
+      </div>
+      <div class="pr-chip" data-chip>
+        <figure class="pr-chip-fig">
+          <!-- 층 모양은 <defs>에 한 번만 그리고, 회색 바탕(<use class="ch-base">)과 하늘색 겹(<use class="ch-lit">)으로 두 번 씀
+               → 켜고 끄는 것은 하늘색 겹의 투명도(opacity)만 바꿈 -->
+          <svg viewBox="20 100 600 286" role="img" aria-label="칩 단면 개념도. 아래 실리콘 기판부터 소자 분리 절연막, 게이트 쪽 막, 층간 절연막, 배선을 감싸는 막, 금속 배선, 맨 위 보호막이 차례로 쌓여 있다.">
+            <defs>
+              <g id="chL1"><rect x="70" y="300" width="44" height="44"/><rect x="526" y="300" width="44" height="44"/></g>
+              <g id="chL2"><rect x="286" y="292" width="68" height="8"/><rect x="292" y="252" width="56" height="40"/></g>
+              <g id="chL3"><rect x="40" y="132" width="560" height="168"/></g>
+              <g id="chL4"><path d="M178 150 V196 H276 V150 H270 V190 H184 V150 Z"/><path d="M364 150 V196 H462 V150 H456 V190 H370 V150 Z"/></g>
+              <g id="chL5"><rect x="184" y="150" width="86" height="40"/><rect x="370" y="150" width="86" height="40"/><rect x="216" y="196" width="18" height="104"/><rect x="406" y="196" width="18" height="104"/></g>
+              <g id="chL6"><rect x="40" y="112" width="560" height="20"/></g>
+            </defs>
+            <rect class="ch-sub" x="40" y="300" width="560" height="64"/>
+            <rect class="ch-dop" x="196" y="300" width="80" height="16"/><rect class="ch-dop" x="364" y="300" width="80" height="16"/>
+            <!-- 그리는 순서 = 쌓이는 순서(뒤 → 앞). 층마다 바탕 다음에 색 겹 → 앞 층 바탕이 뒤 층 색을 제대로 가림 -->
+            <use href="#chL3" class="ch-base"/><use href="#chL3" class="ch-lit l3" data-l="3"/>
+            <use href="#chL1" class="ch-base"/><use href="#chL1" class="ch-lit l1" data-l="1"/>
+            <use href="#chL2" class="ch-base"/><use href="#chL2" class="ch-lit l2" data-l="2"/>
+            <use href="#chL4" class="ch-base"/><use href="#chL4" class="ch-lit l4" data-l="4"/>
+            <use href="#chL5" class="ch-base"/><use href="#chL5" class="ch-lit l5" data-l="5"/>
+            <use href="#chL6" class="ch-base"/><use href="#chL6" class="ch-lit l6" data-l="6"/>
+            <text class="ch-t" x="600" y="378" text-anchor="end">실리콘 기판 · 이온주입한 곳 = 증착 아님 (회색)</text>
+          </svg>
+        </figure>
+        <!-- 층 목록: 그림과 같은 번호. 누르면 그 층만 켜짐, "처음부터"를 누르면 다시 하나씩 -->
+        <div class="pr-layers">
+          <ol class="pr-layer-list">
+            <li><button type="button" data-l="1"><i class="l1"></i><b>소자 분리 절연막</b><span>트랜지스터 사이 홈을 절연막으로 메움 · 주로 CVD <span class="verify-tag">검증 필요</span></span></button></li>
+            <li><button type="button" data-l="2"><i class="l2"></i><b>게이트 쪽 얇은 막</b><span>스위치를 켜고 끄는 아주 얇은 절연막과 게이트 · ALD·CVD <span class="verify-tag">검증 필요</span></span></button></li>
+            <li><button type="button" data-l="3"><i class="l3"></i><b>층간 절연막</b><span>트랜지스터와 배선, 배선과 배선 사이를 떼어 놓음 · 주로 CVD</span></button></li>
+            <li><button type="button" data-l="4"><i class="l4"></i><b>배선을 감싸는 막</b><span>구리가 절연막으로 번지지 않게 막는 얇은 막 · PVD·ALD <span class="verify-tag">검증 필요</span></span></button></li>
+            <li><button type="button" data-l="5"><i class="l5"></i><b>금속 배선 채우기</b><span>구멍과 홈을 금속으로 채움 · 전기도금·CVD <span class="verify-tag">검증 필요</span></span></button></li>
+            <li><button type="button" data-l="6"><i class="l6"></i><b>맨 위 보호막</b><span>습기·긁힘에서 칩을 지키는 마지막 막 · 주로 PECVD <span class="verify-tag">검증 필요</span></span></button></li>
+          </ol>
+          <button type="button" class="pr-replay" data-chip-replay>처음부터 하나씩 보기</button>
+        </div>
+      </div>
+
+      <ul class="pr-msgs">
+        <li><b>증착은 여러 번 되풀이된다</b><span>소자 분리부터 맨 위 보호막까지, 공정 곳곳에서 증착이 다시 나옵니다.</span></li>
+        <li><b>칩을 이루는 층 대부분을 만든다</b><span>위 그림에서 하늘색으로 켜진 층이 모두 증착으로 만든 막입니다.</span></li>
+        <li><b>두께와 균일도가 성능과 수율을 정한다</b><span>막이 조금만 두껍거나 얇아도 전기 특성이 바뀌고, 웨이퍼 전체에 고르지 않으면 불량 칩이 늘어납니다.</span></li>
+      </ul>
+
+      <h3 class="pr-sub" id="methods">어떤 증착을 언제 쓰나</h3>
+      <ul class="pr-methods">
+        <li><a href="../equipment/pecvd.html"><b>PECVD</b><span>플라즈마로 원료를 쪼개 낮은 온도에서 빠르게 절연막(층간 절연막·보호막)을 쌓을 때</span><em>장비 페이지</em></a></li>
+        <li><a href="../equipment/ald.html"><b>ALD</b><span>아주 얇은 막을 깊은 홈 안쪽까지 고르게 덮어야 할 때 (게이트 쪽 얇은 막 등)</span><em>장비 페이지</em></a></li>
+        <li><a href="../equipment/pvd.html"><b>PVD</b><span>금속 원자를 떼어 내 금속 막(배선을 감싸는 막·씨앗층)을 입힐 때</span><em>장비 페이지 (작성 중)</em></a></li>
+      </ul>
+    </section>
+
+    <!-- ③ 한눈에 보기 요약판: 누르면 위 단계 카드로 이동 -->
+    <section class="pr-board-sec" aria-labelledby="overview">
+      <div class="pr-head"><h2 id="overview">8대 공정 한눈에 보기</h2></div>
+      <ol class="pr-board">
+        <li><a href="#step-1"><svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="22" rx="15" ry="6"/><path d="M5 22v4c0 3 7 6 15 6s15-3 15-6v-4"/></svg><b>1 웨이퍼 제조</b><span>실리콘 원판을 자르고 연마</span></a></li>
+        <li><a href="#step-2"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="24" width="28" height="8"/><rect class="i-ox" x="6" y="20" width="28" height="4"/><path d="M14 8v6M20 6v8M26 8v6"/></svg><b>2 산화</b><span>표면에 산화막을 키움</span></a></li>
+        <li><a href="#step-3"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 10h10M24 10h10"/><path class="i-light" d="M16 12l-2 12h12l-2-12z"/><rect x="6" y="26" width="28" height="6"/></svg><b>3 포토</b><span>빛으로 무늬를 옮김</span></a></li>
+        <li><a href="#step-4"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 32V22h10v6h8v-6h10v10z"/><path d="M20 8v12M17 17l3 3 3-3"/></svg><b>4 식각</b><span>무늬대로 깎아 새김</span></a></li>
+        <li class="is-dep"><a href="#step-5"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="26" width="28" height="6"/><rect class="i-dep" x="6" y="21" width="28" height="5"/><circle cx="13" cy="11" r="2"/><circle cx="21" cy="8" r="2"/><circle cx="28" cy="13" r="2"/></svg><b>5 증착·이온주입</b><span>막을 얹고, 이온을 넣음</span></a></li>
+        <li><a href="#step-6"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="18" width="28" height="14"/><rect class="i-met" x="11" y="12" width="7" height="6"/><rect class="i-met" x="22" y="12" width="7" height="6"/><path d="M14 18v10M26 18v10"/></svg><b>6 금속 배선</b><span>금속으로 소자를 연결</span></a></li>
+        <li><a href="#step-7"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4v18l-2 4"/><rect x="6" y="28" width="28" height="4"/><circle class="i-pass" cx="31" cy="12" r="3"/></svg><b>7 EDS</b><span>칩마다 전기로 검사</span></a></li>
+        <li><a href="#step-8"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="10" y="12" width="20" height="16" rx="3"/><path d="M4 30h6M30 30h6M10 22Q6 24 6 30M30 22q4 2 4 8"/></svg><b>8 패키징</b><span>잘라 붙이고 감싸 보호</span></a></li>
+      </ol>
+
+      <h2 id="page-sources">이 페이지의 출처</h2>
+      <ul class="source-list">
+        <li>Wikipedia, "Semiconductor device fabrication" —
+          <a href="https://en.wikipedia.org/wiki/Semiconductor_device_fabrication">https://en.wikipedia.org/wiki/Semiconductor_device_fabrication</a>
+          (2026-12-02 확인). 확인한 내용: 반도체 제조는 열산화, 박막 증착, 이온주입, 식각 같은 단계로 이루어지고, 이 단계들이 여러 순서로 되풀이되어 소자 구조와 배선을 만든다. 문서 뒷부분(배선·검사·패키징)은 직접 확인하지 못함.</li>
+        <li>일반 교과서 내용 — 8대 공정의 순서와 각 공정의 원리, 대표 장비 종류, 열산화와 증착의 차이, 양성·음성 감광액, 건식·습식 식각, 게이트를 가림막으로 쓰는 이온주입, CMP, 구리 배리어 막, EDS, 와이어 본딩·몰딩</li>
+        <li>칩 단면에서 각 층을 만드는 방식(CVD·ALD·PVD·도금)은 소자와 세대마다 다르며, 이 페이지는 개념 수준으로만 정리했습니다.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer><a href="../index.html">← 목차로 돌아가기</a></footer>
+
+  <script src="../js/pages.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/motion-pref.js"></script>  <!-- 정지 화면 판정 -->
+  <!-- 단계 그림 스크립트는 위 pr-band의 data-lazy-scripts가 화면에 가까워지면 불러옴 -->
+</body>
+</html>

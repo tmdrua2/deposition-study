@@ -1,11 +1,11 @@
 // =============================================================
-// 자동 생성 파일 — 직접 고치지 말 것.  만드는 법: node tools/collect-pages.js  (만든 날: 2026-12-01)
+// 자동 생성 파일 — 직접 고치지 말 것.  만드는 법: node tools/collect-pages.js  (만든 날: 2026-12-02)
 // 페이지(HTML) 글에서 뽑은 출처 · [검증 필요] 문장 · 면접 질문.
 // 쓰는 곳: equipment/pecvd/interview.html, equipment/pecvd/sources.html, equipment/ald/sources.html (js/figs/collect.js가 부품 데이터와 합침)
 //   path    = 사이트 맨 위 기준 경로, anchor = 그 페이지 안의 위치(id)
 // =============================================================
 window.SITE_PAGE_NOTES = {
- "generated": "2026-12-01",
+ "generated": "2026-12-02",
  "pages": [
   {
    "path": "equipment/pecvd/principle.html",
@@ -1487,6 +1487,72 @@ window.SITE_PAGE_NOTES = {
      "text": "원인을 고친 뒤에는 테스트 웨이퍼로 거칠기와 두께, 균일도가 정상으로 돌아왔는지 확인합니다.",
      "where": "면접 질문 전체 목록",
      "anchor": "q-cs"
+    }
+   ],
+   "interview": []
+  },
+  {
+   "path": "process/index.html",
+   "group": "반도체 8대 공정",
+   "title": "반도체 8대 공정 Eight Major Processes",
+   "sources": [
+    {
+     "kind": "웹 자료(위키백과)",
+     "title": "Wikipedia, \"Semiconductor device fabrication\"",
+     "url": "https://en.wikipedia.org/wiki/Semiconductor_device_fabrication",
+     "checked": "2026-12-02",
+     "note": "반도체 제조는 열산화, 박막 증착, 이온주입, 식각 같은 단계로 이루어지고, 이 단계들이 여러 순서로 되풀이되어 소자 구조와 배선을 만든다. 문서 뒷부분(배선·검사·패키징)은 직접 확인하지 못함."
+    },
+    {
+     "kind": "일반 교과서 내용",
+     "title": "일반 교과서 내용",
+     "note": "8대 공정의 순서와 각 공정의 원리, 대표 장비 종류, 열산화와 증착의 차이, 양성·음성 감광액, 건식·습식 식각, 게이트를 가림막으로 쓰는 이온주입, CMP, 구리 배리어 막, EDS, 와이어 본딩·몰딩"
+    },
+    {
+     "kind": "기타 자료",
+     "title": "칩 단면에서 각 층을 만드는 방식(CVD·ALD·PVD·도금)은 소자와 세대마다 다르며, 이 페이지는 개념 수준으로만 정리했습니다."
+    }
+   ],
+   "verify": [
+    {
+     "text": "미세한 무늬는 주로 건식으로 곧게 깎습니다.",
+     "where": "스크롤로 보는 8단계",
+     "anchor": "step-4"
+    },
+    {
+     "text": "실제 순서와 막 종류는 소자마다 다릅니다.",
+     "where": "스크롤로 보는 8단계",
+     "anchor": "step-5"
+    },
+    {
+     "text": "가장자리만 나쁘면 막 두께가 고르지 않았는지 의심해 볼 수 있습니다.",
+     "where": "스크롤로 보는 8단계",
+     "anchor": "step-7"
+    },
+    {
+     "text": "소자 분리 절연막 트랜지스터 사이 홈을 절연막으로 메움 · 주로 CVD",
+     "where": "증착이 만드는 층",
+     "anchor": "role"
+    },
+    {
+     "text": "게이트 쪽 얇은 막 스위치를 켜고 끄는 아주 얇은 절연막과 게이트 · ALD·CVD",
+     "where": "증착이 만드는 층",
+     "anchor": "role"
+    },
+    {
+     "text": "배선을 감싸는 막 구리가 절연막으로 번지지 않게 막는 얇은 막 · PVD·ALD",
+     "where": "증착이 만드는 층",
+     "anchor": "role"
+    },
+    {
+     "text": "금속 배선 채우기 구멍과 홈을 금속으로 채움 · 전기도금·CVD",
+     "where": "증착이 만드는 층",
+     "anchor": "role"
+    },
+    {
+     "text": "맨 위 보호막 습기·긁힘에서 칩을 지키는 마지막 막 · 주로 PECVD",
+     "where": "증착이 만드는 층",
+     "anchor": "role"
     }
    ],
    "interview": []

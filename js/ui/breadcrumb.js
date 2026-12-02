@@ -19,7 +19,7 @@
 
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   // 표지의 묶음 위치 (index.html 안의 h2 id)
-  const SECTION_ANCHOR = { basics: "index.html#basics", equipment: "index.html", companies: "index.html#more", lab: "index.html#more" };
+  const SECTION_ANCHOR = { basics: "index.html#basics", process: "index.html#processes", equipment: "index.html", companies: "index.html#more", lab: "index.html#more" };
 
   const trail = [{ name: "처음", href: ROOT + "index.html" }];
   let eqHit = null;

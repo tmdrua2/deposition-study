@@ -39,6 +39,7 @@ const PAGES = [
   { path: "basics/vacuum.html",                   group: "기초 · 진공" },
   { path: "basics/plasma.html",                   group: "기초 · 플라즈마" },
   { path: "basics/thin-film-growth.html",         group: "기초 · 박막 성장" },
+  { path: "process/index.html",                   group: "반도체 8대 공정" },
 ];
 
 const V = "⁣V⁣";                       // [검증 필요] 자리 표시 (보이지 않는 글자로 감쌈)

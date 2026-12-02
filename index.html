@@ -88,13 +88,27 @@
     <section class="cv-process" aria-labelledby="processes">
       <div class="cv-head">
         <h2 id="processes"><span class="cv-h-ko">반도체 8대 공정</span> <span class="cv-h-en">Eight Major Processes</span></h2>
-        <p class="cv-lead"><span class="todo">작성 예정</span> 웨이퍼 제조부터 패키징까지 여덟 단계를 훑어보고, 증착이 그중 어디에 들어가는지 짚는 개요입니다.</p>
+        <p class="cv-lead">웨이퍼 제조부터 패키징까지 여덟 단계를 한 페이지에서 훑어보고, 증착이 그중 어디서 무엇을 만드는지 짚습니다.</p>
       </div>
-      <!-- 자리만 잡아 둔 뼈대 (다음 작업에서 공정 카드 8장으로 바꿈) -->
-      <ol class="pc-skel" aria-hidden="true">
-        <li class="ui-skel"></li><li class="ui-skel"></li><li class="ui-skel"></li><li class="ui-skel"></li>
-        <li class="ui-skel"></li><li class="ui-skel"></li><li class="ui-skel"></li><li class="ui-skel"></li>
-      </ol>
+      <!-- 미리보기 카드 하나 (전공 기초 카드와 같은 .bx-card 모양, 가로로 넓게) → process/index.html
+           그림: 칩 단면 — 하늘색 층이 증착으로 만든 막 -->
+      <ul class="bx-cards pc-cards">
+        <li class="bx-card pc-card"><a href="process/index.html">
+          <span class="bx-prev" aria-hidden="true"><svg viewBox="0 0 240 140" focusable="false">
+            <rect class="pcp-sub" x="20" y="102" width="200" height="26"/>
+            <rect class="pcp-dop" x="78" y="102" width="24" height="6"/><rect class="pcp-dop" x="138" y="102" width="24" height="6"/>
+            <rect class="pcp-soft" x="20" y="54" width="200" height="48"/>
+            <rect class="pcp-dep" x="104" y="98" width="32" height="4"/><rect class="pcp-mid" x="108" y="82" width="24" height="16"/>
+            <rect class="pcp-met" x="70" y="60" width="40" height="10"/><rect class="pcp-met" x="130" y="60" width="40" height="10"/>
+            <rect class="pcp-plug" x="86" y="70" width="6" height="32"/><rect class="pcp-plug" x="148" y="70" width="6" height="32"/>
+            <rect class="pcp-dep" x="20" y="46" width="200" height="8"/>
+            <g class="pcp-steps"><circle cx="32" cy="24" r="4"/><circle cx="56" cy="24" r="4"/><circle cx="80" cy="24" r="4"/><circle cx="104" cy="24" r="4"/>
+              <circle class="is-dep" cx="128" cy="24" r="6"/><circle cx="152" cy="24" r="4"/><circle cx="176" cy="24" r="4"/><circle cx="200" cy="24" r="4"/></g>
+          </svg></span>
+          <span class="bx-title"><span class="bx-ko">반도체 8대 공정</span><span class="bx-en">Eight Major Processes</span></span>
+          <span class="bx-desc">웨이퍼 단면이 단계마다 한 겹씩 바뀌는 스크롤 그림으로 8단계를 따라가고, 칩 단면에서 증착으로 만든 층을 하나씩 켜 봅니다.</span>
+        </a></li>
+      </ul>
     </section>
 
     <section class="cover-sec is-more">

@@ -18,7 +18,7 @@
 
 ## 폴더 구조
 ```
-index.html            표지: 첫 화면(제목·검색 버튼·캔버스 웨이퍼 js/home-wafer.js·막 단면) → 장비 갤러리 카드 5장 → 전공 기초 → 8대 공정(자리) → 장비사·실습 → 소개
+index.html            표지: 첫 화면(제목·검색 버튼·캔버스 웨이퍼 js/home-wafer.js·막 단면) → 장비 갤러리 카드 5장 → 전공 기초 → 8대 공정 카드 → 장비사·실습 → 소개
 js/home.js            표지 카드(MENU_GROUPS로 자동)·호버 확대·공유 요소 전환·패럴랙스·아래 목차 / data/lineup.js 준비 중 장비 단순 형태
 css/tokens.css        ★ 디자인 토큰(값은 여기서만) · css/ui.css 공용 부품 모양 · css/style.css 페이지 스타일(앞의 둘을 @import)
 fonts/                Pretendard(한글) + IBM Plex Mono(영문 약어·번호) woff2 + 라이선스 — CDN 대신 직접 넣어 둠
@@ -42,7 +42,7 @@ basics/               기초: 진공, 플라즈마, 박막 성장 원리 — 장
 equipment/            공정·장비: PVD, CVD/PECVD, ALD, Epi, ECD
   _template.html      장비 페이지 틀
 companies/index.html  해외·국내 증착 장비사 (현재 빈 틀)
-lab/index.html        내 실습 기록
+lab/index.html        내 실습 기록 · process/index.html 8대 공정 한 페이지 요약(css/process.css · js/sim/process-sx.js)
 ```
 
 ## 페이지 공통 규칙

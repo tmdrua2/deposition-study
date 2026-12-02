@@ -14,6 +14,8 @@
 const SECTIONS = [
   { id: "basics",    title: "기초",        en: "Fundamentals",
     desc: "진공, 플라즈마, 박막이 자라는 원리" },
+  { id: "process",   title: "8대 공정",    en: "Eight Major Processes",
+    desc: "웨이퍼 제조부터 패키징까지, 그리고 증착의 역할" },
   { id: "equipment", title: "공정·장비",   en: "Process & Equipment",
     desc: "증착 방식별 원리, 장비 구성, 공정변수와 문제 해결" },
   { id: "companies", title: "회사",        en: "Companies",
@@ -30,6 +32,10 @@ const PAGES = [
     keywords: "plasma 플라즈마 rf dc 이온 전자 sheath 쉬스" },
   { section: "basics", title: "박막 성장 원리", path: "basics/thin-film-growth.html",
     keywords: "thin film growth 박막 성장 핵생성 nucleation 흡착 확산 step coverage" },
+
+  // 8대 공정 한 페이지 요약 (2026-12-02)
+  { section: "process", title: "반도체 8대 공정", path: "process/index.html",
+    keywords: "8대 공정 반도체 공정 eight major processes 웨이퍼 제조 산화 oxidation 포토 photo 노광 식각 etch 증착 deposition 이온주입 implant 금속 배선 metallization cmp eds 전기 검사 프로버 테스터 패키징 packaging 본더 몰딩 전공정 후공정" },
 
   // 공정·장비
   { section: "equipment", title: "PVD (물리 기상 증착)", short: "PVD", desc: "물리 기상 증착", path: "equipment/pvd.html",

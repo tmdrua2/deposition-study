@@ -3113,10 +3113,23 @@ main.cover { max-width: none; padding: 0; }
 .bxp-fall { animation: bxp-fall 7s var(--ease-standard) infinite; }
 @keyframes bxp-fall { 0% { transform: translateY(-60px); opacity: 0; } 15% { opacity: 1; } 60%, 88% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(0); opacity: 0; } }
 
-/* ---------- 장면 4: 반도체 8대 공정 (자리만, 내용은 다음 작업) ---------- */
+/* ---------- 장면 4: 반도체 8대 공정 — 미리보기 카드 하나 (기초 카드 .bx-card 모양을 가로로 넓게, 2026-12-02) ---------- */
 .cv-process { padding: var(--sp-6) var(--edge-x) var(--sp-8); }
-.pc-skel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-4); margin: 0; padding: 0; list-style: none; }
-.pc-skel li { --skel-h: calc(var(--sp-9) + var(--sp-7)); margin: 0; border-radius: var(--r-xl); }
+.pc-cards { grid-template-columns: minmax(0, 1fr); }
+.pc-card a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); grid-template-rows: auto 1fr; gap: var(--sp-2) var(--sp-5); align-content: center; padding: var(--sp-3); }
+.pc-card .bx-prev { grid-row: 1 / span 2; margin: 0; }
+.pc-card .bx-title { align-self: end; padding: 0; }
+.pc-card .bx-desc { max-width: 36em; padding: 0; font-size: var(--fs-md); line-height: var(--lh-body); }
+/* 미리보기 그림 색 (8대 공정 페이지 단면과 같은 토큰: 하늘 = 증착) */
+.pcp-sub { fill: var(--px-si); }
+.pcp-dop { fill: var(--px-doped); }
+.pcp-soft { fill: var(--px-dep-soft); fill-opacity: 0.85; }
+.pcp-dep { fill: var(--px-dep); }
+.pcp-mid { fill: var(--px-dep-mid); }
+.pcp-met { fill: var(--px-metal); }
+.pcp-plug { fill: var(--px-plug); }
+.pcp-steps circle { fill: none; stroke: var(--on-navy-faint); stroke-width: 1.5; }
+.pcp-steps .is-dep { fill: var(--px-dep); stroke: var(--px-dep-soft); }
 
 /* ---------- 정지 화면(움직임 줄이기·?still=1·데이터 절약 → body.cv-static): 반복 움직임 없음, 단면은 다 쌓인 모습 ---------- */
 .cv-static .st-layer, .cv-static .cv-cue-line::after, .cv-static .bxp-drift, .cv-static .bxp-breathe, .cv-static .bxp-fall { animation: none; }
@@ -3188,7 +3201,6 @@ main.cover { max-width: none; padding: 0; }
   .eq-card { grid-column: span 2; }
   .eq-card:nth-child(4) { grid-column: 2 / span 2; }
   .eq-card:first-child .eq-link, .eq-card:last-child .eq-link { transform-origin: 50% 60%; }
-  .pc-skel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* ---------- 휴대폰·좁은 화면 ---------- */
 @media (max-width: 900px) {
@@ -3225,7 +3237,9 @@ main.cover { max-width: none; padding: 0; }
   .eq-body { padding: var(--sp-3) var(--sp-4) var(--sp-4) var(--sp-2); }
   .eq-abbr { font-size: var(--fs-xl); }
   .eq-grid.has-focus .eq-link { transform: scale(0.98); }
-  .pc-skel li { --skel-h: var(--sp-9); }
+  .pc-card a { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }   /* 휴대폰: 그림 위 · 글 아래 */
+  .pc-card .bx-prev { grid-row: auto; }
+  .pc-card .bx-desc { font-size: var(--fs-sm); line-height: var(--lh-snug); }
 }
 
 /* ---------- 움직임 줄이기: 반복 움직임·확대 없음 (js/home.js도 .cv-static을 붙이지만 스크립트 없이도 멈추게) ---------- */
