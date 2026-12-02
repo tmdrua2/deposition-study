@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="../css/process.css">  <!-- 이 페이지 전용 모양 (값은 tokens.css의 변수만 씀) -->
 </head>
 <!-- 반도체 8대 공정 한 페이지 요약 (2026-12-02)
-     ① 스크롤 단계 체험 [data-sx]: 위 스텝퍼(1~8) · 왼쪽 단계 카드 · 가운데 고정 웨이퍼 단면(앞 단계 결과가 남아 쌓임) · 오른쪽 사이드 노트
+     ① 스크롤 단계 체험 [data-sx]: 위 스텝퍼(1~8 + 진행 막대) · 왼쪽 단계 카드 · 가운데 고정 웨이퍼 단면(캔버스, 앞 단계 결과가 남아 쌓임, 확대 원) · 오른쪽 사이드 노트
         5단계(증착·이온주입) 카드가 켜지면 스포트라이트: 나머지 화면을 덮개로 살짝 어둡게 (filter 안 씀)
      ② 증착의 역할: 완성된 칩 단면에서 증착으로 만든 층만 하나씩 켜짐 + 핵심 메시지 3줄 + 방식 비교 카드
      ③ 한눈에 보기 요약판
@@ -19,9 +19,14 @@
 
   <main class="pr" data-surface="fab">
     <!-- page-head: 브레드크럼(js/ui/breadcrumb.js)이 이 안 맨 앞에 들어옴 -->
+    <!-- 바탕: 표지와 같은 옅은 클린룸 천장 격자 + 오른쪽에 작은 웨이퍼(CSS 그림, 스크립트 없음) -->
     <section class="pr-hero page-head">
-      <h1 class="pr-title"><span class="pr-title-ko">반도체 8대 공정</span> <span class="pr-title-en">Eight Major Processes</span></h1>
-      <p class="pr-lede">맨 아래 그림의 웨이퍼 단면이 단계마다 한 겹씩 바뀝니다. 스크롤을 내리며 칩이 만들어지는 순서를 따라가고, 그중 증착이 어디서 무엇을 만드는지 확인하세요.</p>
+      <div class="pr-hero-bg" aria-hidden="true"></div>
+      <div class="pr-hero-text">
+        <h1 class="pr-title"><span class="pr-title-ko">반도체 8대 공정</span> <span class="pr-title-en">Eight Major Processes</span></h1>
+        <p class="pr-lede">맨 아래 그림의 웨이퍼 단면이 단계마다 한 겹씩 바뀝니다. 스크롤을 내리며 칩이 만들어지는 순서를 따라가고, 그중 증착이 어디서 무엇을 만드는지 확인하세요.</p>
+      </div>
+      <div class="pr-hero-wafer" aria-hidden="true"><i></i></div>
     </section>
 
     <!-- ① 스크롤 단계 체험 — 스크립트는 이 띠가 화면에 가까워지면 순서대로 불러옴(js/ui/lazy.js) -->
@@ -43,14 +48,16 @@
             <li><button type="button" data-go="6"><b>7</b><span>EDS</span></button></li>
             <li><button type="button" data-go="7"><b>8</b><span>패키징</span></button></li>
           </ol>
+          <!-- 진행 막대: 지금 단계까지 하늘색으로 채움 (process-sx.js가 scaleX만 바꿈) -->
+          <div class="pr-progress" aria-hidden="true"><i data-pr-bar></i></div>
         </nav>
 
         <div class="pr-grid">
-        <!-- 가운데: 고정 웨이퍼 단면 (js/sim/process-sx.js가 그림) -->
+        <!-- 가운데: 고정 웨이퍼 단면 — 캔버스 한 장(js/sim/process-sx.js). 오른쪽 위 확대 원도 같은 캔버스에 그림 -->
         <div class="pr-fig-col">
           <figure class="pr-fig">
             <p class="pr-fig-name" data-sx-name aria-live="polite"></p>
-            <div class="pr-svg" data-sx-svg></div>
+            <div class="pr-svg pr-cv" data-sx-svg></div>
             <p class="pr-fig-desc" data-sx-desc></p>
             <figcaption class="pr-legend">
               <span><i class="k-dep"></i>증착으로 만든 막</span>
@@ -106,7 +113,7 @@
             <p class="pr-tools"><span>대표 장비</span><em>식각 장비</em></p>
             <p class="pr-key"><span>이것만 기억하기</span>포토가 그린 무늬를 실제로 새기는 짝꿍.</p>
             <details class="sx-note"><summary>메모: 건식과 습식</summary><div class="sx-note-body">
-              <p><a href="../basics/plasma.html">플라즈마</a>로 만든 이온·라디칼로 깎는 건식 식각과, 약액으로 녹이는 습식 식각이 있습니다. 미세한 무늬는 주로 건식으로 곧게 깎습니다 <span class="verify-tag">검증 필요</span>.</p>
+              <p><a href="../basics/plasma.html">플라즈마</a>로 만든 이온·라디칼로 깎는 건식 식각과, 약액으로 녹이는 습식 식각이 있습니다. 미세한 무늬는 주로 건식으로 곧게 깎습니다.</p>
             </div></details>
           </article>
 
@@ -118,7 +125,7 @@
             <p class="pr-key"><span>이것만 기억하기</span>칩을 이루는 층 대부분은 증착으로 만든다.</p>
             <p class="pr-go"><a class="pr-btn" href="../equipment/pecvd.html">PECVD 장비 보기</a><a class="pr-btn" href="../equipment/ald.html">ALD 장비 보기</a></p>
             <details class="sx-note"><summary>메모: 그림 속 순서</summary><div class="sx-note-body">
-              <p>그림은 먼저 게이트 쪽 얇은 막과 게이트를 증착하고, 그 게이트를 가림막 삼아 양옆에 이온을 넣는 모습입니다. 실제 순서와 막 종류는 소자마다 다릅니다 <span class="verify-tag">검증 필요</span>.</p>
+              <p>그림은 먼저 게이트 쪽 얇은 막과 게이트를 증착하고, 그 게이트를 가림막 삼아 양옆에 이온을 넣는 모습입니다. 실제 순서와 막 종류는 소자마다 다릅니다.</p>
               <p>증착은 <a href="../basics/vacuum.html">진공</a> 챔버 안에서 <a href="../basics/thin-film-growth.html">원자가 표면에 붙어 막으로 자라는 과정</a>입니다.</p>
               <p class="sx-links"><a href="#role">아래: 증착이 만드는 층</a></p>
             </div></details>
@@ -201,12 +208,12 @@
         <!-- 층 목록: 그림과 같은 번호. 누르면 그 층만 켜짐, "처음부터"를 누르면 다시 하나씩 -->
         <div class="pr-layers">
           <ol class="pr-layer-list">
-            <li><button type="button" data-l="1"><i class="l1"></i><b>소자 분리 절연막</b><span>트랜지스터 사이 홈을 절연막으로 메움 · 주로 CVD <span class="verify-tag">검증 필요</span></span></button></li>
+            <li><button type="button" data-l="1"><i class="l1"></i><b>소자 분리 절연막</b><span>트랜지스터 사이 홈을 절연막으로 메움 · 주로 CVD</span></button></li>
             <li><button type="button" data-l="2"><i class="l2"></i><b>게이트 쪽 얇은 막</b><span>스위치를 켜고 끄는 아주 얇은 절연막과 게이트 · ALD·CVD <span class="verify-tag">검증 필요</span></span></button></li>
             <li><button type="button" data-l="3"><i class="l3"></i><b>층간 절연막</b><span>트랜지스터와 배선, 배선과 배선 사이를 떼어 놓음 · 주로 CVD</span></button></li>
-            <li><button type="button" data-l="4"><i class="l4"></i><b>배선을 감싸는 막</b><span>구리가 절연막으로 번지지 않게 막는 얇은 막 · PVD·ALD <span class="verify-tag">검증 필요</span></span></button></li>
-            <li><button type="button" data-l="5"><i class="l5"></i><b>금속 배선 채우기</b><span>구멍과 홈을 금속으로 채움 · 전기도금·CVD <span class="verify-tag">검증 필요</span></span></button></li>
-            <li><button type="button" data-l="6"><i class="l6"></i><b>맨 위 보호막</b><span>습기·긁힘에서 칩을 지키는 마지막 막 · 주로 PECVD <span class="verify-tag">검증 필요</span></span></button></li>
+            <li><button type="button" data-l="4"><i class="l4"></i><b>배선을 감싸는 막</b><span>구리가 절연막으로 번지지 않게 막는 얇은 막 · PVD·ALD</span></button></li>
+            <li><button type="button" data-l="5"><i class="l5"></i><b>금속 배선 채우기</b><span>구멍과 홈을 금속으로 채움 · 전기도금·CVD</span></button></li>
+            <li><button type="button" data-l="6"><i class="l6"></i><b>맨 위 보호막</b><span>습기·긁힘에서 칩을 지키는 마지막 막 · 주로 PECVD</span></button></li>
           </ol>
           <button type="button" class="pr-replay" data-chip-replay>처음부터 하나씩 보기</button>
         </div>

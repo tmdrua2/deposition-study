@@ -75,6 +75,9 @@ const MENU_GROUPS = [
       desc: "전자 가속 → 이온화 → 글로우 → 시스 + RF 전력·압력 실험" },
     { path: "basics/thin-film-growth.html", name: "박막 성장 원리", en: "Thin-film Growth", status: "done",
       desc: "흡착 → 표면 확산 → 핵 생성 → 성장 방식 + 온도·공급 속도 실험" },
+    // 8대 공정 한 페이지 요약 (2026-12-02 메뉴에 추가)
+    { path: "process/index.html", name: "8대 공정", en: "Eight Major Processes", status: "done",
+      desc: "웨이퍼 단면이 단계마다 바뀌는 스크롤 그림 + 증착이 만드는 층" },
   ]},
   { label: "Deposition Equipment", title: "증착 장비", items: [
     // sections: 이 장비의 섹션 목록(js/pages.js EQUIP_SECTIONS) → 상태·설명을 완성 섹션 수로 자동 계산 (아래 menuState)
