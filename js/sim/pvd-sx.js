@@ -2,7 +2,8 @@
 // PVD 하위 페이지 그림 (원리 · 장비 구성 · 공정 흐름) — 스크롤 단계 체험 + 맨 아래 실험 (2026-12-02)
 //   형식: equipment/ald/principle.html 과 같음 (왼쪽 단계 글 · 가운데 고정 그림 · 오른쪽 사이드 노트, 동작은 sx-engine.js)
 //   그림은 캔버스 한 장에 그림 (SVG 요소 수백 개 대신) → 화면 밖·탭 숨김이면 sx-engine이 시계를 멈춤
-//   어느 페이지인지는 <body data-section="principle|hardware|flow"> 로 고름
+//   어느 페이지인지는 <body data-section="principle|hardware|flow|parameters"> 로 고름
+//   공정변수(2026-12-03): 변수마다 낮게→높게 장면 + "막이 어떻게" 막대 (PARAMS), 맨 아래는 공용 param-lab.js + param-lab-pvd.js
 //
 // 그리기 도구 3개 (모두 논리 좌표 600×440 안에서)
 //   chamber(c, o)  — 마그네트론 스퍼터 챔버 단면 (타깃·자석·실드·척·웨이퍼·가스·DC 전원·크라이오 펌프)
@@ -141,6 +142,7 @@
       c.lineTo(x, g.TG_Y + g.TG_H - d);
     }
     c.closePath(); c.fill();
+    if (o.hot) { c.fillStyle = `rgba(${C.plasma}, ${(0.6 * o.hot).toFixed(2)})`; c.fillRect(g.TG_L, g.TG_Y, g.TG_R - g.TG_L, g.TG_H - 4); }   // 타깃 온도 (공정변수)
     if (o.neg) label(c, "−", g.TG_L - 18, g.TG_Y + 10, { size: 22, weight: 800, align: "center", color: C.bright });
 
     // 자기장 선 (자석 N → S, 타깃 앞으로 휘어 나옴)
@@ -503,7 +505,269 @@
     }
   }
 
-  const SCENES = { principle: PRINCIPLE, hardware: HARDWARE, flow: FLOW };
+  // =============================================================
+  // 공정변수 (2026-12-03): 변수 하나를 낮게 → 높게 천천히 바꾸는 장면 + 오른쪽 "막이 어떻게" 막대
+  //   위: 손잡이 게이지(지금 값) · 왼쪽: 그 변수가 바꾸는 모습 · 오른쪽: 결과 막대(가운데 = 보통, 숫자 없음)
+  // =============================================================
+  // 손잡이 게이지: lo ── ● ── hi
+  function gauge(c, x, lo, hi) {
+    const L = 170, Rr = 430, y = 50;
+    label(c, lo, L - 10, y, { size: 12, align: "right", color: C.faint });
+    label(c, hi, Rr + 10, y, { size: 12, color: C.faint });
+    c.strokeStyle = C.line; c.lineWidth = 4; c.lineCap = "round";
+    c.beginPath(); c.moveTo(L, y); c.lineTo(Rr, y); c.stroke();
+    c.strokeStyle = C.accent; c.beginPath(); c.moveTo(L, y); c.lineTo(L + (Rr - L) * x, y); c.stroke();
+    dot(c, L + (Rr - L) * x, y, 7, C.bright);
+    c.lineCap = "butt";
+  }
+  // 결과 막대: [{ name, v(-1~1, null = 조건 따라 달라짐), neg, pos }]
+  function bars(c, list) {
+    const X = 376, W2 = 216, top = 74, H2 = 358;
+    c.fillStyle = "rgba(0,0,0,0.2)"; rr(c, X, top, W2, H2, 12); c.fill();
+    label(c, "막이 어떻게", X + 14, top + 18, { size: 12, color: C.faint, weight: 700 });
+    const step = (H2 - 40) / list.length, bl = X + 16, br = X + W2 - 16, mid = (bl + br) / 2;
+    list.forEach((b, i) => {
+      const y0 = top + 36 + i * step;
+      label(c, b.name, bl, y0 + 10, { size: 13.5, weight: 700 });
+      c.fillStyle = C.line; rr(c, bl, y0 + 26, br - bl, 8, 4); c.fill();
+      c.fillStyle = C.faint; c.fillRect(mid - 1, y0 + 22, 2, 16);
+      const lean = b.v == null ? 0 : b.v;
+      if (b.v == null) {
+        c.save(); c.setLineDash([4, 4]); c.strokeStyle = C.faint; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(mid - 40, y0 + 30); c.lineTo(mid + 40, y0 + 30); c.stroke(); c.restore();
+      } else if (Math.abs(lean) > 0.02) {
+        c.fillStyle = C.accent;
+        const w = (br - bl) / 2 * clamp(Math.abs(lean), 0, 1);
+        rr(c, lean > 0 ? mid : mid - w, y0 + 26, w, 8, 4); c.fill();
+      }
+      const lo = b.v != null && lean < -0.2, hi = b.v != null && lean > 0.2;
+      if (b.v == null) label(c, b.vague || "조건 따라 달라짐", mid, y0 + 50, { size: 12, align: "center", color: C.ink, weight: 700 });
+      else {
+        label(c, b.neg, bl, y0 + 50, { size: 12, color: lo ? C.ink : C.faint, weight: lo ? 800 : 500 });
+        label(c, b.pos, br, y0 + 50, { size: 12, align: "right", color: hi ? C.ink : C.faint, weight: hi ? 800 : 500 });
+      }
+    });
+  }
+  // 줄인 챔버 단면 (왼쪽 칸에 넣을 때)
+  function chamberAt(c, o, x, y, s) { c.save(); c.translate(x, y); c.scale(s, s); chamber(c, o); c.restore(); }
+  // 낮게 → 높게: 앞 70% 동안 천천히 올라가고 나머지는 높은 쪽에 머묾
+  const sweep = (t, T) => ease(t / (T * 0.7));
+
+  // 결정립 단면 (기판 온도): 결정 알갱이 폭이 온도에 따라 커짐
+  function grains(c, x, b) {
+    const [bx, by, bw, bh] = b, filmH = bh * 0.55, sub = bh * 0.2;
+    c.fillStyle = C.wafer; c.fillRect(bx, by + filmH, bw, sub);
+    label(c, "웨이퍼", bx + 8, by + filmH + sub / 2, { size: 11.5, color: C.faint });
+    c.fillStyle = C.metal; c.fillRect(bx, by, bw, filmH);
+    const gw = 10 + 34 * x;           // 결정립 폭
+    c.strokeStyle = "rgba(60,40,10,0.55)"; c.lineWidth = 1.4;
+    let k = 0;
+    for (let gx = bx + gw * (0.4 + R(5) * 0.5); gx < bx + bw - 3; gx += gw * (0.75 + R(k + 30) * 0.5), k++) {
+      const wob = (R(k + 60) - 0.5) * gw * 0.35;
+      c.beginPath(); c.moveTo(gx, by + filmH); c.lineTo(gx + wob, by + filmH * 0.5); c.lineTo(gx - wob * 0.4, by); c.stroke();
+    }
+    // 척에서 올라오는 열 (물결 크기 = 온도)
+    c.strokeStyle = C.bright; c.lineWidth = 1.6;
+    for (let r = 0; r < 2; r++) {
+      c.beginPath();
+      for (let xx = bx; xx <= bx + bw; xx += 3) c.lineTo(xx, by + filmH + sub + 14 + r * 10 + Math.sin(xx / 9 + r) * (1 + 4 * x));
+      c.stroke();
+    }
+    label(c, "결정립 경계 (선) — 많을수록 전자가 자주 부딪힘", bx + bw / 2, by - 14, { size: 12, align: "center", color: C.faint });
+  }
+
+  // 히스테리시스 (질소 비율): 올릴 때 속도가 갑자기 떨어지고, 내릴 때 늦게 회복
+  const HY = { up: 0.62, dn: 0.34, hi: 0.86, lo: 0.24 };
+  const rateUp = (n) => (n < HY.up ? HY.hi - 0.12 * n : HY.lo - 0.06 * (n - HY.up));
+  const rateDn = (n) => (n > HY.dn ? HY.lo - 0.06 * Math.max(0, n - HY.up) : HY.hi - 0.12 * n);
+  function hysteresis(c, n, goingUp, b) {
+    const [bx, by, bw, bh] = b;
+    const px = (v) => bx + 30 + v * (bw - 44), py = (r) => by + bh - 26 - r * (bh - 46);
+    c.strokeStyle = C.faint; c.lineWidth = 1.4;
+    c.beginPath(); c.moveTo(px(0), py(1.02)); c.lineTo(px(0), py(0)); c.lineTo(px(1.02), py(0)); c.stroke();
+    label(c, "증착 속도", px(0) - 4, by + 8, { size: 12, color: C.faint });
+    label(c, "질소 유량 →", px(1), py(0) + 16, { size: 12, align: "right", color: C.faint });
+    const curve = (f, from, to, dash) => {
+      c.save(); if (dash) c.setLineDash([6, 5]);
+      c.strokeStyle = C.ink; c.globalAlpha = 0.75; c.lineWidth = 2;
+      c.beginPath();
+      for (let v = from; v <= to + 1e-6; v += 0.01) c.lineTo(px(v), py(f(v)));
+      c.stroke(); c.restore();
+    };
+    curve(rateUp, 0, 1, false);
+    curve(rateDn, 0, 1, true);
+    label(c, "올릴 때", px(0.42), py(rateUp(0.42)) - 14, { size: 12, align: "center", weight: 700 });
+    label(c, "내릴 때 (점선)", px(0.5), py(HY.lo) + 16, { size: 12, align: "center", color: C.faint });
+    const r = goingUp ? rateUp(n) : rateDn(n);
+    dot(c, px(n), py(r), 7, C.bright);
+    return r;
+  }
+
+  // 균일도 (거리·자석 회전·타깃 수명): 옆에서 본 타깃·웨이퍼 + 위에서 본 두께 지도
+  function uniformScene(c, o, t) {
+    // 옆 그림 (x 16~196)
+    const TL = 24, TR = 188, TY = 96, wy = 170 + 110 * o.dist;
+    const shift = o.rot ? Math.sin(t * 2.2) * 18 : -14;      // 회전하면 자석이 오가며 깎이는 자리가 퍼짐
+    [[54, C.ms], [98, C.mn], [142, C.ms]].forEach(([x, col]) => { c.fillStyle = col; rr(c, x + shift * 0.5 - 9, TY - 26, 18, 16, 3); c.fill(); });
+    c.fillStyle = C.target; c.beginPath(); c.moveTo(TL, TY); c.lineTo(TR, TY); c.lineTo(TR, TY + 14);
+    for (let x = TR; x >= TL; x -= 3) {
+      const g1 = Math.exp(-Math.pow((x - 76 - (o.rot ? 0 : shift * 0.5)) / (o.rot ? 22 : 12), 2)), g2 = Math.exp(-Math.pow((x - 120 - (o.rot ? 0 : shift * 0.5)) / (o.rot ? 22 : 12), 2));
+      c.lineTo(x, TY + 14 - (2 + 10 * o.life) * (g1 + g2));
+    }
+    c.closePath(); c.fill();
+    label(c, "타깃", TL, TY - 38, { size: 12, color: C.faint });
+    c.fillStyle = C.wafer; c.fillRect(TL + 14, wy, TR - TL - 28, 7);
+    label(c, "웨이퍼", TL + 14, wy + 20, { size: 12, color: C.faint });
+    // 원자 길 (침식 자리에서 퍼져 나옴)
+    c.save(); c.beginPath(); c.rect(TL - 8, TY, TR - TL + 16, 300); c.clip();       // 옆 그림 칸 밖으로 나가지 않게
+    c.strokeStyle = C.metal; c.globalAlpha = 0.35; c.lineWidth = 1.2;
+    [76, 120].forEach((sx0) => { for (let k = -2; k <= 2; k++) { c.beginPath(); c.moveTo(sx0, TY + 12); c.lineTo(sx0 + k * 26 * (wy - TY) / 120, wy); c.stroke(); } });
+    c.restore();
+    // 두께 지도 (위에서 본 웨이퍼, 가운데 (282, 230) 반지름 70)
+    const cx = 282, cy = 236, rad = 72, n = 22, cell = (rad * 2) / n;
+    const prof = (u, v) => {     // u,v: -1~1 웨이퍼 위 자리 → 상대 두께
+      const r = Math.hypot(u, v);
+      const ring = Math.exp(-Math.pow((r - 0.55) / (0.25 + 0.55 * o.dist), 2));          // 가까우면 고리 모양이 그대로 찍힘
+      const center = 1 - 0.35 * r * r;
+      let th = (1 - o.dist) * (0.55 + 0.45 * ring) + o.dist * center;
+      th -= 0.25 * o.life * r * r;                                                        // 많이 닳으면 가장자리가 더 얇아지는 경향(개념)
+      if (!o.rot) th += 0.28 * u;                                                         // 회전이 멈추면 한쪽으로 치우침
+      return th;
+    };
+    c.save(); c.beginPath(); c.arc(cx, cy, rad, 0, Math.PI * 2); c.clip();           // 칸 가장자리를 둥근 웨이퍼 모양으로
+    c.fillStyle = C.metal;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const u = (i + 0.5) / n * 2 - 1, v = (j + 0.5) / n * 2 - 1;
+      if (u * u + v * v > 1.2) continue;
+      c.globalAlpha = clamp(0.15 + 0.85 * (prof(u, v) - 0.3) / 0.9, 0.08, 1);
+      c.fillRect(cx - rad + i * cell, cy - rad + j * cell, cell + 0.6, cell + 0.6);
+    }
+    c.restore();
+    c.strokeStyle = C.line; c.lineWidth = 1.4; c.beginPath(); c.arc(cx, cy, rad, 0, Math.PI * 2); c.stroke();
+    label(c, "위에서 본 두께 (진할수록 두꺼움)", cx, cy + rad + 18, { size: 12, align: "center", color: C.faint });
+  }
+
+  // 단계마다 [게이지 왼쪽, 오른쪽] 글자
+  const PARAMS = {
+    total: (b) => [7, 7, 7, 10, 12, 7][b] || 7,
+    draw(c, b, t, T) {
+      if (b === 0) {        // 타깃 전력
+        const x = sweep(t, T);
+        gauge(c, x, "낮게", "높게");
+        label(c, "타깃 전력을 올리면", 300, 22, { size: 14, align: "center", weight: 700 });
+        chamberAt(c, { t, neg: true, plasma: 0.35 + 0.65 * x, mag: 1, rot: t * 0.9, arCount: 8, ions: Math.round(3 + 10 * x), electrons: Math.round(6 + 6 * x),
+          atoms: Math.round(4 + 20 * x), spread: 0.9, erosion: 0.6, film: clamp(0.15 + 0.85 * x, 0, 1), hot: x }, 6, 84, 0.6);
+        label(c, "타깃이 붉을수록 뜨거움", 186, 360, { size: 12, align: "center", color: C.faint });
+        bars(c, [
+          { name: "증착 속도", v: 2 * x - 1, neg: "느림", pos: "빠름" },
+          { name: "타깃 온도·소모", v: 2 * x - 1, neg: "적음", pos: "큼" },
+          { name: "막 응력", v: null, vague: "달라짐 (조건 따라)" },
+          { name: "아크 위험", v: 1.4 * x - 0.7, neg: "적음", pos: "커짐" }
+        ]);
+      } else if (b === 1) { // Ar 압력
+        const x = sweep(t, T);
+        gauge(c, x, "낮게", "높게");
+        label(c, "아르곤 압력을 올리면", 300, 22, { size: 14, align: "center", weight: 700 });
+        chamberAt(c, { t, neg: true, plasma: 1, mag: 1, rot: t * 0.9, arCount: Math.round(6 + 26 * x), ions: 9, electrons: 9, atoms: Math.round(18 - 6 * x),
+          spread: 0.6 + 0.9 * x, scatter: 1.4 * x, erosion: 0.6, film: 0.4 }, 30, 68, 0.5);
+        trench(c, { t, top: 0.9 - 0.3 * x, side: 0.26 + 0.12 * x, bottom: 0.55 - 0.38 * x, over: 0.45 + 0.45 * x, depth: 1.5, arrive: 10, spread: 0.4 + 1.2 * x }, [30, 286, 310, 150]);
+        bars(c, [
+          { name: "직진성", v: 1 - 2 * x, neg: "흩어짐", pos: "곧게" },
+          { name: "바닥 피복", v: 0.8 - 1.6 * x, neg: "나쁨", pos: "좋음" },
+          { name: "증착 속도", v: 0.6 - 1.2 * x, neg: "느림", pos: "빠름" },
+          { name: "막 밀도", v: 0.6 - 1.2 * x, neg: "성김", pos: "치밀" }
+        ]);
+      } else if (b === 2) { // 기판 온도
+        const x = sweep(t, T);
+        gauge(c, x, "낮게", "높게");
+        label(c, "기판 온도를 올리면", 300, 22, { size: 14, align: "center", weight: 700 });
+        grains(c, x, [24, 130, 330, 220]);
+        bars(c, [
+          { name: "결정립 크기", v: 2 * x - 1, neg: "작음", pos: "큼" },
+          { name: "비저항", v: 1 - 2 * x, neg: "낮음", pos: "높음" },
+          { name: "막 밀도", v: 1.4 * x - 0.7, neg: "성김", pos: "치밀" },
+          { name: "막 응력", v: null, vague: "달라짐 (조건 따라)" }
+        ]);
+      } else if (b === 3) { // 질소 비율 — 올렸다가 다시 내림
+        const half = T / 2, up = t < half, n = up ? ease(t / (half * 0.9)) : 1 - ease((t - half) / (half * 0.9));
+        gauge(c, n, "적게", "많이");
+        label(c, up ? "질소를 늘리는 중" : "질소를 줄이는 중 — 속도가 늦게 돌아옴", 300, 22, { size: 14, align: "center", weight: 700 });
+        const r = hysteresis(c, n, up, [14, 76, 346, 250]);
+        const poison = clamp((HY.hi - r) / (HY.hi - HY.lo), 0, 1);
+        // 타깃 표면 띠: 금속 → 질화(포이즈닝)
+        c.fillStyle = C.target; rr(c, 44, 352, 290, 18, 4); c.fill();
+        c.fillStyle = C.n; c.globalAlpha = 0.85 * poison; rr(c, 44, 352, 290, 18, 4); c.fill(); c.globalAlpha = 1;
+        label(c, poison > 0.5 ? "타깃 표면이 질화막으로 덮임 (포이즈닝)" : "타깃 표면이 금속 상태", 189, 388, { size: 12.5, align: "center", weight: 700 });
+        label(c, "타깃 표면", 44, 340, { size: 11.5, color: C.faint });
+        bars(c, [
+          { name: "막 조성", v: 2 * n - 1, neg: "금속 많음", pos: "질소 많음" },
+          { name: "증착 속도", v: (r - 0.55) / 0.31, neg: "느림", pos: "빠름" },
+          { name: "타깃 표면", v: 2 * poison - 1, neg: "금속", pos: "질화됨" },
+          { name: "아크 위험", v: 1.2 * poison - 0.6, neg: "적음", pos: "커짐" }
+        ]);
+      } else if (b === 4) { // 균일도: 거리 → 자석 회전 → 타깃 수명 (세 장면을 이어서)
+        const P = T / 3, k = Math.min(2, Math.floor(t / P)), lt = t - k * P, x = ease(lt / (P * 0.7));
+        const o = k === 0 ? { dist: x, rot: true, life: 0.2 } : k === 1 ? { dist: 0.5, rot: x > 0.5, life: 0.2 } : { dist: 0.5, rot: true, life: x };
+        const G2 = [["가까이", "멀리"], ["멈춤", "고르게 회전"], ["새 타깃", "많이 닳음"]][k];
+        gauge(c, k === 1 ? (o.rot ? 1 : 0) : x, G2[0], G2[1]);
+        label(c, ["타깃-웨이퍼 거리를 멀리하면", "자석 회전이 멈추면 / 돌면", "타깃이 닳아 가면"][k], 300, 22, { size: 14, align: "center", weight: 700 });
+        uniformScene(c, o, t);
+        bars(c, [
+          { name: "두께 균일도", v: k === 0 ? null : k === 1 ? (o.rot ? 0.6 : -0.9) : 0.5 - 1.3 * x, neg: "나쁨", pos: "좋음", vague: "모양이 달라짐" },
+          { name: "증착 속도", v: k === 0 ? 0.7 - 1.4 * x : k === 2 ? null : 0, neg: "느림", pos: "빠름", vague: "서서히 변함" },
+          { name: "타깃 사용량", v: k === 2 ? 2 * x - 1 : k === 1 ? (o.rot ? 0.5 : -0.6) : 0, neg: k === 1 ? "한 자리만" : "적음", pos: k === 1 ? "고르게" : "많음" }
+        ]);
+      } else {              // 기판 바이어스
+        const x = sweep(t, T);
+        gauge(c, x, "끔", "높게");
+        label(c, "기판 바이어스를 올리면", 300, 22, { size: 14, align: "center", weight: 700 });
+        const tr = trench(c, { t, top: 0.85 - 0.15 * x, side: 0.3 + 0.12 * x, bottom: 0.3 + 0.45 * x, over: 0.85 - 0.6 * x, depth: 1.7, arrive: 9, spread: 0.7 }, [20, 76, 340, 330]);
+        // 웨이퍼로 끌려오는 이온 (곧게 아래로) + 입구에서 다시 떨어져 바닥으로 가는 원자
+        const ni = Math.round(1 + 9 * x);
+        for (let i = 0; i < ni; i++) {
+          const per = 0.9, p = ((t + R(i + 500) * per) % per) / per, xx = 40 + R(i + 520) * 300;
+          dot(c, xx, 80 + p * (tr.surf - 90), 3.4, C.ion);
+          label(c, "+", xx, 80 + p * (tr.surf - 90) - 0.5, { size: 8, weight: 800, align: "center", color: "#08213A" });
+        }
+        if (x > 0.25) {
+          for (let i = 0; i < 4; i++) {
+            const per = 1.2, p = ((t + R(i + 560) * per) % per) / per, side = i % 2 ? 1 : -1;
+            const sx0 = side < 0 ? tr.gl + 4 : tr.gr - 4;
+            dot(c, sx0 - side * p * (tr.gr - tr.gl) * 0.35, tr.surf + p * (tr.bot - tr.surf - 8), 3, C.metal);
+          }
+          label(c, "입구 막을 떼어 바닥으로", (tr.gl + tr.gr) / 2, tr.bot + 18, { size: 12, align: "center", weight: 700 });
+        }
+        bars(c, [
+          { name: "막 밀도", v: 2 * x - 1, neg: "성김", pos: "치밀" },
+          { name: "바닥 피복", v: 2 * x - 1, neg: "나쁨", pos: "좋음" },
+          { name: "막 응력", v: 2 * x - 1, neg: "인장 쪽", pos: "압축 쪽" },
+          { name: "증착 속도", v: 0.4 - 0.8 * x, neg: "느림", pos: "빠름" }
+        ]);
+      }
+    }
+  };
+
+  // 공정변수 맨 아래 조작 그림의 미션 (param-lab.js 상태를 읽기만 함, ALD와 같은 방식)
+  function setupParamMissions(box) {
+    const lab = document.querySelector("[data-param-lab]");
+    if (!lab) return;
+    const done = new Set();
+    const lv = (id) => +((lab.querySelector(`[data-var="${id}"]`) || {}).dataset || {}).level || 0;
+    function check() {
+      const ids = ["power", "press", "temp", "n2", "dist", "bias"], L = {};
+      ids.forEach((id) => { L[id] = lv(id); });
+      const changed = ids.filter((id) => L[id]).length;
+      if (L.power === 1 && changed === 1) done.add("power");
+      if (L.n2 === 1) done.add("poison");
+      if (changed >= 2 && lab.querySelector('[data-state="mixed"]')) done.add("mix");
+      box.querySelectorAll("[data-m]").forEach((li) => li.classList.toggle("is-done", done.has(li.dataset.m)));
+      box.querySelector("[data-done]").textContent = String(done.size);
+    }
+    lab.addEventListener("click", () => setTimeout(check, 0));
+    lab.addEventListener("keydown", () => setTimeout(check, 0));
+  }
+
+  const SCENES = { principle: PRINCIPLE, hardware: HARDWARE, flow: FLOW, parameters: PARAMS };
 
   // =============================================================
   // 스크롤 단계 체험 연결
@@ -665,7 +929,7 @@
     }
     function verdict() {
       const say = [st.route === "w"
-        ? "W 콘택: Ti가 바닥과 붙고, TiN이 W 원료 가스(WF₆)로부터 아래를 지키는 역할을 한다고 배웁니다 [검증 필요]. 구멍은 W CVD로 채웁니다."
+        ? "W 콘택: Ti가 바닥과 붙고 접촉 저항을 낮추며, TiN이 W 원료 가스(WF₆)의 불소가 아래를 공격하지 않게 막습니다. 구멍은 W CVD로 채웁니다."
         : "Cu 배선: TaN/Ta 배리어가 구리가 절연막·실리콘으로 퍼지는 것을 막고, 얇은 Cu 시드가 전기도금의 시작점이 됩니다."];
       if (st.skipDegas) say.push("디개스를 건너뛰면 남은 수분·기체가 증착 중에 나와 막이 잘 붙지 않거나 불순물이 섞일 수 있습니다 [검증 필요].");
       if (st.skipPre) say.push("프리클린을 건너뛰면 바닥에 얇은 산화막(흰 줄)이 남아 아래 금속과의 접촉 저항이 커질 수 있습니다 [검증 필요].");
@@ -698,6 +962,7 @@
       if (SECTION === "hardware") mountHardwareBench(bench);
       if (SECTION === "flow") mountFlowBench(bench, root);
     }
+    document.querySelectorAll("[data-pl-missions]").forEach(setupParamMissions);
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); else start();
 })();

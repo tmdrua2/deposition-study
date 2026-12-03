@@ -9,7 +9,7 @@
 <!-- PVD 장비 페이지 (1부, 2026-12-02) — ALD 장비 페이지(equipment/ald.html)와 같은 틀
      ① 장비 무대: 스크롤하면 클러스터 장비가 모듈별로 분해 (데이터 data/pvd.js, 그리기 js/explode/*)
      ② 스퍼터 챔버 단면 지도: 부품에 마우스를 올리면 이름·한 줄 설명, 누르면 관련 하위 페이지 (js/figs/pvd-map.js)
-     ③ 섹션 카드 7개: 01~03 완성(1부), 04~07은 2부 → "준비 중" (완성 여부는 js/pages.js EQUIP_SECTIONS.pvd) -->
+     ③ 섹션 카드 7개: 모두 완성 (1부 2026-12-02 + 2부 2026-12-03, 완성 여부는 js/pages.js EQUIP_SECTIONS.pvd) -->
 <body data-root="../" data-process="pvd" class="page-stage" data-equip="pvd">
   <!-- class="page-stage": 크림 바탕 + 장비 색 무대 (PVD = 카키 톤, css/tokens.css body[data-equip="pvd"]) -->
   <header id="site-header"></header>
@@ -131,12 +131,12 @@
       <p class="equip-stage-note">개념도 — 크기·위치는 실제 비율이 아닙니다.</p>
     </section>
 
-    <!-- 섹션 카드 7개 (순서 = CLAUDE.md "장비 페이지 틀"). 01~03 완성(1부), 04~07은 2부 → "준비 중" -->
+    <!-- 섹션 카드 7개 (순서 = CLAUDE.md "장비 페이지 틀"). 1부(01~03) + 2부(04~07, 2026-12-03) 모두 완성 -->
     <section class="sec-hub" id="sections" aria-labelledby="sec-hub-title">
       <div class="sec-hub-bg" aria-hidden="true"><div class="sec-hub-glow"></div><div class="stage-reed"></div></div>
       <div class="sec-hub-head">
         <h2 class="sec-hub-title" id="sec-hub-title">원리에서<br>면접 답변까지</h2>
-        <p class="sec-hub-lede">PVD 공부를 일곱 섹션으로 나눴습니다. 원리·장비 구성·공정 흐름 세 섹션을 먼저 열었고, 공정변수·문제와 점검·면접 질문·출처는 준비 중입니다.</p>
+        <p class="sec-hub-lede">PVD 공부를 일곱 섹션으로 나눴습니다. 원리부터 장비 구성·공정 흐름·공정변수·문제와 점검·면접 질문·출처까지 차례로 읽어 보세요.</p>
       </div>
       <ol class="sec-cards">
         <li class="sec-card" id="principle">
@@ -164,35 +164,35 @@
           </a>
         </li>
         <li class="sec-card" id="parameters">
-          <a aria-disabled="true">
+          <a href="pvd/parameters.html">
             <span class="sec-card-top"><span class="sec-card-no">04</span><span class="sec-card-en">Parameters</span></span>
             <strong class="sec-card-title">공정변수</strong>
             <span class="sec-card-desc">전력·압력·온도·가스 비율을 바꾸면 막이 어떻게 달라지나</span>
-            <span class="sec-card-state is-soon">준비 중</span>
+            <span class="sec-card-state">읽기</span>
           </a>
         </li>
         <li class="sec-card" id="troubleshooting">
-          <a aria-disabled="true">
+          <a href="pvd/troubleshooting.html">
             <span class="sec-card-top"><span class="sec-card-no">05</span><span class="sec-card-en">Troubleshooting</span></span>
             <strong class="sec-card-title">문제와 점검</strong>
             <span class="sec-card-desc">두께·균일도·파티클·아크 이상이 생겼을 때 점검 순서</span>
-            <span class="sec-card-state is-soon">준비 중</span>
+            <span class="sec-card-state">읽기</span>
           </a>
         </li>
         <li class="sec-card" id="interview">
-          <a aria-disabled="true">
+          <a href="pvd/interview.html">
             <span class="sec-card-top"><span class="sec-card-no">06</span><span class="sec-card-en">Interview</span></span>
             <strong class="sec-card-title">면접 질문</strong>
             <span class="sec-card-desc">장비사 면접에서 직접 설명해 보는 질문과 답</span>
-            <span class="sec-card-state is-soon">준비 중</span>
+            <span class="sec-card-state">읽기</span>
           </a>
         </li>
         <li class="sec-card" id="sources">
-          <a aria-disabled="true">
+          <a href="pvd/sources.html">
             <span class="sec-card-top"><span class="sec-card-no">07</span><span class="sec-card-en">Sources</span></span>
             <strong class="sec-card-title">출처</strong>
             <span class="sec-card-desc">실제로 열어 확인한 자료 목록</span>
-            <span class="sec-card-state is-soon">준비 중</span>
+            <span class="sec-card-state">읽기</span>
           </a>
         </li>
       </ol>

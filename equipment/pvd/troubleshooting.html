@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>문제와 점검 | PVD 장비 | LAYER BY LAYER · 증착 공정 노트</title>
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<!-- PVD 섹션 하위 페이지 (05 문제와 점검) — 공용 컴포넌트 js/ui/trouble-page.js (PECVD·ALD와 같은 순서·같은 코드)
+     ① 네 칸 점검 틀 단계 카드 [data-sx-trouble]: 한 곳만인가 → 갑자기인가 → 원인 나누기 → 조치
+        가운데 고정 그림 = PVD 계통도(js/figs/pvd-sys-map.js의 PvdSysMap). 단계마다 살펴볼 계통이 켜지고, 길이 하나면 그 길로 확대
+     ② 점검 게임 [data-tg]: 증상 → 한 챔버만/모든 챔버 → 갑자기/서서히 → 계통도에 후보 부품 번호 고리 + 후보 목록이 좁혀짐 → 확인·조치·예방
+        게임 내용은 아래 ③ 증상별 <details>에서 JS가 읽어 씀 (내용은 한 곳에만 씀)
+        후보 <li class="tf-cand">의 data-scope(one·all·any) · data-time(sudden·slow·any) · data-spot(계통도 자리) · data-sys(계통)
+     ③ 증상별 점검 순서 (문제 하나당 <details>, 안에 점검 순서 <ol>) + PM 항목 → ④ 부품 패널 → ⑤ 출처
+     장비별 데이터(단계 장면·계통도 연결): js/sim/pvd-trouble-sx.js
+     움직임 줄이기·?still=1 → 단계마다 정지 그림 세로 나열, 게임은 그대로 누를 수 있음(움직임만 없음), 증상 목록은 모두 펼침 -->
+<body data-root="../../" data-process="pvd" class="page-stage sec-page" data-equip="pvd" data-section="troubleshooting">
+  <header id="site-header"></header>
+
+  <section class="sec-hero">
+    <div class="sec-hero-bg" aria-hidden="true"><div class="sec-hero-glow"></div><div class="stage-reed"></div></div>
+    <div class="sec-hero-inner">
+      <a class="sec-back" href="../pvd.html#sections">PVD 장비로 돌아가기</a>
+      <p class="sec-kicker"><span class="sec-kicker-no">05</span><span class="sec-kicker-of">/ 07</span><span class="sec-kicker-en">Troubleshooting</span></p>
+      <h1 class="sec-title">문제와 점검</h1>
+      <p class="sec-lede">부품부터 뜯어보지 않습니다. 범위 → 시점 → 원인 나누기 → 조치 순서로 의심할 곳을 좁힙니다. 위에서 틀을 익히고, 맨 아래 점검 게임에서 직접 좁혀 보세요.</p>
+    </div>
+    <nav class="sec-rail-wrap" aria-label="PVD 섹션"><ol class="sec-rail" data-sec-rail></ol></nav>
+  </section>
+
+  <main class="sec-main">
+    <!-- 지연 로딩: gsap → ScrollTrigger → sx-engine → pvd-sys-map(PvdSysMap) → trouble-page(문제와 점검 공용) → pvd-trouble-sx(PVD 데이터) -->
+    <section class="sec-band sx-band" aria-labelledby="frame"
+      data-lazy-scripts="../../vendor/gsap/gsap.min.js ../../vendor/gsap/ScrollTrigger.min.js ../../js/sim/sx-engine.js ../../js/figs/pvd-sys-map.js ../../js/ui/trouble-page.js ../../js/sim/pvd-trouble-sx.js">
+      <div class="sec-scrolly-bg" aria-hidden="true"><div class="sec-scrolly-glow"></div><div class="stage-reed"></div></div>
+      <div class="sec-band-inner">
+        <div class="sec-scrolly-head">
+          <h2 id="frame">모든 문제에 쓰는 네 칸 점검 틀</h2>
+          <p>증상이 달라도 처음 몇 단계는 같습니다. 스크롤하면 단계마다 <em>살펴볼 계통</em>이 계통도에서 켜지고, 고리가 의심할 부품을 가리킵니다. 대표적인 점검 순서이고 실제 판단 기준은 장비·회사마다 다릅니다 <span class="verify-tag">검증 필요</span>.</p>
+        </div>
+
+        <!-- ① 스크롤 단계 체험 -->
+        <div class="sx sx-tr" data-sx data-sx-trouble>
+          <div class="sx-steps" data-sx-steps>
+            <article class="sx-step" data-beat="0" id="scope">
+              <p class="sx-no"><b>1</b> / 4</p>
+              <h3>한 곳만인가?</h3>
+              <p><strong>한 챔버만</strong> 이상하면 그 챔버에만 있는 것 — 타깃, 실드, 크라이오 펌프, 자석 — 을 먼저 봅니다.</p>
+              <p><strong>모든 챔버</strong>가 함께 이상하면 함께 쓰는 것 — 가스 공급, 디개스·프리클린, 레시피, 측정 장비 — 을 먼저 봅니다.</p>
+              <details class="sx-note"><summary>메모: 같은 막을 쌓는 챔버끼리 비교</summary><div class="sx-note-body">
+                <p>PVD는 챔버마다 타깃 재료가 정해져 있어서, 같은 재료를 쓰는 다른 챔버나 다른 장비가 가장 좋은 비교 대상입니다. 이상한 챔버와 정상 챔버의 전력·압력·전압 로그를 나란히 놓고 다른 값을 찾습니다.</p>
+                <p>디개스·프리클린 챔버는 모든 웨이퍼가 지나가므로, 여기가 원인이면 뒤의 여러 스퍼터 챔버가 함께 나빠 보입니다.</p>
+                <p class="sx-links"><a href="../pvd.html#part=pm">스퍼터 챔버 패널</a><a href="../pvd.html#part=degas">디개스 챔버 패널</a><a href="hardware.html#hw-cluster">장비 구성: 클러스터 자리</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="1" id="timing">
+              <p class="sx-no"><b>2</b> / 4</p>
+              <h3>갑자기인가, 서서히인가?</h3>
+              <p><strong>갑자기</strong> 생겼으면 그 시점에 바뀐 것 — 타깃·실드 교체, 챔버를 연 정비, 레시피 변경, 알람 — 을 찾습니다.</p>
+              <p><strong>서서히</strong> 나빠졌으면 닳거나 쌓이는 것 — 타깃 침식(레이스트랙), 실드에 쌓인 막, 크라이오 펌프에 모인 기체 — 을 봅니다.</p>
+              <details class="sx-note"><summary>메모: CS 엔지니어가 먼저 여는 기록</summary><div class="sx-note-body">
+                <p>① <strong>알람 기록</strong>(아크 횟수 포함) ② <strong>최근 PM 이력</strong>(타깃·실드를 언제 바꿨나, 크라이오 펌프를 언제 재생했나) ③ <strong>레시피 변경 여부</strong>. 여기에 타깃 누적 사용량과 실드 누적 사용량을 더해 증상이 시작된 날짜와 맞춰 봅니다.</p>
+                <p>PVD는 소모품(타깃·실드)의 사용량이 곧 시계입니다. 서서히 나빠지는 문제라면 사용량에 따라 두께·균일도·파티클이 함께 움직였는지 추이를 봅니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p class="sx-links"><a href="../pvd.html#part=magnetron">타깃·마그네트론 패널</a><a href="../pvd.html#part=cryo">크라이오 펌프 패널</a><a href="../pvd.html#part=hmi">조작 화면 (기록)</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="2" id="split">
+              <p class="sx-no"><b>3</b> / 4</p>
+              <h3>원인 나누기: 어느 길의 문제인가</h3>
+              <p>장비를 <strong>가스 공급 · 진공 배기 · 전원·제어 · 이송·전처리</strong> 네 길로 나누고, 로그와 측정 결과로 후보를 하나씩 지웁니다.</p>
+              <p>예: 속도가 변했다 → 전원(전력·타깃 수명)과 가스(압력·질소). 비저항이 올랐다 → 진공(누설·수분)과 전처리(디개스·프리클린).</p>
+              <details class="sx-note"><summary>메모: PVD에서 먼저 의심하는 두 가지</summary><div class="sx-note-body">
+                <p><strong>소모품 상태</strong>: 타깃이 닳고 실드에 막이 쌓이면 속도·균일도·파티클이 함께 변합니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p><strong>진공의 질</strong>: 바닥 압력이 나쁘면 남은 수분·산소가 금속 막에 섞여 비저항이 오르고 막이 잘 안 붙습니다(<a href="../../basics/vacuum.html">진공</a>).</p>
+                <p class="sx-links"><a href="../pvd.html#part=gas">가스 공급부 패널</a><a href="../pvd.html#part=power">DC 전원 패널</a><a href="parameters.html">공정변수</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="3" id="fix">
+              <p class="sx-no"><b>4</b> / 4</p>
+              <h3>조치와 확인</h3>
+              <p>원인 부품을 고친 뒤 <strong>테스트 웨이퍼</strong>를 같은 레시피로 돌려 두께·균일도·비저항·파티클을 다시 잽니다.</p>
+              <p>정상 챔버·이전 기록과 같은 수준으로 돌아온 것을 확인하고 생산을 다시 시작합니다. 원인과 조치는 기록으로 남깁니다.</p>
+              <details class="sx-note"><summary>메모: 타깃·실드를 바꾼 뒤</summary><div class="sx-note-body">
+                <p>챔버를 열었다면 누설 검사와 펌프 다운을 먼저 확인합니다. 새 타깃은 표면의 산화막·이물을 걷어 내는 번인(길들이기)을 한 뒤 테스트 웨이퍼를 돌립니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p>같은 증상이 다시 나오면 고친 부품이 원인이 아니었을 수 있습니다. 지운 후보와 남은 후보를 기록해 두면 다음 점검이 빨라집니다.</p>
+                <p class="sx-links"><a href="#game">아래 점검 게임</a><a href="flow.html">공정 흐름 (웨이퍼 경로)</a></p>
+              </div></details>
+            </article>
+          </div>
+
+          <div class="sx-stage-col">
+            <figure class="sx-stage">
+              <div class="sx-top">
+                <div class="sx-where">
+                  <p class="sx-stage-name" data-sx-name aria-live="polite"></p>
+                  <ol class="sx-dots" data-sx-dots aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+                </div>
+                <p class="sx-zone" data-sx-zone></p>
+              </div>
+              <div class="sx-svg-box" data-sx-svg></div>
+              <p class="sx-desc" data-sx-desc></p>
+              <figcaption class="sx-cap">
+                <ul class="scrolly-legend hx-legend" aria-label="그림 범례">
+                  <li><i class="k-lit"></i>살펴볼 계통</li><li><i class="k-mark"></i>의심할 부품</li><li><i class="k-ar"></i>아르곤</li><li><i class="k-n2"></i>질소</li>
+                </ul>
+                <p class="sx-cap-note">개념도: 스퍼터 챔버 하나를 중심으로 그린 계통도입니다. 위치·크기는 실제 비율이 아닙니다.</p>
+              </figcaption>
+            </figure>
+          </div>
+
+          <aside class="sx-notes-col" aria-label="보충 메모">
+            <div class="sx-notes"><div class="sx-note-live" data-sx-note aria-live="polite"></div></div>
+          </aside>
+        </div>
+
+        <!-- ② 점검 게임 -->
+        <div class="bn tg" data-tg id="game">
+          <div class="bn-head">
+            <h2 id="game-title">점검 게임: 후보를 좁혀 보세요</h2>
+            <p>고객사에서 증상을 알려 왔습니다. 증상 → 범위 → 시점을 차례로 고르면 계통도에 후보 부품이 번호 고리로 켜지고 목록이 좁혀집니다. 마지막에 확인 방법과 조치를 봅니다.</p>
+          </div>
+          <noscript><p class="tg-noscript">점검 게임은 스크립트가 켜져 있어야 동작합니다. 아래 "증상별 점검 순서"에 같은 내용이 모두 있습니다.</p></noscript>
+          <div class="tg-grid" hidden data-tg-ui>
+            <div class="bn-panel tg-ctl">
+              <div class="tg-q" data-tg-q="sym"><p class="tg-q-h"><b>1</b>어떤 증상인가요?</p>
+                <div class="tg-syms" data-tg-syms role="group" aria-label="증상 고르기"></div></div>
+              <div class="tg-q" data-tg-q="scope"><p class="tg-q-h"><b>2</b>어디서 생기나요?</p>
+                <div class="tg-opts" role="group" aria-label="범위 고르기">
+                  <button type="button" data-tg-scope="one" aria-pressed="false">한 챔버만</button>
+                  <button type="button" data-tg-scope="all" aria-pressed="false">모든 챔버</button>
+                </div></div>
+              <div class="tg-q" data-tg-q="time"><p class="tg-q-h"><b>3</b>언제부터인가요?</p>
+                <div class="tg-opts" role="group" aria-label="시점 고르기">
+                  <button type="button" data-tg-time="sudden" aria-pressed="false">갑자기</button>
+                  <button type="button" data-tg-time="slow" aria-pressed="false">서서히</button>
+                </div></div>
+              <button type="button" class="tg-reset" data-tg-reset>처음부터 다시</button>
+            </div>
+            <figure class="bn-panel tg-map">
+              <div class="tg-map-top">
+                <p class="tg-funnel" data-tg-funnel aria-live="polite"></p>
+              </div>
+              <div class="tg-svg" data-tg-svg></div>
+              <figcaption class="tg-cap" data-tg-cap>번호 고리 = 아래 후보 번호. 켜진 계통 = 후보가 있는 길.</figcaption>
+            </figure>
+          </div>
+          <div class="tg-result" data-tg-result aria-live="polite" hidden></div>
+        </div>
+
+        <!-- ③ 증상별 점검 순서 (게임이 이 내용을 읽음) -->
+        <div class="tg-all">
+          <h2 id="troubleshooting">증상별 점검 순서</h2>
+          <p class="tg-all-lede">게임에서 본 내용을 증상마다 한 번에 펼쳐 봅니다. 원인 후보 이름을 누르면 장비 페이지에서 그 부품 패널이 열립니다. 후보 옆 작은 표시는 "어떤 범위·시점일 때 의심하나"입니다.</p>
+          <div class="tf-wrap" data-tf-all>
+
+          <!-- ===================== A. 증착 속도·두께 변화 ===================== -->
+          <details class="tf" id="tf-rate" data-tg-case>
+            <summary><span class="tf-key">A</span><span class="tf-sum"><span class="tf-sum-name">증착 속도·두께 변화</span><span class="tf-sum-hint">같은 레시피인데 막이 얇아지거나 두꺼워짐</span></span></summary>
+            <div class="tf-body">
+              <div class="tf-ask">
+                <p class="tf-ask-title">CS 엔지니어가 고객에게 먼저 물어볼 것</p>
+                <ul>
+                  <li>어느 챔버에서, 언제부터, 얇아졌나요 두꺼워졌나요?</li>
+                  <li>타깃·실드를 최근에 바꿨나요? 타깃을 얼마나 썼나요?</li>
+                  <li>레시피(전력·압력·질소)를 바꾼 적이 있나요?</li>
+                  <li>같은 측정 장비로 잰 값인가요?</li>
+                </ul>
+              </div>
+              <ol class="tf-flow">
+                <li class="tf-step" style="--i:0">
+                  <p class="tf-step-no">01 · 범위</p>
+                  <p class="tf-step-q">한 챔버만인가, 모든 챔버인가</p>
+                  <div class="tf-branch">
+                    <p><strong>한 챔버만</strong> → 그 챔버의 타깃 수명, 전원, 실드</p>
+                    <p><strong>모든 챔버</strong> → 함께 쓰는 가스 공급·레시피·측정 장비</p>
+                  </div>
+                </li>
+                <li class="tf-step" style="--i:1">
+                  <p class="tf-step-no">02 · 시점</p>
+                  <p class="tf-step-q">갑자기인가, 서서히인가</p>
+                  <div class="tf-branch">
+                    <p><strong>갑자기</strong> → 타깃·전원 교체, 레시피 변경</p>
+                    <p><strong>서서히</strong> → 타깃이 닳음, 실드에 막이 쌓임, 압력이 조금씩 흐트러짐</p>
+                  </div>
+                </li>
+                <li class="tf-step" style="--i:2">
+                  <p class="tf-step-no">03 · 원인 후보 → 확인 → 조치</p>
+                  <p class="tf-step-q">전력·압력 로그가 설정대로인지부터 보고 소모품으로 넘어간다</p>
+                  <ul class="tf-cands">
+                    <li class="tf-cand" data-scope="one" data-time="slow" data-spot="target" data-sys="heat"><a class="tf-part" href="../pvd.html#part=magnetron">타깃 수명 (레이스트랙이 깊어짐) <span>타깃·마그네트론 패널</span></a>
+                      <p><b>확인</b> 타깃 누적 사용량과 두께 추이가 함께 움직였는지 <span class="verify-tag">검증 필요</span></p>
+                      <p><b>조치</b> 타깃 교체 → 번인 → 테스트 웨이퍼</p></li>
+                    <li class="tf-cand" data-scope="one" data-time="sudden" data-spot="power" data-sys="heat"><a class="tf-part" href="../pvd.html#part=power">전원 출력 이상 <span>DC 전원 패널</span></a>
+                      <p><b>확인</b> 설정 전력과 실제 전력·전압 로그, 전원 교체·알람 기록</p>
+                      <p><b>조치</b> 전원 점검·교체 후 테스트 웨이퍼</p></li>
+                    <li class="tf-cand" data-scope="one" data-time="any" data-spot="shield" data-sys=""><a class="tf-part" href="../pvd.html#part=pm">실드 상태 (막이 두껍게 쌓임 / 교체 직후) <span>스퍼터 챔버 패널</span></a>
+                      <p><b>확인</b> 실드 누적 사용량, 교체 직후라면 안정화(번인)를 했는지 <span class="verify-tag">검증 필요</span></p>
+                      <p><b>조치</b> 실드 교체 또는 안정화 후 다시 측정</p></li>
+                    <li class="tf-cand" data-scope="any" data-time="any" data-spot="mfc target" data-sys="supply heat"><a class="tf-part" href="../pvd.html#part=gas">타깃 포이즈닝 (반응성 공정) <span>가스 공급부 패널</span></a>
+                      <p><b>확인</b> 같은 질소 유량에서 전압·속도가 달라졌는지, 질소 유량 기록 <span class="verify-tag">검증 필요</span></p>
+                      <p><b>조치</b> 질소 조건 조정, 타깃 표면 정리(번인)</p></li>
+                    <li class="tf-cand" data-scope="any" data-time="slow" data-spot="gauge mfc" data-sys="supply vac"><a class="tf-part" href="../pvd.html#part=gas">Ar 압력·유량 흐트러짐 <span>가스 공급부 패널</span></a>
+                      <p><b>확인</b> 압력계 읽음값과 MFC 유량이 설정대로인지</p>
+                      <p><b>조치</b> MFC·압력계 교정 후 테스트 웨이퍼</p></li>
+                    <li class="tf-cand" data-scope="all" data-time="sudden" data-spot="ctrl" data-sys="heat"><a class="tf-part" href="../pvd.html#part=hmi">레시피·측정 장비 <span>조작 화면 패널</span></a>
+                      <p><b>확인</b> 모든 챔버가 같은 날부터라면 레시피 변경 이력, 측정 장비 보정 이력</p>
+                      <p><b>조치</b> 변경 전 레시피와 비교, 측정 장비를 기준 웨이퍼로 확인</p></li>
+                  </ul>
+                </li>
+                <li class="tf-step" style="--i:3" data-tg-final>
+                  <p class="tf-step-no">04 · 조치 후 확인</p>
+                  <p class="tf-step-q">테스트 웨이퍼로 두께를 다시 잰다</p>
+                  <p class="tf-step-text">정상 챔버·이전 기록과 같은 두께로 돌아왔는지 확인한 뒤 생산을 다시 시작하고, 원인과 조치를 기록합니다.</p>
+                  <p class="tf-step-prevent"><b>예방 (PM 포인트)</b> 타깃 누적 사용량을 기록해 정해진 기준에서 미리 교체하고, 교체 뒤에는 번인과 테스트 웨이퍼로 속도를 확인합니다. 실드도 누적 사용량 기준으로 바꿉니다. 기준은 장비마다 다릅니다 <span class="verify-tag">검증 필요</span>. <a href="../pvd.html#part=magnetron">타깃·마그네트론 패널 PM 포인트</a></p>
+                </li>
+              </ol>
+            </div>
+          </details>
+
+          <!-- ===================== B. 균일도 ===================== -->
+          <details class="tf" id="tf-uniform" data-tg-case>
+            <summary><span class="tf-key">B</span><span class="tf-sum"><span class="tf-sum-name">두께 균일도 나빠짐</span><span class="tf-sum-hint">웨이퍼 안 두께 차이가 커짐 (고리·한쪽 치우침)</span></span></summary>
+            <div class="tf-body">
+              <div class="tf-ask">
+                <p class="tf-ask-title">CS 엔지니어가 고객에게 먼저 물어볼 것</p>
+                <ul>
+                  <li>두께 맵 모양은요? (가운데·가장자리·고리·한쪽 치우침)</li>
+                  <li>어느 챔버에서, 언제부터인가요?</li>
+                  <li>최근 타깃 교체·챔버를 연 정비·로봇 작업이 있었나요?</li>
+                </ul>
+              </div>
+              <ol class="tf-flow">
+                <li class="tf-step" style="--i:0">
+                  <p class="tf-step-no">01 · 범위</p>
+                  <p class="tf-step-q">한 챔버만인가, 모든 챔버인가</p>
+                  <div class="tf-branch">
+                    <p><strong>한 챔버만</strong> → 그 챔버의 자석 회전, 타깃 침식, 척 높이, 웨이퍼 놓임</p>
+                    <p><strong>모든 챔버</strong> → 레시피·측정 장비, 공용 이송 로봇</p>
+                  </div>
+                </li>
+                <li class="tf-step" style="--i:1">
+                  <p class="tf-step-no">02 · 시점</p>
+                  <p class="tf-step-q">갑자기인가, 서서히인가</p>
+                  <div class="tf-branch">
+                    <p><strong>갑자기</strong> → 자석 회전 정지, 정비 뒤 척 높이·웨이퍼 놓임</p>
+                    <p><strong>서서히</strong> → 레이스트랙 침식이 깊어짐</p>
+                  </div>
+                </li>
+                <li class="tf-step" style="--i:2">
+                  <p class="tf-step-no">03 · 원인 후보 → 확인 → 조치</p>
+                  <p class="tf-step-q">두께 맵 모양과 정비 이력을 함께 보고 좁힌다</p>
+                  <ul class="tf-cands">
+                    <li class="tf-cand" data-scope="one" data-time="slow" data-spot="target" data-sys="heat"><a class="tf-part" href="../pvd.html#part=magnetron">레이스트랙 침식이 깊어짐 <span>타깃·마그네트론 패널</span></a>
+                      <p><b>확인</b> 타깃 누적 사용량에 따라 맵 모양이 조금씩 변했는지 <span class="verify-tag">검증 필요</span></p>
+                      <p><b>조치</b> 타깃 교체 → 번인 → 여러 점 두께</p></li>
+                    <li class="tf-cand" data-scope="one" data-time="sudden" data-spot="magnet" data-sys="heat"><a class="tf-part" href="../pvd.html#part=magnetron">자석 회전 정지·이상 <span>타깃·마그네트론 패널</span></a>
+                      <p><b>확인</b> 회전 알람·속도 기록, 맵이 한쪽으로 치우쳤는지</p>
+                      <p><b>조치</b> 회전 기구 수리, 침식이 이미 한쪽으로 깊으면 타깃 교체</p></li>
+                    <li class="tf-cand" data-scope="one" data-time="sudden" data-spot="chuck" data-sys="heat"><a class="tf-part" href="../pvd.html#part=pm">타깃-웨이퍼 거리·척 높이 <span>스퍼터 챔버 패널</span></a>
+                      <p><b>확인</b> 정비 뒤 척 높이(거리) 설정이 바뀌었는지 <span class="verify-tag">검증 필요</span></p>
+                      <p><b>조치</b> 높이 다시 맞추고 테스트 웨이퍼</p></li>
+                    <li class="tf-cand" data-scope="one" data-time="sudden" data-spot="slit tm" data-sys="xfer"><a class="tf-part" href="../pvd.html#part=tm">웨이퍼 놓임 위치 <span>트랜스퍼 모듈 패널</span></a>
+                      <p><b>확인</b> 진공 로봇이 척 가운데에 놓는지(티칭), 리프트 핀 높이</p>
+                      <p><b>조치</b> 로봇 티칭·핀 높이 다시 맞춤</p></li>
+                    <li class="tf-cand" data-scope="all" data-time="sudden" data-spot="ctrl" data-sys="heat"><a class="tf-part" href="../pvd.html#part=hmi">레시피·측정 장비 <span>조작 화면 패널</span></a>
+                      <p><b>확인</b> 압력·전력 레시피 변경 이력(압력이 바뀌면 분포 모양도 바뀜), 측정 장비 보정 <span class="verify-tag">검증 필요</span></p>
+                      <p><b>조치</b> 변경 전 레시피와 비교, 기준 웨이퍼로 측정 장비 확인</p></li>
+                  </ul>
+                </li>
+                <li class="tf-step" style="--i:3" data-tg-final>
+                  <p class="tf-step-no">04 · 조치 후 확인</p>
+                  <p class="tf-step-q">테스트 웨이퍼로 여러 점 두께를 다시 잰다</p>
+                  <p class="tf-step-text">정상 챔버·이전 기록과 같은 균일도로 돌아왔는지 확인한 뒤 생산을 다시 시작합니다.</p>
+                  <p class="tf-step-prevent"><b>예방 (PM 포인트)</b> 타깃 누적 사용량 기준으로 미리 교체하고, 자석 회전 기구와 냉각수를 정기 점검합니다. 정비 뒤에는 척 높이와 웨이퍼 놓임(로봇 티칭)을 확인합니다 <span class="verify-tag">검증 필요</span>. <a href="../pvd.html#part=magnetron">타깃·마그네트론 패널</a> <a href="../pvd.html#part=pm">스퍼터 챔버 패널</a></p>
+                </li>
+              </ol>
+            </div>
+          </details>
+
+          <!-- ===================== C. 파티클 ===================== -->
+          <details class="tf" id="tf-particle" data-tg-case>
+            <summary><span class="tf-key">C</span><span class="tf-sum"><span class="tf-sum-name">파티클 증가</span><span class="tf-sum-hint">웨이퍼 위 입자·결함 수가 평소보다 많음</span></span></summary>
+            <div class="tf-body">
+              <div class="tf-ask">
+                <p class="tf-ask-title">CS 엔지니어가 고객에게 먼저 물어볼 것</p>
+                <ul>
+                  <li>파티클 맵에서 어디에 몰리나요? 막 조각 모양인가요?</li>
+                  <li>공정 없이 이송만 한 웨이퍼도 늘었나요?</li>
+                  <li>실드를 마지막으로 바꾼 뒤 얼마나 썼나요? 아크 알람이 늘었나요?</li>
+                  <li>최근 챔버를 연 정비가 있었나요?</li>
+                </ul>
+              </div>
+              <ol class="tf-flow">
+                <li class="tf-step" style="--i:0">
+                  <p class="tf-step-no">01 · 범위</p>
+                  <p class="tf-step-q">한 챔버만인가, 웨이퍼가 함께 지나는 길 전체인가</p>
+                  <div class="tf-branch">
+                    <p><strong>한 챔버만</strong> → 그 챔버의 실드·벽에 쌓인 막, 아크, 타깃 표면, 최근 연 정비</p>
+                    <p><strong>모든 챔버</strong> → 함께 지나는 길: <em>진공 쪽</em> 프리클린·LL·TM과 <em>대기 쪽</em> EFEM을 나눠서</p>
+                  </div>
+                </li>
+                <li class="tf-step" style="--i:1">
+                  <p class="tf-step-no">02 · 시점</p>
+                  <p class="tf-step-q">갑자기인가, 서서히인가</p>
+                  <div class="tf-branch">
+                    <p><strong>갑자기</strong> → 챔버를 연 정비 직후, 아크 증가</p>
+                    <p><strong>서서히</strong> → 실드·벽에 쌓인 막이 두꺼워져 벗겨짐 <span class="verify-tag">검증 필요</span></p>
+                  </div>
+                </li>
+                <li class="tf-step" style="--i:2">
+                  <p class="tf-step-no">03 · 원인 후보 → 확인 → 조치</p>
+                  <p class="tf-step-q">이송만 한 웨이퍼와 공정한 웨이퍼를 비교해 길을 나눈다</p>
+                  <ul class="tf-cands">
+                    <li class="tf-cand" data-scope="one" data-time="slow" data-spot="shield" data-sys=""><a class="tf-part" href="../pvd.html#part=pm">실드·벽에 쌓인 막 벗겨짐 <span>스퍼터 챔버 패널</span></a>
+                      <p><b>확인</b> 실드 누적 사용량·마지막 교체 시점, 파티클이 막 조각 모양인지 <span class="verify-tag">검증 필요</span></p>
+                      <p><b>조치</b> 실드 교체·챔버 세정, 교체 기준 다시 정하기</p></li>
+                    <li class="tf-cand" data-scope="one" data-time="any" data-spot="target power" data-sys="heat"><a class="tf-part" href="../pvd.html#part=power">아크 (순간 방전) <span>DC 전원 패널</span></a>
+                      <p><b>확인</b> 아크 횟수 기록과 파티클 증가 시점이 겹치는지</p>
+                      <p><b>조치</b> <a href="#tf-arc" data-tf-go="tf-arc">D. 아크가 잦음</a> 흐름으로</p></li>
+                    <li class="tf-cand" data-scope="one" data-time="slow" data-spot="target" data-sys="heat"><a class="tf-part" href="../pvd.html#part=magnetron">타깃 표면 노듈·들뜬 막 <span>타깃·마그네트론 패널</span></a>
+                      <p><b>확인</b> 타깃 표면 상태(정비 때 육안), 타깃 수명 끝인지 <span class="verify-tag">검증 필요</span></p>
+                      <p><b>조치</b> 번인 또는 타깃 교체</p></li>
+                    <li class="tf-cand" data-scope="one" data-time="sudden" data-spot="slit" data-sys="xfer"><a class="tf-part" href="../pvd.html#part=pm">챔버를 연 정비 직후 <span>스퍼터 챔버 패널</span></a>
+                      <p><b>확인</b> 오링·뚜껑 닫을 때 들어간 이물, 누설 검사·펌프 다운 시간</p>
+                      <p><b>조치</b> 세정 후 더미 웨이퍼 몇 장, 다시 측정</p></li>
+                    <li class="tf-cand" data-scope="all" data-time="slow" data-spot="preclean" data-sys="xfer"><a class="tf-part" href="../pvd.html#part=preclean">프리클린 챔버에 쌓인 막 <span>프리클린 챔버 패널</span></a>
+                      <p><b>확인</b> 모든 스퍼터 챔버 웨이퍼가 함께 늘었는지, 프리클린 덮개·실드 사용량 <span class="verify-tag">검증 필요</span></p>
+                      <p><b>조치</b> 프리클린 부품 세정·교체</p></li>
+                    <li class="tf-cand" data-scope="all" data-time="any" data-spot="ll tm efem" data-sys="xfer"><a class="tf-part" href="../pvd.html#part=loadlock">이송 길 (로드락·TM·EFEM) <span>로드락 패널</span></a>
+                      <p><b>확인</b> 이송만 한 웨이퍼도 늘었는지. 진공 쪽(로드락 벤트·펌핑, TM)과 대기 쪽(EFEM 필터)을 나눠서</p>
+                      <p><b>조치</b> 원인 모듈 정비 후 이송만 한 웨이퍼로 다시 확인</p></li>
+                  </ul>
+                </li>
+                <li class="tf-step" style="--i:3" data-tg-final>
+                  <p class="tf-step-no">04 · 조치 후 확인</p>
+                  <p class="tf-step-q">이송만 한 웨이퍼와 공정한 웨이퍼로 다시 잰다</p>
+                  <p class="tf-step-text">두 가지 모두 평소 수준이면 생산을 다시 시작합니다. 실드 교체 기준을 바꿨다면 그 뒤 추이를 지켜봅니다.</p>
+                  <p class="tf-step-prevent"><b>예방 (PM 포인트)</b> 실드를 쌓인 막이 떨어지기 전에 누적 사용량 기준으로 교체하고, 교체 뒤 번인·더미 웨이퍼로 안정화를 확인합니다. 아크 횟수 추이를 보고 늘면 타깃·실드를 먼저 점검합니다 <span class="verify-tag">검증 필요</span>. <a href="../pvd.html#part=pm">스퍼터 챔버 패널 PM 포인트</a></p>
+                </li>
+              </ol>
+            </div>
+          </details>
+
+          <!-- ===================== D. 아크 ===================== -->
+          <details class="tf" id="tf-arc" data-tg-case>
+            <summary><span class="tf-key">D</span><span class="tf-sum"><span class="tf-sum-name">아크가 잦음</span><span class="tf-sum-hint">타깃에서 순간 방전 알람이 늘어남 → 파티클·막 결함</span></span></summary>
+            <div class="tf-body">
+              <div class="tf-ask">
+                <p class="tf-ask-title">CS 엔지니어가 고객에게 먼저 물어볼 것</p>
+                <ul>
+                  <li>아크 알람이 언제부터, 어느 챔버에서 늘었나요?</li>
+                  <li>타깃을 최근에 바꿨나요? 번인은 했나요?</li>
+                  <li>반응성 공정(TiN 등)인가요? 질소 조건을 바꿨나요?</li>
+                </ul>
+              </div>
+              <ol class="tf-flow">
+                <li class="tf-step" style="--i:0">
+                  <p class="tf-step-no">01 · 범위</p>
+                  <p class="tf-step-q">한 챔버만인가, 모든 챔버인가</p>
+                  <div class="tf-branch">
+                    <p><strong>한 챔버만</strong> → 그 챔버의 타깃 표면, 실드, 전원 연결</p>
+                    <p><strong>모든 챔버</strong> → 공용 가스(질소 조건)·레시피</p>
+                  </div>
+                </li>
+                <li class="tf-step" style="--i:1">
+                  <p class="tf-step-no">02 · 시점</p>
+                  <p class="tf-step-q">갑자기인가, 서서히인가</p>
+                  <div class="tf-branch">
+                    <p><strong>갑자기</strong> → 새 타깃(번인 부족), 챔버를 연 뒤 이물, 전원 연결</p>
+                    <p><strong>서서히</strong> → 타깃 표면 노듈, 실드에 쌓인 막, 포이즈닝</p>
+                  </div>
+                </li>
+                <li class="tf-step" style="--i:2">
+                  <p class="tf-step-no">03 · 원인 후보 → 확인 → 조치</p>
+                  <p class="tf-step-q">아크 기록과 타깃·실드 이력을 맞춰 본다</p>
+                  <ul class="tf-cands">
+                    <li class="tf-cand" data-scope="one" data-time="slow" data-spot="target" data-sys="heat"><a class="tf-part" href="../pvd.html#part=magnetron">타깃 표면 노듈·절연물 <span>타깃·마그네트론 패널</span></a>
+                      <p><b>확인</b> 타깃 수명, 표면에 작은 돌기나 절연 물질이 생겼는지 <span class="verify-tag">검증 필요</span></p>
+                      <p><b>조치</b> 번인으로 표면 정리, 안 되면 타깃 교체</p></li>
+                    <li class="tf-cand" data-scope="any" data-time="any" data-spot="mfc target" data-sys="supply heat"><a class="tf-part" href="../pvd.html#part=gas">반응성 공정의 포이즈닝 <span>가스 공급부 패널</span></a>
+                      <p><b>확인</b> 질소 비율·유량 기록, 질화된 타깃 표면은 전기가 잘 안 통해 전하가 쌓이기 쉬움 <span class="verify-tag">검증 필요</span></p>
+                      <p><b>조치</b> 질소 조건 조정, 펄스 DC처럼 전하를 빼 주는 전원 방식 확인 <span class="verify-tag">검증 필요</span></p></li>
+                    <li class="tf-cand" data-scope="one" data-time="sudden" data-spot="target" data-sys="heat"><a class="tf-part" href="../pvd.html#part=magnetron">새 타깃 번인 부족 <span>타깃·마그네트론 패널</span></a>
+                      <p><b>확인</b> 타깃 교체 직후부터인지, 번인 조건대로 했는지</p>
+                      <p><b>조치</b> 번인 다시 → 아크 횟수 확인</p></li>
+                    <li class="tf-cand" data-scope="one" data-time="slow" data-spot="shield" data-sys=""><a class="tf-part" href="../pvd.html#part=pm">실드에 쌓인 막 · 실드와 타깃 사이 <span>스퍼터 챔버 패널</span></a>
+                      <p><b>확인</b> 실드 누적 사용량, 쌓인 막이 타깃 가장자리 쪽으로 자랐는지 <span class="verify-tag">검증 필요</span></p>
+                      <p><b>조치</b> 실드 교체</p></li>
+                    <li class="tf-cand" data-scope="one" data-time="sudden" data-spot="power" data-sys="heat"><a class="tf-part" href="../pvd.html#part=power">전원 케이블·접점, 아크 처리 기능 <span>DC 전원 패널</span></a>
+                      <p><b>확인</b> 전원 정비·교체 이력, 연결부 상태 <span class="verify-tag">검증 필요</span></p>
+                      <p><b>조치</b> 연결부 수리, 전원 점검</p></li>
+                  </ul>
+                </li>
+                <li class="tf-step" style="--i:3" data-tg-final>
+                  <p class="tf-step-no">04 · 조치 후 확인</p>
+                  <p class="tf-step-q">아크 횟수 → 파티클 → 두께</p>
+                  <p class="tf-step-text">아크 횟수가 평소 수준으로 내려왔는지 본 뒤, 테스트 웨이퍼로 파티클과 두께를 재서 기준과 비교합니다.</p>
+                  <p class="tf-step-prevent"><b>예방 (PM 포인트)</b> 아크 횟수 기록 추이를 보고, 늘기 시작하면 타깃·실드 상태를 먼저 점검합니다. 새 타깃은 번인을 정해진 대로 하고, 실드는 누적 사용량 기준으로 바꿉니다 <span class="verify-tag">검증 필요</span>. <a href="../pvd.html#part=power">DC 전원 패널 PM 포인트</a></p>
+                </li>
+              </ol>
+            </div>
+          </details>
+
+          <!-- ===================== E. 비저항·막 들뜸 ===================== -->
+          <details class="tf" id="tf-resist" data-tg-case>
+            <summary><span class="tf-key">E</span><span class="tf-sum"><span class="tf-sum-name">비저항 높음 · 막 들뜸</span><span class="tf-sum-hint">금속 막 저항이 높거나 막이 잘 붙지 않고 떨어짐</span></span></summary>
+            <div class="tf-body">
+              <div class="tf-ask">
+                <p class="tf-ask-title">CS 엔지니어가 고객에게 먼저 물어볼 것</p>
+                <ul>
+                  <li>비저항만 높은가요, 막이 떨어지기도 하나요?</li>
+                  <li>앞 공정이 끝나고 장비에 들어오기까지 오래 기다렸나요?</li>
+                  <li>최근 챔버를 열었거나 크라이오 펌프 재생 시기가 지났나요?</li>
+                </ul>
+              </div>
+              <ol class="tf-flow">
+                <li class="tf-step" style="--i:0">
+                  <p class="tf-step-no">01 · 범위</p>
+                  <p class="tf-step-q">한 챔버만인가, 모든 챔버인가</p>
+                  <div class="tf-branch">
+                    <p><strong>한 챔버만</strong> → 그 챔버의 진공(누설·크라이오 펌프), 척 온도</p>
+                    <p><strong>모든 챔버</strong> → 모든 웨이퍼가 지나는 디개스·프리클린, 공용 가스</p>
+                  </div>
+                </li>
+                <li class="tf-step" style="--i:1">
+                  <p class="tf-step-no">02 · 시점</p>
+                  <p class="tf-step-q">갑자기인가, 서서히인가</p>
+                  <div class="tf-branch">
+                    <p><strong>갑자기</strong> → 챔버를 연 뒤 누설, 디개스 히터 고장, 가스 용기 교체</p>
+                    <p><strong>서서히</strong> → 크라이오 펌프에 기체가 쌓여 바닥 압력이 나빠짐</p>
+                  </div>
+                </li>
+                <li class="tf-step" style="--i:2">
+                  <p class="tf-step-no">03 · 원인 후보 → 확인 → 조치</p>
+                  <p class="tf-step-q">바닥 압력부터 보고, 전처리로 넘어간다</p>
+                  <ul class="tf-cands">
+                    <li class="tf-cand" data-scope="all" data-time="sudden" data-spot="degas" data-sys="xfer"><a class="tf-part" href="../pvd.html#part=degas">디개스 부족 <span>디개스 챔버 패널</span></a>
+                      <p><b>확인</b> 디개스 온도·시간 기록, 히터 알람 <span class="verify-tag">검증 필요</span></p>
+                      <p><b>조치</b> 히터·센서 점검, 레시피 복원 후 테스트 웨이퍼</p></li>
+                    <li class="tf-cand" data-scope="all" data-time="any" data-spot="preclean" data-sys="xfer"><a class="tf-part" href="../pvd.html#part=preclean">프리클린 부족 (바닥 산화막 남음) <span>프리클린 챔버 패널</span></a>
+                      <p><b>확인</b> 식각량 기록, 접촉 저항(비아 저항)도 함께 올랐는지</p>
+                      <p><b>조치</b> 식각 조건 복원·부품 세정</p></li>
+                    <li class="tf-cand" data-scope="one" data-time="sudden" data-spot="gauge gate" data-sys="vac"><a class="tf-part" href="../pvd.html#part=cryo">진공 누설 → 수분·산소 <span>크라이오 펌프 패널</span></a>
+                      <p><b>확인</b> 밸브를 닫고 압력이 오르는 속도, 챔버를 연 뒤부터인지, 헬륨 누설 검사 <span class="verify-tag">검증 필요</span></p>
+                      <p><b>조치</b> 오링 교체·누설 부위 수리 → 바닥 압력 확인</p></li>
+                    <li class="tf-cand" data-scope="one" data-time="slow" data-spot="cryo" data-sys="vac"><a class="tf-part" href="../pvd.html#part=cryo">크라이오 펌프 재생 시기 지남 <span>크라이오 펌프 패널</span></a>
+                      <p><b>확인</b> 마지막 재생 이후 기간, 바닥 압력·펌프 다운 시간 추이</p>
+                      <p><b>조치</b> 재생 후 바닥 압력 확인</p></li>
+                    <li class="tf-cand" data-scope="all" data-time="sudden" data-spot="mfc gasline" data-sys="supply"><a class="tf-part" href="../pvd.html#part=gas">가스 순도·배관 누설 <span>가스 공급부 패널</span></a>
+                      <p><b>확인</b> 가스 용기 교체·배관 작업 뒤부터인지, 배관 누설 검사 <span class="verify-tag">검증 필요</span></p>
+                      <p><b>조치</b> 누설 수리·배관 퍼지</p></li>
+                    <li class="tf-cand" data-scope="one" data-time="any" data-spot="chuck" data-sys="heat"><a class="tf-part" href="../pvd.html#part=pm">척 온도 낮음 (결정립 작음) <span>스퍼터 챔버 패널</span></a>
+                      <p><b>확인</b> 척 온도 설정·읽음값, 막이 떨어지지는 않고 비저항만 높은지 <span class="verify-tag">검증 필요</span></p>
+                      <p><b>조치</b> 온도 조절 점검 후 테스트 웨이퍼(<a href="parameters.html#v-temp">공정변수: 기판 온도</a>)</p></li>
+                  </ul>
+                </li>
+                <li class="tf-step" style="--i:3" data-tg-final>
+                  <p class="tf-step-no">04 · 조치 후 확인</p>
+                  <p class="tf-step-q">바닥 압력 → 테스트 웨이퍼 비저항·접착</p>
+                  <p class="tf-step-text">바닥 압력이 평소 수준인지 본 뒤, 테스트 웨이퍼로 비저항을 재고 막이 떨어지지 않는지 확인합니다.</p>
+                  <p class="tf-step-prevent"><b>예방 (PM 포인트)</b> 크라이오 펌프를 정해진 주기나 바닥 압력이 나빠질 때 재생하고, 정비 뒤에는 누설 검사와 펌프 다운 시간을 확인합니다. 디개스 히터·온도 센서는 기준 웨이퍼로 주기적으로 확인합니다 <span class="verify-tag">검증 필요</span>. <a href="../pvd.html#part=cryo">크라이오 펌프 패널 PM 포인트</a></p>
+                </li>
+              </ol>
+            </div>
+          </details>
+
+          <!-- ===================== F. 바닥 피복·오버행 ===================== -->
+          <details class="tf" id="tf-coverage" data-tg-case>
+            <summary><span class="tf-key">F</span><span class="tf-sum"><span class="tf-sum-name">바닥 피복 부족 · 오버행</span><span class="tf-sum-hint">구멍 바닥·옆벽이 얇고 입구가 튀어나옴 → 시드 끊김·빈 곳</span></span></summary>
+            <div class="tf-body">
+              <div class="tf-ask">
+                <p class="tf-ask-title">CS 엔지니어가 고객에게 먼저 물어볼 것</p>
+                <ul>
+                  <li>단면 사진에서 바닥·옆벽·입구 두께가 어떤가요?</li>
+                  <li>구조가 더 깊고 좁아졌나요(고객 공정 변경)?</li>
+                  <li>압력·바이어스 레시피를 바꿨나요?</li>
+                </ul>
+              </div>
+              <ol class="tf-flow">
+                <li class="tf-step" style="--i:0">
+                  <p class="tf-step-no">01 · 범위</p>
+                  <p class="tf-step-q">한 챔버만인가, 모든 챔버인가</p>
+                  <div class="tf-branch">
+                    <p><strong>한 챔버만</strong> → 그 챔버의 바이어스, 타깃 침식, 척 높이</p>
+                    <p><strong>모든 챔버</strong> → 구조 변경(더 깊은 구멍), 레시피(압력)</p>
+                  </div>
+                </li>
+                <li class="tf-step" style="--i:1">
+                  <p class="tf-step-no">02 · 시점</p>
+                  <p class="tf-step-q">갑자기인가, 서서히인가</p>
+                  <div class="tf-branch">
+                    <p><strong>갑자기</strong> → 새 구조 웨이퍼, 바이어스 꺼짐, 레시피 변경</p>
+                    <p><strong>서서히</strong> → 타깃 침식으로 원자가 나오는 방향이 바뀜 <span class="verify-tag">검증 필요</span></p>
+                  </div>
+                </li>
+                <li class="tf-step" style="--i:2">
+                  <p class="tf-step-no">03 · 원인 후보 → 확인 → 조치</p>
+                  <p class="tf-step-q">PVD의 직진성 한계인지, 장비가 변한 것인지 나눈다</p>
+                  <ul class="tf-cands">
+                    <li class="tf-cand" data-scope="all" data-time="sudden" data-spot="ctrl" data-sys="heat"><a class="tf-part" href="../pvd.html#part=pm">직진성 한계 (구멍이 더 깊고 좁아짐) <span>스퍼터 챔버 패널</span></a>
+                      <p><b>확인</b> 고객 구조가 바뀌었는지, 같은 레시피에서 예전 구조는 괜찮은지</p>
+                      <p><b>조치</b> 압력·거리·바이어스 조건 다시 잡기, 더 고르게 덮는 방식(ALD·CVD 라이너) 검토 <span class="verify-tag">검증 필요</span></p></li>
+                    <li class="tf-cand" data-scope="any" data-time="any" data-spot="gauge mfc" data-sys="supply vac"><a class="tf-part" href="../pvd.html#part=gas">압력이 높음 (원자가 흩어짐) <span>가스 공급부 패널</span></a>
+                      <p><b>확인</b> 압력계 읽음값·Ar 유량이 설정대로인지</p>
+                      <p><b>조치</b> 압력·유량 보정(<a href="parameters.html#v-pressure">공정변수: 압력</a>)</p></li>
+                    <li class="tf-cand" data-scope="one" data-time="sudden" data-spot="bias" data-sys="heat"><a class="tf-part" href="../pvd.html#part=power">기판 바이어스 약함·꺼짐 <span>DC 전원 패널</span></a>
+                      <p><b>확인</b> 바이어스 전원 출력 로그와 알람 <span class="verify-tag">검증 필요</span></p>
+                      <p><b>조치</b> 바이어스 전원·매칭 점검 후 단면 확인</p></li>
+                    <li class="tf-cand" data-scope="one" data-time="slow" data-spot="target" data-sys="heat"><a class="tf-part" href="../pvd.html#part=magnetron">타깃 침식 (원자 방향 변화) <span>타깃·마그네트론 패널</span></a>
+                      <p><b>확인</b> 타깃 누적 사용량과 단면 변화가 함께 갔는지 <span class="verify-tag">검증 필요</span></p>
+                      <p><b>조치</b> 타깃 교체 후 단면 확인</p></li>
+                    <li class="tf-cand" data-scope="one" data-time="sudden" data-spot="chuck" data-sys="heat"><a class="tf-part" href="../pvd.html#part=pm">타깃-웨이퍼 거리·척 높이 <span>스퍼터 챔버 패널</span></a>
+                      <p><b>확인</b> 정비 뒤 척 높이가 바뀌었는지 <span class="verify-tag">검증 필요</span></p>
+                      <p><b>조치</b> 높이 다시 맞추고 단면 확인</p></li>
+                  </ul>
+                </li>
+                <li class="tf-step" style="--i:3" data-tg-final>
+                  <p class="tf-step-no">04 · 조치 후 확인</p>
+                  <p class="tf-step-q">단면으로 바닥·옆벽·입구 두께를 본다</p>
+                  <p class="tf-step-text">테스트 웨이퍼 단면에서 바닥·옆벽이 이어져 있고 입구가 막히지 않았는지 확인합니다. 시드라면 다음 도금에서 빈 곳이 없는지도 봅니다.</p>
+                  <p class="tf-step-prevent"><b>예방 (PM 포인트)</b> 구조가 바뀔 때는 단면으로 피복을 먼저 확인하고 조건을 잡습니다. 타깃은 누적 사용량 기준으로 바꾸고, 바이어스 전원 출력 기록을 주기적으로 봅니다 <span class="verify-tag">검증 필요</span>. <a href="../pvd.html#part=pm">스퍼터 챔버 패널</a></p>
+                </li>
+              </ol>
+            </div>
+          </details>
+          </div>
+
+          <!-- 증상별 한눈에: 자주 보는 짝 + PM 항목 -->
+          <div class="tp-pairs">
+            <h3>PVD에서 자주 보는 짝</h3>
+            <ul>
+              <li><strong>속도·균일도가 서서히</strong> 변하면 → 타깃 수명(레이스트랙)</li>
+              <li><strong>파티클·아크</strong> → 실드에 쌓인 막·타깃 표면·포이즈닝</li>
+              <li><strong>비저항·막 들뜸</strong> → 진공(누설·크라이오)·디개스·프리클린</li>
+              <li><strong>바닥 피복</strong> → 직진성 한계·압력·바이어스</li>
+            </ul>
+            <h3 id="pm-items">PM 항목</h3>
+            <ul>
+              <li><strong>실드 교체</strong> — 쌓인 막이 떨어져 파티클이 되기 전에, 누적 사용량 기준 <span class="verify-tag">검증 필요</span></li>
+              <li><strong>타깃 교체</strong> — 레이스트랙이 깊어져 속도·균일도가 변하거나 뚫리기 전에, 교체 뒤 번인 <span class="verify-tag">검증 필요</span></li>
+              <li><strong>크라이오 펌프 재생</strong> — 모인 기체를 데워 내보내 바닥 압력을 되살림, 주기 또는 성능 저하 때 <span class="verify-tag">검증 필요</span></li>
+            </ul>
+            <p>경향이며 장비마다 다릅니다 <span class="verify-tag">검증 필요</span>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="sec-read">
+      <!-- ④ 부품 패널 -->
+      <h2 id="panels">부품 패널</h2>
+      <p>각 부품 패널의 "자주 생기는 문제"에 부품 하나 기준의 점검 순서와 PM 포인트가 더 자세히 있습니다. 위 점검 순서는 그 내용을 증상 기준으로 다시 묶은 것입니다.</p>
+      <ul class="related-links">
+        <li><a href="../pvd.html#part=pm"><span class="related-name">스퍼터 챔버 (PM)</span><span class="related-desc">실드·척·웨이퍼 놓임·챔버를 연 정비</span></a></li>
+        <li><a href="../pvd.html#part=magnetron"><span class="related-name">타깃 · 마그네트론</span><span class="related-desc">타깃 수명·자석 회전·번인</span></a></li>
+        <li><a href="../pvd.html#part=power"><span class="related-name">DC 전원</span><span class="related-desc">전력·아크·척 바이어스</span></a></li>
+        <li><a href="../pvd.html#part=gas"><span class="related-name">가스 공급부</span><span class="related-desc">압력·질소 비율(포이즈닝)·가스 순도</span></a></li>
+        <li><a href="../pvd.html#part=cryo"><span class="related-name">크라이오 펌프</span><span class="related-desc">바닥 압력·재생·누설</span></a></li>
+        <li><a href="../pvd.html#part=degas"><span class="related-name">디개스 · 프리클린 챔버</span><span class="related-desc">수분·바닥 산화막 → 막 들뜸·접촉 저항</span></a></li>
+        <li><a href="../pvd.html#part=loadlock"><span class="related-name">로드락 · 트랜스퍼 모듈</span><span class="related-desc">이송 길 파티클 (진공 쪽), 웨이퍼 놓임</span></a></li>
+      </ul>
+      <p>면접에서 이 흐름을 말로 설명하는 연습은 다음 섹션 <a href="interview.html">면접 질문</a>에서 합니다.</p>
+
+      <h2 id="page-sources">이 페이지의 출처</h2>
+      <ul class="source-list">
+        <li>Wikipedia, "Sputter deposition" —
+          <a href="https://en.wikipedia.org/wiki/Sputter_deposition">https://en.wikipedia.org/wiki/Sputter_deposition</a>
+          (2026-12-02 확인). 확인한 내용: 타깃이 레이스트랙 모양으로 침식, 압력이 높으면 원자가 흩어져 도착, 반응성 스퍼터링. 아크·실드·크라이오 재생은 이 자료에서 확인하지 못함.</li>
+        <li>일반 교과서 내용 — 범위·시점으로 원인을 좁히는 점검 방식, 실드 막 벗겨짐·아크·포이즈닝·진공 누설이 막과 파티클에 주는 영향, 실드·타깃 교체와 크라이오 펌프 재생</li>
+        <li>이 사이트의 부품 패널 내용 — 스퍼터 챔버·타깃·마그네트론·DC 전원·가스 공급부·크라이오 펌프·디개스·프리클린의 "자주 생기는 문제"</li>
+      </ul>
+    </div>
+  </main>
+
+  <nav class="sec-pager" data-sec-pager></nav>
+
+  <footer><a href="../../index.html">← 목차로 돌아가기</a></footer>
+
+  <script src="../../js/pages.js"></script>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/sections.js"></script>
+  <script src="../../js/motion-pref.js"></script>                 <!-- 정지 화면 판정 -->
+  <!-- 시뮬레이션 스크립트는 위 sx-band의 data-lazy-scripts가 화면에 가까워지면 불러옴 -->
+</body>
+</html>

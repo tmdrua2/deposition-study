@@ -4549,6 +4549,14 @@ body.sec-page[data-equip="pvd"] .sec-band .sec-scrolly-head .verify-tag, body.se
 /* 캔버스 그림 칸: 논리 비율 600×440, 화면 높이에 맞춰 줄어듦 (안의 그림은 가운데 맞춤) */
 .pv-cv { position: relative; width: 100%; aspect-ratio: 600 / 440; max-height: calc(100svh - var(--header-h, 72px) - 300px); min-height: 220px; margin-top: var(--sp-2); }
 .pv-cv canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* PVD 문제와 점검 계통도 (2026-12-03, js/figs/pvd-sys-map.js): ALD 계통도 모양(.hx-*)을 그대로 쓰고
+   켜진 계통 색(--ald-film 자리)만 PVD 금색으로. 흐르는 점 = 아르곤·질소, 챔버 빛 = 플라즈마(투명도만 바뀜) */
+.hx-svg.pvm, body[data-equip="pvd"] .hx-legend { --ald-film: var(--pvd-metal); }
+.pvm .hx-dot.k-ar { fill: var(--pvd-ar); }
+.pvm .hx-dot.k-n2 { fill: var(--pvd-n); }
+.pvm .hx-cloud { fill: rgba(var(--pvd-plasma), 0.55); opacity: 0; }
+.hx-legend .k-ar { background: var(--pvd-ar); } .hx-legend .k-n2 { background: var(--pvd-n); }
 .sx-still-fig .pv-cv { max-height: 320px; min-height: 0; }
 .pv-legend i { display: inline-block; width: 10px; height: 10px; margin-right: var(--sp-1); border-radius: var(--r-round); vertical-align: -1px; background: var(--k); }
 

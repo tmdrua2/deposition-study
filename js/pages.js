@@ -47,6 +47,15 @@ const PAGES = [
     keywords: "pvd 장비 구성 타깃 백킹 플레이트 마그네트론 회전 자석 실드 shield 척 정전척 esc 온도 가스 ar n2 mfc dc rf 전원 크라이오 펌프 cryo pump 재생 클러스터 cluster tm 디개스 프리클린" },
   { section: "equipment", title: "PVD 공정 흐름 (반입·디개스·프리클린·배리어·시드·반출)", path: "equipment/pvd/flow.html", hidden: true,
     keywords: "pvd 공정 흐름 반입 디개스 degas 프리클린 preclean 배리어 barrier 라이너 liner tan ta ti tin 시드 seed 구리 cu 텅스텐 w 플러그 콘택 다마신 damascene 전기도금 ecd 반출" },
+  // PVD 2부 (2026-12-03)
+  { section: "equipment", title: "PVD 공정변수 (전력·압력·온도·질소 비율·거리·바이어스)", path: "equipment/pvd/parameters.html", hidden: true,
+    keywords: "pvd 공정변수 parameter 전력 power 압력 pressure 아르곤 온도 temperature 결정립 grain 비저항 resistivity 응력 stress 질소 포이즈닝 poisoning 히스테리시스 hysteresis 거리 자석 회전 타깃 수명 균일도 uniformity 바이어스 bias 바닥 피복 실습" },
+  { section: "equipment", title: "PVD 문제와 점검 (네 칸 점검 틀·점검 게임)", path: "equipment/pvd/troubleshooting.html", hidden: true,
+    keywords: "pvd 문제 점검 troubleshooting cs 증착 속도 두께 균일도 파티클 particle 아크 arc 노듈 비저항 막 들뜸 바닥 피복 오버행 실드 교체 타깃 교체 크라이오 재생 pm" },
+  { section: "equipment", title: "PVD 면접 질문 (카드 연습)", path: "equipment/pvd/interview.html", hidden: true,
+    keywords: "pvd 면접 interview 질문 스퍼터링 원리 마그네트론 cvd ald 차이 배리어 시드 포이즈닝 균일도 파티클 아크 크라이오 cs" },
+  { section: "equipment", title: "PVD 출처 · [검증 필요] 모음", path: "equipment/pvd/sources.html", hidden: true,
+    keywords: "pvd 출처 sources 참고 자료 검증 필요 위키백과" },
   // PECVD: 장비 분해 페이지 (예전 cvd-pecvd.html은 이 페이지로 옮겼다는 안내만 남김)
   { section: "equipment", title: "PECVD 장비 (플라즈마 화학 기상 증착)", short: "PECVD", desc: "플라즈마 화학 기상 증착", path: "equipment/pecvd.html",
     keywords: "pecvd cvd 화학기상증착 플라즈마 plasma 장비 분해 공정 챔버 샤워헤드 showerhead efem 로드락 트랜스퍼 rps 시즈닝" },
@@ -147,7 +156,7 @@ const EQUIP_SECTIONS = {
       { id: "sources",         title: "출처",       en: "Sources",         ready: true,  card: "출처와 [검증 필요] 문장 모음" },
     ],
   },
-  // PVD: 1부(2026-12-02) 장비 화면 + 원리·장비 구성·공정 흐름 → 나머지 4개는 2부에서 ready: true로
+  // PVD: 1부(2026-12-02) 장비 화면 + 원리·장비 구성·공정 흐름, 2부(2026-12-03) 나머지 4개 → 7개 모두 완성
   pvd: {
     name: "PVD",
     home: "equipment/pvd.html",
@@ -156,10 +165,10 @@ const EQUIP_SECTIONS = {
       { id: "principle",       title: "원리",       en: "Principle",       ready: true,  card: "스퍼터링 단면 애니메이션과 실험대" },
       { id: "hardware",        title: "장비 구성",   en: "Hardware",        ready: true,  card: "부품마다 역할과 나빠지면 생기는 일" },
       { id: "flow",            title: "공정 흐름",   en: "Process flow",    ready: true,  card: "디개스부터 시드까지 웨이퍼 경로" },
-      { id: "parameters",      title: "공정변수",    en: "Parameters",      ready: false },
-      { id: "troubleshooting", title: "문제와 점검", en: "Troubleshooting", ready: false },
-      { id: "interview",       title: "면접 질문",   en: "Interview",       ready: false },
-      { id: "sources",         title: "출처",       en: "Sources",         ready: false },
+      { id: "parameters",      title: "공정변수",    en: "Parameters",      ready: true,  card: "전력·압력·질소를 올리면 막이 어떻게" },
+      { id: "troubleshooting", title: "문제와 점검", en: "Troubleshooting", ready: true,  card: "점검 틀 익히고 점검 게임 풀기" },
+      { id: "interview",       title: "면접 질문",   en: "Interview",       ready: true,  card: "질문 카드 뒤집으며 연습" },
+      { id: "sources",         title: "출처",       en: "Sources",         ready: true,  card: "출처와 [검증 필요] 문장 모음" },
     ],
   },
 };

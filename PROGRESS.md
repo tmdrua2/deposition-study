@@ -18,13 +18,24 @@
 ## 완료 — PECVD·ALD 하위 페이지 14개 모두 형식 표준 (2026-12-01)
 
 ## 다음 할 일
-- 다음: **PVD 2부: 공정변수(실습 기록 포함), 문제와 점검, 면접 질문, 출처**
-  - 메모: 공정 흐름의 Ti/TiN 라이너 [검증 필요]는 교과서 내용이라 표시 빼기
-  - 메모: 실습 자료는 `docs/practicum/`에 있을 때만 사용, 없으면 비워 두기
-  - 하위 페이지 4개(`equipment/pvd/parameters·troubleshooting·interview·sources.html`), 문제·점검은 공용 `js/ui/trouble-page.js` + `js/sim/pvd-trouble-sx.js`(데이터만)
-  - `data/pvd.js` 부품마다 params·issues·pm·interview 칸 채우기 → 다 되면 `js/pages.js` EQUIP_SECTIONS.pvd `ready: true`, `js/main.js` PVD `partLabel` 지우기(저절로 "완성")
+- 다음: **사이트 전체 점검** (표지·메뉴·검색·PECVD·ALD·PVD·기초·8대 공정을 같은 기준으로 한 번씩, 링크·[검증 필요]·휴대폰)
+  - 메모: PVD [내 실습] 칸은 `docs/practicum/`에 자료가 생기면 실제 조건표·9포인트 균일도로 채우기(그 칸만 숫자 허용)
 
 ## 완료 (최신)
+- **PVD 장비 2부** (2026-12-03) → PVD 7개 섹션 모두 완성(메뉴·표지 저절로 "완성")
+  - 작은 수정: 공정 흐름 Ti/TiN 라이너 [검증 필요] 뺌 (Ti = 붙임층·접촉 저항 낮춤, TiN = WF₆ 불소로부터 보호, 교과서 내용)
+  - 공정변수 `equipment/pvd/parameters.html`: 6단계(타깃 전력 · Ar 압력 · 기판 온도 · 질소 비율(포이즈닝·히스테리시스 곡선) · 거리·자석 회전·타깃 수명 → 균일도(세 장면) · 기판 바이어스).
+    그림 = `pvd-sx.js` PARAMS(위 게이지 · 왼쪽 장면 · 오른쪽 "막이 어떻게" 막대, 숫자 없음). 실험대 = 공용 `param-lab.js` + 새 `js/figs/param-lab-pvd.js`(변수 6 · 결과 8) + 미션 3. 공정변수 표 8줄
+  - [내 실습]: `docs/practicum/` 폴더가 없어 "실습 자료 정리 중" 자리만(숫자 없음). `lab/index.html`에 PVD 칸 → `parameters.html#my-lab`
+  - 문제와 점검 `troubleshooting.html`: 공용 `trouble-page.js` + `js/sim/pvd-trouble-sx.js`(데이터만). 증상 6개(속도·두께 · 균일도 · 파티클 · 아크 · 비저항·막 들뜸 · 바닥 피복·오버행) + 자주 보는 짝 + PM 항목(실드 교체·타깃 교체·크라이오 재생)
+    - 판단: PVD 장비 구성 그림은 캔버스라 공용 컴포넌트가 쓸 SVG 계통도가 없음 → `js/figs/pvd-sys-map.js` 새로 만듦(ALD `.hx-*` CSS 재사용, 켜진 색만 `.pvm`에서 PVD 금색). 네 길 = 가스 공급 · 진공 배기 · 전원·제어 · 이송·전처리
+  - 면접 `interview.html` · 출처 `sources.html`: ALD와 같은 자동 모음. 출처 페이지에 "직접 연 자료 3개: 확인한 것 / 못 한 것" 표 추가
+  - `data/pvd.js`: 디개스·프리클린·스퍼터 챔버·크라이오·타깃·마그네트론·DC 전원·가스 칸에 params·issues·pm·interview(면접 10개, CS 3개 — 카드에는 공용 펌프 포함 PVD 14개)
+  - 완성 처리: `pages.js` EQUIP_SECTIONS.pvd 4개 `ready: true` + 검색용 하위 페이지 4줄, `main.js` PVD `partLabel` 삭제, 장비 화면 섹션 카드 "준비 중" → 링크, `tools/collect-pages.js` 목록 2줄
+  - 점검(CDP 헤드리스 크롬): 1440×900·1280×720·390×844 × 일반·`?still=1` + 움직임 줄이기 → 스크립트 오류 0 · 가로 넘침 0. 패널 `?still=1#part=` 7개 새 칸 표시 확인. ALD 공정변수·문제와 점검과 나란히 비교.
+    화면 점검 수정 2회: 두께 지도 가장자리 네모 → 원으로 자름 · 원자 길 선 칸 밖 · 계통도 고리가 글자를 덮음 · 테스트 웨이퍼 길·설명 시간 맞춤
+  - 남은 일: 휴대폰에서 캔버스 속 작은 글씨(그림 이름표)가 작음(1부 페이지와 같은 크기) · 디개스 패널 면접 칸은 "작성 예정"(질문은 프리클린 패널에 묶음) · [검증 필요] 교과서 대조
+
 - **PVD 장비 1부** (2026-12-02): 장비 화면 + 원리 · 장비 구성 · 공정 흐름 (ALD와 같은 틀·이름)
   - `data/pvd.js`: 클러스터(디개스 5 · 프리클린 6 · 스퍼터 챔버 7 ×2 · DC 전원 12 · 가스 13 · 크라이오 14 · 타깃·마그네트론 15) + 공용 펌프(배관 이름을 디개스·프리클린으로 바꿔 연결).
     패널 칸은 역할·구성·원리·출처만(나머지는 2부에서 → 패널에 "작성 예정")

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>공정변수 | PVD 장비 | LAYER BY LAYER · 증착 공정 노트</title>
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<!-- PVD 섹션 하위 페이지 (04 공정변수) — ALD 공정변수와 같은 형식(2026-12-03)
+     ① 스크롤 단계 체험 [data-sx]: 타깃 전력 / Ar 압력 / 기판 온도 / 질소 비율 / 거리·자석 회전·타깃 수명 / 기판 바이어스
+        가운데 그림은 그 변수를 낮게 → 높게 바꾸며 반복(캔버스 한 장, js/sim/pvd-sx.js의 PARAMS) — 위 게이지 · 왼쪽 장면 · 오른쪽 "막이 어떻게" 막대
+     ② 조작 그림 [data-param-lab]: 공용 js/figs/param-lab.js + PVD 내용 js/figs/param-lab-pvd.js (먼저 불러야 함) + 미션(pvd-sx.js)
+     ③ 정리 + 공정변수 표(#parameters) — 패널 params(data/pvd.js)와 맞춰 둘 것
+     ④ [내 실습] (#my-lab): docs/practicum/ 자료가 있을 때만 실제 조건표·9포인트 균일도로 채움 (이 칸만 숫자 허용). 지금은 자료 없음 → 자리만
+     움직임 줄이기·?still=1 → 단계마다 정지 그림을 세로로 나열 -->
+<body data-root="../../" data-process="pvd" class="page-stage sec-page" data-equip="pvd" data-section="parameters">
+  <header id="site-header"></header>
+
+  <section class="sec-hero">
+    <div class="sec-hero-bg" aria-hidden="true"><div class="sec-hero-glow"></div><div class="stage-reed"></div></div>
+    <div class="sec-hero-inner">
+      <a class="sec-back" href="../pvd.html#sections">PVD 장비로 돌아가기</a>
+      <p class="sec-kicker"><span class="sec-kicker-no">04</span><span class="sec-kicker-of">/ 07</span><span class="sec-kicker-en">Parameters</span></p>
+      <h1 class="sec-title">공정변수</h1>
+      <p class="sec-lede">전력·압력·온도·질소 비율·거리·바이어스를 올리면 막이 어느 쪽으로 달라지는지 봅니다. 숫자 없이 방향만, 그리고 왜 그런지 한 줄씩입니다.</p>
+    </div>
+    <nav class="sec-rail-wrap" aria-label="PVD 섹션"><ol class="sec-rail" data-sec-rail></ol></nav>
+  </section>
+
+  <main class="sec-main">
+    <!-- 지연 로딩: gsap → ScrollTrigger → sx-engine → pvd-sx(장면 + 미션) → param-lab-pvd(PVD 내용) → param-lab(직접 조절) -->
+    <section class="sec-band sx-band" aria-labelledby="sim"
+      data-lazy-scripts="../../vendor/gsap/gsap.min.js ../../vendor/gsap/ScrollTrigger.min.js ../../js/sim/sx-engine.js ../../js/sim/pvd-sx.js ../../js/figs/param-lab-pvd.js ../../js/figs/param-lab.js">
+      <div class="sec-scrolly-bg" aria-hidden="true"><div class="sec-scrolly-glow"></div><div class="stage-reed"></div></div>
+      <div class="sec-band-inner">
+        <div class="sec-scrolly-head">
+          <h2 id="sim">손잡이 하나씩 올려 보기</h2>
+          <p>단계 글이 화면 가운데에 오면 그 변수를 낮게에서 높게 천천히 올리는 장면이 반복됩니다. 위 게이지가 지금 값, 오른쪽 막대가 막이 달라지는 방향입니다(가운데 = 보통).</p>
+        </div>
+
+        <!-- ① 스크롤 단계 체험 -->
+        <div class="sx" data-sx>
+          <div class="sx-steps" data-sx-steps>
+            <article class="sx-step" data-beat="0" id="v-power" data-cap="전력↑ → 이온↑ → 떨어지는 원자↑. 대신 타깃이 뜨거워지고 빨리 닳음.">
+              <p class="sx-no"><b>1</b> / 6</p>
+              <h3>타깃 전력</h3>
+              <p>전력을 올리면 타깃을 때리는 아르곤 이온이 늘어 <strong>증착 속도</strong>가 빨라집니다.</p>
+              <p>그만큼 이온이 남긴 열로 <strong>타깃 온도</strong>가 오르고 타깃이 빨리 닳습니다. 막 응력도 달라집니다.</p>
+              <details class="sx-note"><summary>메모: 속도만 보고 올리지 않는 이유</summary><div class="sx-note-body">
+                <p>타깃은 뒤에서 물로 식히는데, 전력이 너무 높으면 식히는 속도를 넘어 타깃이 과열되거나 백킹 플레이트와 붙은 면이 상할 수 있습니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p>타깃 표면 부담이 커지면 아크(순간 방전)도 늘 수 있어, 처리량과 타깃 수명·안정성 사이에서 정합니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p class="sx-links"><a href="../pvd.html#part=power">DC 전원 패널</a><a href="../pvd.html#part=magnetron">타깃·마그네트론 패널</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="1" id="v-pressure" data-cap="압력↑ → 원자가 아르곤과 자주 부딪힘 → 직진성·바닥 피복·속도·밀도↓.">
+              <p class="sx-no"><b>2</b> / 6</p>
+              <h3>아르곤 압력</h3>
+              <p>압력을 올리면 떨어져 나온 원자가 웨이퍼까지 가는 동안 아르곤과 더 자주 부딪혀 <strong>흩어집니다</strong>(평균 자유 행로가 짧아짐 — <a href="../../basics/vacuum.html">진공</a>).</p>
+              <p>그래서 <strong>직진성</strong>과 구멍 <strong>바닥 피복</strong>이 줄고, 웨이퍼에 덜 도착해 <strong>속도</strong>가 줄며, 에너지를 잃고 도착해 <strong>막이 성겨집니다</strong>.</p>
+              <details class="sx-note"><summary>메모: 낮추면 다 좋은가</summary><div class="sx-note-body">
+                <p>압력을 너무 낮추면 이온을 만들 아르곤이 모자라 플라즈마가 불안정해집니다. 마그네트론은 전자를 가둬 더 낮은 압력에서도 플라즈마를 유지하게 해 줍니다(<a href="principle.html#p-magnetron">원리 4단계</a>).</p>
+                <p>성긴 막은 인장 쪽, 치밀한 막은 압축 쪽 응력을 띠는 경향이 있습니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p class="sx-links"><a href="../pvd.html#part=pm">스퍼터 챔버 패널</a><a href="../pvd.html#part=gas">가스 공급부 패널</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="2" id="v-temp" data-cap="온도↑ → 원자가 표면에서 더 움직임 → 결정립↑ · 비저항↓.">
+              <p class="sx-no"><b>3</b> / 6</p>
+              <h3>기판 온도</h3>
+              <p>척 온도를 올리면 도착한 원자가 표면에서 더 움직여 자리를 찾습니다. 그래서 <strong>결정립</strong>(작은 결정 알갱이)이 커집니다.</p>
+              <p>결정립 경계가 줄면 전자가 덜 부딪혀 <strong>비저항</strong>이 낮아집니다. <strong>응력</strong>은 막과 웨이퍼가 식으며 줄어드는 정도가 달라 바뀝니다.</p>
+              <details class="sx-note"><summary>메모: 온도를 올리는 데도 한계가 있다</summary><div class="sx-note-body">
+                <p>배선 단계에서는 아래에 이미 만든 소자와 막이 있어 높은 온도를 오래 견디지 못합니다. 얇은 구리 시드는 온도가 높으면 뭉쳐 끊어질 수 있습니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p class="sx-links"><a href="../pvd.html#part=pm">스퍼터 챔버 패널 (척)</a><a href="../../basics/thin-film-growth.html">박막 성장</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="3" id="v-n2" data-cap="질소↑ → 어느 지점에서 타깃 표면까지 질화 → 속도가 갑자기 떨어짐. 내릴 땐 늦게 회복.">
+              <p class="sx-no"><b>4</b> / 6</p>
+              <h3>질소 비율 (반응성 스퍼터링)</h3>
+              <p>TiN을 만들 때 질소를 늘리면 막이 금속에서 질화막 쪽으로 바뀝니다(<strong>조성</strong>).</p>
+              <p>어느 지점을 넘으면 타깃 표면까지 질화막으로 덮여 원자가 잘 안 떨어지고 속도가 <strong>갑자기</strong> 떨어집니다(<strong>타깃 포이즈닝</strong>). 다시 줄일 때는 늦게 돌아옵니다(<strong>히스테리시스</strong>).</p>
+              <details class="sx-note"><summary>메모: 왜 올릴 때와 내릴 때가 다른가</summary><div class="sx-note-body">
+                <p>한번 덮인 질화막은 깎여 나갈 때까지 남아 있어서, 질소를 줄여도 한동안 느린 상태가 이어집니다. 그래서 같은 질소 유량에서 속도가 두 가지가 될 수 있고, 지나온 길에 따라 결과가 달라집니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p>질화된 타깃 표면은 전기가 잘 통하지 않아 전하가 쌓여 아크가 나기 쉽습니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p class="sx-links"><a href="../pvd.html#part=gas">가스 공급부 패널</a><a href="principle.html#p-reactive">원리 7단계</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="4" id="v-uniform" data-cap="거리 → 두께 분포 모양 · 자석 회전 → 고르게 깎기 · 타깃 수명 → 서서히 변하는 균일도.">
+              <p class="sx-no"><b>5</b> / 6</p>
+              <h3>거리 · 자석 회전 · 타깃 수명 → 균일도</h3>
+              <p><strong>타깃-웨이퍼 거리</strong>가 가까우면 레이스트랙 모양이 두께에 그대로 찍히고, 멀면 분포 모양이 바뀌는 대신 속도가 줄어듭니다.</p>
+              <p><strong>자석 회전</strong>이 멈추면 한쪽만 두꺼워지고, <strong>타깃이 닳으면</strong> 균일도가 서서히 변합니다. 그림은 이 세 장면을 차례로 보여 줍니다.</p>
+              <details class="sx-note"><summary>메모: 서서히 변한다 = 타깃 수명 관리</summary><div class="sx-note-body">
+                <p>레이스트랙이 깊어지면 원자가 나오는 자리와 방향이 바뀌어, 같은 레시피여도 두께·균일도가 조금씩 달라집니다 <span class="verify-tag">검증 필요</span>. 그래서 타깃 누적 사용량을 기록하고 정해진 때에 바꿉니다.</p>
+                <p>거리를 멀리 두는 방식은 곧게 온 원자만 주로 도착해 바닥 피복에도 도움이 된다고 배웁니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p class="sx-links"><a href="../pvd.html#part=magnetron">타깃·마그네트론 패널</a><a href="troubleshooting.html#tf-uniform">문제와 점검: 균일도</a></p>
+              </div></details>
+            </article>
+
+            <article class="sx-step" data-beat="5" id="v-bias" data-cap="바이어스↑ → 이온이 막을 두드림 → 밀도↑ · 입구 막을 떼어 바닥으로.">
+              <p class="sx-no"><b>6</b> / 6</p>
+              <h3>기판 바이어스 (있는 장비만)</h3>
+              <p>척(웨이퍼 쪽)에 전압을 걸면 이온이 웨이퍼로 끌려와 쌓이는 막을 두드립니다. 막이 <strong>치밀</strong>해지고 압축 쪽 <strong>응력</strong>이 커집니다.</p>
+              <p>입구에 쌓인 막을 다시 떼어 바닥·옆벽으로 보내 <strong>바닥 피복</strong>이 나아지는 대신, 일부가 다시 떨어져 나가 속도는 줄어듭니다.</p>
+              <details class="sx-note"><summary>메모: 세게 걸수록 좋은가</summary><div class="sx-note-body">
+                <p>너무 세면 이온이 아래 막을 손상시키거나 원하지 않는 곳을 깎을 수 있어, 밀도·바닥 피복과 손상 사이에서 정합니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p>바이어스 구성은 장비마다 달라 모든 PVD 장비에 있는 것은 아닙니다 <span class="verify-tag">검증 필요</span>.</p>
+                <p class="sx-links"><a href="../pvd.html#part=power">DC 전원 패널 (척 RF 바이어스)</a><a href="principle.html#p-coverage">원리 6단계: 단차 피복</a></p>
+              </div></details>
+            </article>
+          </div>
+
+          <div class="sx-stage-col">
+            <figure class="sx-stage">
+              <div class="sx-top">
+                <div class="sx-where">
+                  <p class="sx-stage-name" data-sx-name aria-live="polite"></p>
+                  <ol class="sx-dots" data-sx-dots aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li></ol>
+                </div>
+              </div>
+              <div class="sx-svg-box pv-cv" data-sx-svg role="img" aria-label="위에는 지금 변수 값을 보여 주는 게이지, 왼쪽에는 그 변수가 바꾸는 모습(챔버 단면, 구멍 단면, 결정립, 증착 속도 곡선, 두께 지도), 오른쪽에는 증착 속도·바닥 피복·막 밀도 같은 결과가 어느 쪽으로 움직이는지 막대로 보여 준다."></div>
+              <div class="sx-under"><p class="sx-desc" data-sx-desc></p></div>
+              <figcaption class="sx-cap">
+                <p class="sx-cap-note">개념도: 막대 길이와 곡선 모양은 방향만 보여 줍니다. 숫자·눈금이 없고, 실제 세기는 막 종류·장비마다 다릅니다 <span class="verify-tag">검증 필요</span>.</p>
+              </figcaption>
+            </figure>
+          </div>
+
+          <aside class="sx-notes-col" aria-label="보충 메모">
+            <div class="sx-notes"><div class="sx-note-live" data-sx-note aria-live="polite"></div></div>
+          </aside>
+        </div>
+
+        <!-- ② 맨 아래: 조작 그림 (ALD와 같은 패널 모양) -->
+        <div class="bn bn-pl">
+          <div class="bn-head">
+            <h2 id="lab">직접 조절해 보기</h2>
+            <p>변수를 <strong>내림 · 기준 · 올림</strong>으로 바꾸면 결과 막대가 그 방향으로 움직이고 이유가 한 줄 나옵니다. 기준은 마그네트론 스퍼터로 금속 막을 쌓는 보통 레시피입니다.</p>
+          </div>
+          <div class="pl" data-param-lab data-part-base="../pvd.html#part=">
+            <div class="pl-panel pl-controls">
+              <div class="pl-panel-head">
+                <p class="pl-panel-title">레시피 손잡이</p>
+                <button type="button" class="pl-reset" data-pl-reset>모두 기준으로</button>
+              </div>
+              <div class="pl-vars"></div>
+            </div>
+            <div class="pl-panel pl-results">
+              <div class="pl-panel-head">
+                <p class="pl-panel-title">막이 달라지는 방향</p>
+                <p class="pl-summary" aria-live="polite"></p>
+              </div>
+              <ol class="pl-res-list"></ol>
+            </div>
+            <section class="bn-panel bn-missions pl-missions" aria-label="미션" data-pl-missions>
+              <div class="bn-panel-h"><h3>미션</h3><p class="bn-mcount"><span data-done>0</span>/3</p></div>
+              <ol>
+                <li class="bn-mission" data-m="power"><span class="bn-mbox" aria-hidden="true"></span><span class="bn-mt"><b>전력만 올려 보기</b>속도와 함께 무엇이 커지나요</span></li>
+                <li class="bn-mission" data-m="poison"><span class="bn-mbox" aria-hidden="true"></span><span class="bn-mt"><b>질소를 늘려 보기</b>증착 속도가 어느 쪽으로 가나요 (포이즈닝)</span></li>
+                <li class="bn-mission" data-m="mix"><span class="bn-mbox" aria-hidden="true"></span><span class="bn-mt"><b>두 변수를 함께 바꿔 "엇갈림" 찾기</b>예: 압력과 바이어스를 둘 다 올리기</span></li>
+              </ol>
+              <p class="bn-knob-note">막대 길이는 "얼마나"가 아니라 "어느 쪽으로"만 보여 줍니다.</p>
+            </section>
+            <noscript><p class="pl-noscript">이 그림은 스크립트가 켜져 있어야 움직입니다. 같은 내용은 아래 "공정변수 표"에 있습니다.</p></noscript>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="sec-read">
+      <h2 id="summary">정리</h2>
+      <div class="sum-card">
+        <div class="sum-item">
+          <h3>여섯 개의 손잡이</h3>
+          <p><strong>전력</strong>은 속도, <strong>압력</strong>은 직진성, <strong>온도</strong>는 결정립과 비저항, <strong>질소 비율</strong>은 조성과 포이즈닝, <strong>거리·자석·타깃 수명</strong>은 균일도, <strong>바이어스</strong>는 밀도와 바닥 피복을 주로 움직입니다. 하나를 바꾸면 다른 결과도 함께 움직입니다.</p>
+        </div>
+        <div class="sum-item">
+          <h3>PVD 레시피에서 자주 부딪히는 선택</h3>
+          <p><strong>"빠르게 ↔ 타깃 부담", "곧게 ↔ 플라즈마 안정", "조성 ↔ 포이즈닝".</strong> 그래서 한 번에 하나씩 바꾸고, 바꾼 뒤에는 두께·균일도·비저항을 함께 잽니다 <span class="verify-tag">검증 필요</span>.</p>
+        </div>
+        <div class="sum-item is-wide" id="parameters">
+          <h3>공정변수 표</h3>
+          <p class="pl-table-note">수치 없이 방향만 적었습니다. 경향의 세기와 방향은 막 종류·장비에 따라 달라질 수 있습니다.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>변수</th><th>올리면</th><th>내리면</th><th>트레이드오프</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>타깃 전력</strong></td>
+                  <td>증착 속도 증가. 타깃 온도가 오르고 빨리 닳음, 응력·아크 위험이 달라짐 <span class="verify-tag">검증 필요</span></td>
+                  <td>속도 감소, 너무 낮으면 플라즈마 불안정</td>
+                  <td>처리량 ↔ 타깃 온도·수명</td>
+                </tr>
+                <tr>
+                  <td><strong>Ar 압력</strong></td>
+                  <td>원자 산란 증가 → 직진성·바닥 피복 감소, 속도 감소, 막이 성기고 인장 쪽 응력 <span class="verify-tag">검증 필요</span></td>
+                  <td>원자가 곧게 날아가 바닥 피복·막 밀도 증가. 너무 낮으면 플라즈마 불안정</td>
+                  <td>직진성·막 밀도 ↔ 플라즈마 안정</td>
+                </tr>
+                <tr>
+                  <td><strong>기판 온도</strong></td>
+                  <td>결정립이 커지고 비저항 감소, 막이 치밀. 응력이 바뀌고 얇은 구리는 뭉칠 수 있음 <span class="verify-tag">검증 필요</span></td>
+                  <td>결정립이 작고 비저항이 높은 쪽, 막이 성김</td>
+                  <td>낮은 비저항 ↔ 아래 소자의 열 부담</td>
+                </tr>
+                <tr>
+                  <td><strong>질소 비율</strong> (반응성)</td>
+                  <td>막이 질화막 쪽으로. 어느 지점을 넘으면 타깃 포이즈닝으로 속도가 갑자기 떨어지고 아크 증가 <span class="verify-tag">검증 필요</span></td>
+                  <td>금속이 많은 막(조성 벗어남). 포이즈닝에서 내려올 때는 늦게 회복(히스테리시스)</td>
+                  <td>원하는 조성 ↔ 속도·공정 안정</td>
+                </tr>
+                <tr>
+                  <td><strong>타깃-웨이퍼 거리</strong></td>
+                  <td>곧게 온 원자 위주로 도착해 바닥 피복이 나아지고 속도 감소, 두께 분포 모양이 바뀜 <span class="verify-tag">검증 필요</span></td>
+                  <td>속도 증가, 레이스트랙 모양이 두께에 찍히기 쉬움 <span class="verify-tag">검증 필요</span></td>
+                  <td>바닥 피복·분포 ↔ 속도·타깃 효율</td>
+                </tr>
+                <tr>
+                  <td><strong>자석 회전</strong> (올리면 = 고르게 돎)</td>
+                  <td>깎이는 자리가 넓게 퍼져 타깃을 고르게 쓰고 균일도가 좋아짐</td>
+                  <td>멈추거나 느려지면 한 자리만 깊게 깎이고 두께가 치우침 <span class="verify-tag">검증 필요</span></td>
+                  <td>균일도·타깃 수명 ↔ 회전 기구 마모</td>
+                </tr>
+                <tr>
+                  <td><strong>타깃 수명</strong> (올리면 = 많이 닳음)</td>
+                  <td>레이스트랙이 깊어져 속도·균일도가 서서히 변함 <span class="verify-tag">검증 필요</span></td>
+                  <td>새 타깃은 번인(표면 길들이기) 뒤 안정 <span class="verify-tag">검증 필요</span></td>
+                  <td>타깃을 끝까지 쓰기 ↔ 균일도·뚫림 위험</td>
+                </tr>
+                <tr>
+                  <td><strong>기판 바이어스</strong> (있는 장비만)</td>
+                  <td>막이 치밀해지고 압축 쪽 응력, 입구 막을 떼어 바닥 피복 개선, 속도 감소 <span class="verify-tag">검증 필요</span></td>
+                  <td>막이 덜 치밀하고 오버행이 남기 쉬움</td>
+                  <td>밀도·바닥 피복 ↔ 이온 손상·속도</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- [내 실습]: docs/practicum/ 에 자료가 생기면 그 자료의 조건표·9포인트 균일도만 써서 채움 (이 칸만 숫자 허용, 지어내지 않음) -->
+      <h2 id="my-lab">내 실습</h2>
+      <div class="sum-card">
+        <div class="sum-item is-wide">
+          <h3>실습 자료 정리 중</h3>
+          <p class="todo">작성 예정 — 실습에서 쓴 실제 조건표와 9포인트 두께 균일도 결과를 정리하면 여기에 표와 웨이퍼 맵 그림으로 올리고, 위 공정변수 경향과 연결해 해석합니다. 자료에 적힌 숫자만 씁니다.</p>
+          <p>실습 기록 전체는 <a href="../../lab/index.html">내 실습 기록</a> 페이지에 모읍니다.</p>
+        </div>
+      </div>
+
+      <h2 id="related">자세히 보기: 부품 패널</h2>
+      <p>변수를 실제로 만드는 부품입니다. 장비 페이지의 분해 그림에서 해당 부품 설명 패널이 열린 채로 시작합니다. 각 패널의 "관련 공정변수" 칸이 이 페이지와 같은 내용입니다.</p>
+      <ul class="related-links">
+        <li><a href="../pvd.html#part=power"><span class="related-name">DC 전원</span><span class="related-desc">타깃 전력, 척 바이어스(선택)</span></a></li>
+        <li><a href="../pvd.html#part=pm"><span class="related-name">스퍼터 챔버</span><span class="related-desc">Ar 압력, 기판 온도, 타깃-웨이퍼 거리, 바이어스</span></a></li>
+        <li><a href="../pvd.html#part=gas"><span class="related-name">가스 공급부</span><span class="related-desc">질소 비율, 아르곤 유량</span></a></li>
+        <li><a href="../pvd.html#part=magnetron"><span class="related-name">타깃 · 마그네트론</span><span class="related-desc">자석 회전, 타깃 수명</span></a></li>
+        <li><a href="../pvd.html#part=cryo"><span class="related-name">크라이오 펌프</span><span class="related-desc">증착 전 바닥 압력 (막 순도)</span></a></li>
+      </ul>
+      <p>결과가 목표에서 벗어났을 때 무엇부터 보는지는 다음 섹션 <a href="troubleshooting.html">문제와 점검</a>에서 다룹니다.</p>
+
+      <h2 id="page-sources">이 페이지의 출처</h2>
+      <ul class="source-list">
+        <li>Wikipedia, "Sputter deposition" —
+          <a href="https://en.wikipedia.org/wiki/Sputter_deposition">https://en.wikipedia.org/wiki/Sputter_deposition</a>
+          (2026-12-02 확인). 확인한 내용: 마그네트론은 자기장으로 하전 입자를 타깃 가까이 가둬 증착 속도를 높이고 더 낮은 압력에서 플라즈마 유지, 타깃은 레이스트랙 모양으로 침식, 압력이 높으면 원자가 기체와 부딪혀 흩어져 도착, 질소·산소를 넣는 반응성 스퍼터링. 온도·바이어스·포이즈닝 히스테리시스는 이 자료에서 확인하지 못함.</li>
+        <li>일반 교과서 내용 — 전력과 타깃 온도, 압력과 막 밀도·응력, 기판 온도와 결정립·비저항, 타깃 포이즈닝과 히스테리시스, 타깃-웨이퍼 거리, 기판 바이어스</li>
+        <li>스크롤 그림의 막대 길이·곡선 모양은 경향만 보여 주는 개념도이며 실제 측정값이 아닙니다.</li>
+        <li>이 사이트의 부품 패널 내용 — DC 전원·스퍼터 챔버·가스 공급부·타깃·마그네트론·크라이오 펌프의 공정변수 칸 (각 패널의 출처 칸 참고)</li>
+      </ul>
+    </div>
+  </main>
+
+  <nav class="sec-pager" data-sec-pager></nav>
+
+  <footer><a href="../../index.html">← 목차로 돌아가기</a></footer>
+
+  <script src="../../js/pages.js"></script>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/sections.js"></script>
+  <script src="../../js/motion-pref.js"></script>                 <!-- 정지 화면 판정 -->
+  <!-- 시뮬레이션 스크립트는 위 sx-band의 data-lazy-scripts가 화면에 가까워지면 불러옴 -->
+</body>
+</html>

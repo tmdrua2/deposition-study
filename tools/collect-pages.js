@@ -40,6 +40,9 @@ const PAGES = [
   { path: "equipment/pvd/principle.html",         group: "PVD 원리",         equip: "pvd", section: "principle" },
   { path: "equipment/pvd/hardware.html",          group: "PVD 장비 구성",    equip: "pvd", section: "hardware" },
   { path: "equipment/pvd/flow.html",              group: "PVD 공정 흐름",    equip: "pvd", section: "flow" },
+  // PVD 2부 (2026-12-03) — 면접·출처는 모음 페이지라 뺌
+  { path: "equipment/pvd/parameters.html",        group: "PVD 공정변수",     equip: "pvd", section: "parameters" },
+  { path: "equipment/pvd/troubleshooting.html",   group: "PVD 문제와 점검",  equip: "pvd", section: "troubleshooting" },
   { path: "basics/vacuum.html",                   group: "기초 · 진공" },
   { path: "basics/plasma.html",                   group: "기초 · 플라즈마" },
   { path: "basics/thin-film-growth.html",         group: "기초 · 박막 성장" },
