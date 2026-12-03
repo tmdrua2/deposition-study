@@ -46,6 +46,7 @@
   --navy: #14213D;
   --navy-deep: #0C1529;
   --glow-rgb: 255, 107, 91;   /* 무대 빛 번짐 색 (코랄). 장비별로 body[data-equip]에서 바꿈 */
+  --sky-rgb: 255, 128, 104;   /* 하위 페이지 머리 → 크림 본문으로 넘어가는 띠 색 (PECVD 코랄). 장비별로 body[data-equip]에서 바꿈 */
   --navy-lift: #1E2C4E;   /* 무대 아래쪽이 살짝 밝아지는 색 (보라 기운 없이) */
   --coral: #FF6B5B;
   --cream: #F4EDE0;
@@ -423,6 +424,7 @@ body[data-equip="ald"], [data-equip-theme="ald"] {
   --on-navy-soft: #E4EFF7;
   --on-navy-faint: #B4CFE3;
   --glow-rgb: 205, 232, 247;       /* --tone-ald-glow */
+  --sky-rgb: 150, 200, 232;        /* 머리 → 크림 띠: 코랄 대신 하늘 (2026-12-03) */
   --c-cvd-bright: #BFE6FA;         /* 어두운 하늘 위 강조 선·점 (공정 색 = 하늘 쪽 밝은 값) */
   /* 카드 토큰 (ALD 하늘색): 짙은 하늘 바탕 + 하늘보다 채도 높은 시안 테두리 */
   --card-surface: rgba(15, 53, 87, 0.86);
@@ -447,6 +449,7 @@ body[data-equip="pvd"], [data-equip-theme="pvd"] {
   --on-navy-soft: #F3F0E2;
   --on-navy-faint: #D9D3B6;
   --glow-rgb: 232, 221, 174;       /* --tone-pvd-glow */
+  --sky-rgb: 214, 196, 128;        /* 머리 → 크림 띠: 코랄 대신 카키 금빛 (2026-12-03) */
   --c-cvd-bright: #F2D58A;
   --card-surface: rgba(52, 49, 26, 0.86);
   --card-surface-strong: rgba(44, 41, 21, 0.93);
@@ -485,4 +488,22 @@ body.sec-page[data-equip="ald"] {
   --navy-lift: #2B6A98;
   --on-navy-muted: #DCEAF5;
   --on-navy-faint: #C7DDEE;
+}
+/* 기초 페이지 3개(진공·플라즈마·박막 성장) — 짙은 스틸 톤 무대 (2026-12-03 전체 점검)
+   · 남색+코랄은 PECVD 전용이라, 기초 페이지는 팹 팔레트의 짙은 스틸(--fab-steel-deep 계열) + 옅은 하늘빛으로 바꿈
+   · ALD·PVD와 같은 방식: 남색 변수만 이 페이지 안에서 바꿈 → 무대·카드·그림 코드는 그대로 (크림 글자 대비 10 이상) */
+body[data-equip="basics"] {
+  --navy-deep: #1C232A;
+  --navy: #28313A;                 /* = --fab-steel-deep */
+  --navy-lift: #3E4954;
+  --on-navy-muted: #D9E0E6;
+  --on-navy-soft: #E9EDF0;         /* = --fab-on-steel */
+  --on-navy-faint: #AEB8C1;        /* = --fab-on-steel-muted */
+  --glow-rgb: 176, 210, 234;       /* 코랄 대신 옅은 하늘(양품 하늘 계열) 빛 */
+  --sky-rgb: 150, 176, 198;        /* 머리 → 크림 띠: 스틸 하늘 */
+  --card-surface: rgba(22, 28, 34, 0.86);
+  --card-surface-strong: rgba(18, 23, 28, 0.93);
+  --card-surface-sunk: rgba(176, 210, 234, 0.07);
+  --card-border: rgba(217, 224, 230, 0.20);
+  --card-border-accent: #6FB5E4;
 }

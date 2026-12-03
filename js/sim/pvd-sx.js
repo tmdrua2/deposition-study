@@ -55,6 +55,7 @@
       cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
       F.k = Math.min(cv.width / W, cv.height / H);
       F.ox = (cv.width - W * F.k) / 2; F.oy = (cv.height - H * F.k) / 2;
+      F.css = F.k / dpr;   // 그림 1칸이 화면에서 몇 CSS px인지 (휴대폰 이름표 키우기용)
       if (F.redraw) F.redraw();
     };
     if (window.ResizeObserver) new ResizeObserver(fit).observe(holder);
@@ -66,13 +67,18 @@
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, F.cv.width, F.cv.height);
     c.setTransform(F.k, 0, 0, F.k, F.ox, F.oy);
+    labelScale = F.css || 1;
     return c;
   }
+  // 휴대폰(폭 600px 이하)에서만: 그림이 줄어 이름표가 11px보다 작아지면 키움 (최대 1.6배 — 겹치지 않게)
+  let labelScale = 1;
+  const NARROW = window.matchMedia ? window.matchMedia("(max-width: 600px)") : { matches: false };
+  const labelSize = (px) => (NARROW.matches ? Math.min(px * 1.6, Math.max(px, 11 / labelScale)) : px);
   const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); };
   const dot = (c, x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); };
   function label(c, text, x, y, o) {
     o = o || {};
-    c.font = FONT(o.size || 13, o.weight);
+    c.font = FONT(labelSize(o.size || 13), o.weight);
     c.textAlign = o.align || "left"; c.textBaseline = "middle";
     c.fillStyle = o.color || C.ink;
     c.fillText(text, x, y);
@@ -198,8 +204,10 @@
     label(c, "전원", 567, 114, { size: 11, align: "center", color: C.faint });
     // 크라이오 펌프 (오른쪽 아래)
     c.fillStyle = C.steelLo; c.fillRect(452, g.BOT, 40, 10);
-    c.fillStyle = "rgba(0,0,0,0.25)"; rr(c, 430, 382, 96, 50, 8); c.fill();
-    c.strokeStyle = C.line; rr(c, 430, 382, 96, 50, 8); c.stroke();
+    // 상자 폭 = 글자 폭 + 여백 (휴대폰에서 이름표가 커져도 상자 안에 들어가게)
+    c.font = FONT(labelSize(11.5)); const cw = Math.max(96, c.measureText("크라이오 펌프").width + 16);
+    c.fillStyle = "rgba(0,0,0,0.25)"; rr(c, 478 - cw / 2, 382, cw, 50, 8); c.fill();
+    c.strokeStyle = C.line; rr(c, 478 - cw / 2, 382, cw, 50, 8); c.stroke();
     label(c, "크라이오 펌프", 478, 407, { size: 11.5, align: "center", color: C.faint });
     if (o.pump) {       // 빠져나가는 기체
       for (let i = 0; i < 6; i++) {

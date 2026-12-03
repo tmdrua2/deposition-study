@@ -392,6 +392,10 @@ strong { font-weight: var(--fw-bold); color: var(--ink); }
 /* 아직 안 채운 자리 */
 .todo { color: var(--todo); font-style: italic; }
 
+/* 공통 페이지(장비사·실습·준비 중 장비, <body data-surface="fab">): 표지와 같은 팹 연회색 바탕·상단 바 */
+body[data-surface="fab"] { background: var(--fab-mist); }
+body[data-surface="fab"] #site-header { background: var(--fab-mist); border-bottom-color: var(--border); }
+
 /* ---------- 학습 페이지 제목 영역 (main.js가 h1·부제목을 묶어 줌) ---------- */
 .page-head {
   padding: clamp(56px, 9vw, 96px) 0 40px;
@@ -1291,6 +1295,8 @@ footer a:hover { color: var(--ink); }
 .part-tag-center { transform: translate(-50%, -50%); }
 .part-tag-below { transform: translate(-50%, 6px); }
 .iso-figure:not(.is-wide) .part-tag { font-size: var(--fs-3xs); }
+/* 휴대폰: 그림이 줄어 표시(PM1 등)가 6~8px로 보이던 것 → 12px로 (2026-12-03 전체 점검) */
+@media (max-width: 600px) { .iso-figure .part-tag, .iso-figure:not(.is-wide) .part-tag { font-size: var(--fs-xs); } }
 
 /* 층 이름표 (FAB FLOOR / SUB-FAB): 각 바닥면 모서리에 따로 (callouts.js) */
 .floor-tag {
@@ -1867,8 +1873,8 @@ main.sec-hub-main { max-width: var(--max); padding: 24px var(--gutter) 88px; }
   bottom: 0;
   height: calc(var(--sky-fade) + 40px);
   background: linear-gradient(180deg,
-    rgba(255, 128, 104, 0) 0%,
-    rgba(255, 128, 104, 0.26) 38%,
+    rgba(var(--sky-rgb), 0) 0%,
+    rgba(var(--sky-rgb), 0.26) 38%,
     rgba(244, 237, 224, 0.9) 78%,
     var(--cream) 100%);
 }
@@ -1915,8 +1921,8 @@ main.sec-hub-main { max-width: var(--max); padding: 24px var(--gutter) 88px; }
   top: 0;
   height: calc(var(--sky-f, 300px) + 100lvh + 80px);
   background: linear-gradient(180deg,
-    rgba(255, 128, 104, 0) 0,
-    rgba(255, 128, 104, 0.30) calc(var(--sky-f, 300px) * 0.4),
+    rgba(var(--sky-rgb), 0) 0,
+    rgba(var(--sky-rgb), 0.30) calc(var(--sky-f, 300px) * 0.4),
     rgba(244, 237, 224, 0.92) calc(var(--sky-f, 300px) * 0.8),
     var(--cream) var(--sky-f, 300px));
   transform: translate3d(0, 100lvh, 0);

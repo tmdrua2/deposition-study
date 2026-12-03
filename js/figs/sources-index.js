@@ -66,7 +66,8 @@
       if (!places.has(u.href)) places.set(u.href, { label: u.label, href: u.href, items: [] });
       places.get(u.href).items.push({ s, note: u.note });
     }));
-    const rank = p => (/#page-sources$/.test(p.href) ? (/basics\//.test(p.href) ? 2 : 0) : 1);
+    // 0 섹션 페이지(#page-sources) · 1 부품 패널 · 2 기초 페이지(basics/…#sources)
+    const rank = p => (/basics\/[^#]*#sources$/.test(p.href) ? 2 : /#page-sources$/.test(p.href) ? 0 : 1);
     const KINDS = ["섹션 페이지", "부품 패널", "기초 페이지"];
     const all = [...places.values()].sort((a, b) => rank(a) - rank(b));
     byPage.innerHTML = all.map(p => `

@@ -93,7 +93,7 @@ const PAGES = [
     keywords: "ald 출처 sources 참고 자료 검증 필요 리뷰 논문 위키백과" },
   { section: "equipment", title: "Epi (에피택시)", short: "Epi", desc: "에피택시", path: "equipment/epi.html",
     keywords: "epi epitaxy 에피택시 에피 단결정 sige" },
-  { section: "equipment", title: "전기도금 (ECD)", short: "ECD", desc: "전기도금", path: "equipment/ecd.html",
+  { section: "equipment", title: "ECD (전기도금)", short: "ECD", desc: "전기도금", path: "equipment/ecd.html",
     keywords: "ecd electroplating 전기도금 구리 cu 도금 seed 시드 damascene" },
 
   // 회사

@@ -98,7 +98,8 @@
         item.uses.push({ label: use.label, href: use.href, note: s.note || "" });
       };
       modules.forEach(m => (m.part.sources || []).forEach(s => add(s, { label: m.tag.replace(" 안쪽", "") + " " + m.name, href: m.href })));
-      notes.forEach(n => (n.sources || []).forEach(s => add(s, { label: pageLabel(n), href: ROOT + n.path + "#page-sources" })));
+      // 출처 칸 id: 장비 하위 페이지 = page-sources, 기초 페이지 = sources (기초 페이지는 자기 출처 칸이 곧 페이지 출처)
+      notes.forEach(n => (n.sources || []).forEach(s => add(s, { label: pageLabel(n), href: ROOT + n.path + (/^basics\//.test(n.path) ? "#sources" : "#page-sources") })));
       return [...map.values()];
     }
 
