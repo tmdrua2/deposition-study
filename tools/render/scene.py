@@ -291,6 +291,14 @@ def lp_point(name):
             'hole': (px, py, top + 0.0015), 'old': (-0.005 + 0.012, -0.118 + 0.012, top + 0.005),
             'new': (-0.005, -0.118 - 0.012, top + 0.005), 'wafer': (0.0, 0.0, top + 0.016)}[name]
 
+def ig_point(name):
+    # 24편 이온 게이지 장면의 표시 점
+    wx, wy = 0.43, -0.40; cz = 0.89 + 0.0012 + 0.035; fx = wx + 0.02 - 0.055
+    g = math.radians(-60); r = R_CH + 0.109; z1 = H0 + 0.24
+    ex = fx - 0.034
+    return {'bore': (ex + 0.002, wy - 0.012, cz - 0.012), 'grid': (ex - 0.03, wy, cz + 0.0085), 'fil': (ex - 0.036, wy - 0.0125, cz),
+            'body': (wx + 0.02, wy - 0.036, cz + 0.02), 'blank': (math.cos(g) * r, math.sin(g) * r, z1), 'conn': (wx + 0.09, wy, cz + 0.016)}[name]
+
 def build_tool(state):
     plasma = state.get('plasma', False)
     gate_closed = state.get('gate_closed', False)
@@ -891,8 +899,68 @@ def build_tool(state):
     z1 = H0 + 0.24
     tube('ig_neck', 0.022, 0.017, 0.10, (gx * (R_CH + 0.05), gy * (R_CH + 0.05), z1), g_rot, mat='steel')
     cyl('ig_kf', 0.030, 0.012, (gx * (R_CH + 0.10), gy * (R_CH + 0.10), z1), g_rot, mat='alu')
-    cyl('ig_body', 0.035, 0.11, (gx * (R_CH + 0.16), gy * (R_CH + 0.16), z1), g_rot, mat='panel_grey', bevel=0.004)
-    cyl('ig_conn', 0.016, 0.03, (gx * (R_CH + 0.23), gy * (R_CH + 0.23), z1), g_rot, mat='black_rubber')
+    igs = state.get('ig')   # 24편: None | 'bad' | 'new' — 이온 게이지 머리를 떼어 캐비닛 위 와이퍼에 놓음, 포트는 막음 마개
+    if not igs:
+        cyl('ig_body', 0.035, 0.11, (gx * (R_CH + 0.16), gy * (R_CH + 0.16), z1), g_rot, mat='panel_grey', bevel=0.004)
+        cyl('ig_conn', 0.016, 0.03, (gx * (R_CH + 0.23), gy * (R_CH + 0.23), z1), g_rot, mat='black_rubber')
+    else:
+        MATS.setdefault('wipe', mat_plain('wipe', (0.97, 0.97, 0.96), rough=0.95))
+        MATS.setdefault('ig_coat', mat_plain('ig_coat', (0.045, 0.038, 0.032), metal=0.3, rough=0.75))
+        MATS.setdefault('ig_wire', mat_plain('ig_wire', (0.86, 0.84, 0.80), metal=1, rough=0.18))
+        MATS.setdefault('ig_wire_bad', mat_plain('ig_wire_bad', (0.14, 0.12, 0.10), metal=0.4, rough=0.7))
+        MATS.setdefault('ig_glass', mat_plain('ig_glass', (0.93, 0.94, 0.96), rough=0.25, metal=0.0))
+        # 포트에 파란 막음 마개(블랭크)와 클램프
+        cyl('ig_blank', 0.031, 0.006, (gx * (R_CH + 0.109), gy * (R_CH + 0.109), z1), g_rot, mat='valve_blue', bevel=0.0015)
+        tube('ig_clamp', 0.036, 0.029, 0.012, (gx * (R_CH + 0.104), gy * (R_CH + 0.104), z1), g_rot, mat='steel_dull')
+        # 캐비닛 위 와이퍼와 게이지 머리 (축이 X 방향, 플랜지가 -X 쪽)
+        wx, wy, wz = 0.43, -0.40, 0.89
+        box('ig_wipe', (0.20, 0.13, 0.0012), (wx, wy, wz + 0.0006), 'wipe', bevel=0.0005, rot=(0, 0, math.radians(-5)))
+        cz = wz + 0.0012 + 0.035
+        cyl('ig_h_body', 0.035, 0.11, (wx + 0.02, wy, cz), axis_rot('X'), mat='panel_grey', bevel=0.004)
+        cyl('ig_h_conn', 0.016, 0.03, (wx + 0.09, wy, cz), axis_rot('X'), mat='black_rubber')
+        fx = wx + 0.02 - 0.055   # 몸통 -X 끝
+        tube('ig_h_neck', 0.022, 0.017, 0.03, (fx - 0.015, wy, cz), axis_rot('X'), mat='steel')
+        tube('ig_h_kf', 0.030, 0.017, 0.010, (fx - 0.030, wy, cz), axis_rot('X'), mat='alu')
+        # 점검용 손전등 빛 (입구 앞에서 안쪽으로)
+        tl = bpy.data.lights.new('ig_torch', 'SPOT'); tl.energy = 1.6; tl.spot_size = math.radians(28); tl.shadow_soft_size = 0.004; tl.color = (1.0, 0.97, 0.92)
+        to = bpy.data.objects.new('ig_torch', tl); bpy.context.collection.objects.link(to)
+        to.location = (fx - 0.12, wy - 0.06, cz + 0.06)
+        d = Vector((fx - 0.055, wy, cz)) - Vector(to.location)
+        to.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+        bad = igs == 'bad'
+        # 몸통 안쪽 벽 (오염되면 어두운 금속막)
+        tube('ig_h_inner', 0.0172, 0.0160, 0.060, (fx - 0.005, wy, cz), axis_rot('X'), mat='ig_coat' if bad else 'steel')
+        cyl('ig_h_floor', 0.016, 0.002, (fx + 0.024, wy, cz), axis_rot('X'), mat='ig_coat' if bad else 'ig_glass', bevel=0)
+        # 누드형 전극: 플랜지 면 밖으로 튀어나온 나선 그리드, 가운데 컬렉터, 옆 필라멘트 두 가닥
+        ex = fx - 0.034   # 플랜지 면
+        MATS.setdefault('ig_cer', mat_plain('ig_cer', (0.93, 0.92, 0.88), rough=0.5))
+        cyl('ig_h_feed', 0.0165, 0.003, (ex + 0.001, wy, cz), axis_rot('X'), mat='ig_coat' if bad else 'ig_cer', bevel=0.0005)
+        gm = 'ig_wire_bad' if bad else 'ig_wire'
+        pts = []
+        for k in range(161):
+            s_ = k / 160; a = 2 * PI * 9 * s_
+            pts.append((ex - 0.006 - 0.036 * s_, wy + 0.0085 * math.cos(a), cz + 0.0085 * math.sin(a)))
+        pipe('ig_grid', pts, 0.00045, gm, res=6)
+        for k, a in enumerate((0.0, PI / 2, PI, 1.5 * PI)):
+            cyl(f'ig_post_{k}', 0.0004, 0.044, (ex - 0.022, wy + 0.0085 * math.cos(a), cz + 0.0085 * math.sin(a)), axis_rot('X'), mat=gm, verts=8, bevel=0)
+        cyl('ig_coll', 0.0005, 0.046, (ex - 0.023, wy, cz), axis_rot('X'), mat=gm, verts=8, bevel=0)
+        for k, dy in enumerate((-0.0125, 0.0125)):
+            fil = [(ex, wy + dy, cz - 0.004), (ex - 0.024, wy + dy * 1.02, cz - 0.0045), (ex - 0.036, wy + dy, cz), (ex - 0.024, wy + dy * 1.02, cz + 0.0045), (ex, wy + dy, cz + 0.004)]
+            pipe(f'ig_fil_{k}', fil, 0.0003, 'ig_wire_bad' if bad else 'tungsten' if 'tungsten' in MATS else gm, res=6)
+            if bad:
+                pipe(f'ig_fil_c{k}', fil, 0.00055, 'ig_coat', res=6)
+        if bad:
+            pipe('ig_grid_c', pts, 0.0008, 'ig_coat', res=6)   # 그리드를 덮은 금속막
+        if bad:
+            import random
+            rnd = random.Random(24)
+            for k in range(40):   # 입구 쪽 안벽과 플랜지 면에 들뜬 막 조각
+                a = rnd.uniform(0, 2 * PI); rr = rnd.uniform(0.0150, 0.0168)
+                box(f'ig_flk_{k}', (rnd.uniform(0.002, 0.006), 0.0004, rnd.uniform(0.0015, 0.004)), (fx - rnd.uniform(0.0, 0.03), wy + rr * math.cos(a), cz + rr * math.sin(a)), 'ig_coat', bevel=0, rot=(a, 0, 0))
+            tube('ig_h_ring', 0.0215, 0.0172, 0.0008, (fx - 0.0352, wy, cz), axis_rot('X'), mat='ig_coat')
+            box('ig_ytag', (0.0015, 0.030, 0.044), (wx + 0.02, wy - 0.036, cz + 0.005), 'yellow', bevel=0.0004)
+        else:
+            box('ig_btag', (0.040, 0.0015, 0.020), (wx + 0.02, wy - 0.0355, cz + 0.008), 'valve_blue', bevel=0.0004)
     # gauge controller small display on cabinet top front-right (lit readout)
     z2 = H0 + 0.10
     tube('cm_neck', 0.02, 0.015, 0.08, (gx * (R_CH + 0.04), gy * (R_CH + 0.04), z2), g_rot, mat='steel')
