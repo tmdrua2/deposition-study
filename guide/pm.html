@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PM 체크리스트 | 정비 가이드 | LAYER BY LAYER · 증착 공정 노트</title>
+  <title>PM 체크리스트 | 정비 가이드 | LAYER BY LAYER</title>
   <meta name="description" content="PECVD·ALD·PVD 장비 모듈별 예방정비(PM) 항목을 체크하며 진행하는 체크리스트. 진행 상황은 기기에 저장됩니다.">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/guide.css">
@@ -17,10 +17,21 @@
 
   <main class="gd-main">
     <section class="gd-hero" aria-labelledby="gd-title">
-      <div class="gd-wrap">
-        <p class="gd-kicker">FIELD GUIDE · 02 PM 체크리스트</p>
-        <h1 id="gd-title">예방정비, 빠뜨리지 않게</h1>
-        <p class="gd-lede">장비를 고르고 모듈마다 항목을 체크합니다. 체크한 내용은 이 기기 브라우저에만 저장되고, 다 끝나면 서비스 리포트로 옮길 수 있습니다. 주기와 기준값은 장비사 매뉴얼을 따릅니다.</p>
+      <div class="gd-wrap gd-hero-grid">
+        <div>
+        <nav class="gd-subnav" aria-label="정비 가이드 메뉴"><a href="index.html">증상으로 찾기</a><a href="pm.html" aria-current="page">PM 체크리스트</a><a href="report.html">서비스 리포트</a></nav>
+        <h1 id="gd-title">PM 체크리스트</h1>
+        <p class="gd-lede">장비를 선택하고 모듈별 항목을 체크합니다. 체크 내용은 이 기기에만 저장되며, 완료 후 서비스 리포트로 옮길 수 있습니다. 주기와 기준값은 장비사 매뉴얼을 따릅니다.</p>
+        </div>
+        <aside class="gd-routine" aria-labelledby="pm-how">
+          <h2 id="pm-how">진행 순서</h2>
+          <p>순서대로 진행하면 누락을 줄일 수 있습니다.</p>
+          <ol>
+            <li><div><b>작업 전 안전 확인</b><span>아래 6개 항목을 먼저 체크합니다. 날짜가 바뀌면 초기화됩니다.</span></div></li>
+            <li><div><b>모듈별 점검</b><span>장비를 선택하고 모듈마다 완료한 항목을 체크합니다.</span></div></li>
+            <li><div><b>리포트 작성</b><span>점검을 마치면 체크한 내용을 서비스 리포트로 가져옵니다.</span></div></li>
+          </ol>
+        </aside>
       </div>
     </section>
 
@@ -30,16 +41,16 @@
           <span class="gd-safety-mark" aria-hidden="true">!</span>
           <div>
             <h2 id="pre-title">작업 전 안전 확인</h2>
-            <p>현장 안전 절차와 작업 허가가 이 목록보다 우선합니다. 아래는 빠뜨리기 쉬운 것만 모았습니다.</p>
+            <p>현장 안전 절차와 작업 허가가 이 목록보다 우선합니다. 자주 누락되는 항목만 모았습니다.</p>
             <ul class="pm-items" data-pre>
-              <li><label><input type="checkbox" data-pre-id="permit"><span>작업 허가를 받고, 고객사 담당자에게 장비를 넘겨받았다 (장비 상태를 정비 모드로)</span></label></li>
-              <li><label><input type="checkbox" data-pre-id="loto"><span>에너지 차단과 잠금 표시(LOTO)를 했다. 전원, 가스, 냉각수 중 이번 작업에 걸리는 것을 확인했다</span></label></li>
-              <li><label><input type="checkbox" data-pre-id="purge"><span>독성·가연성 가스 라인이 퍼지되어 있고 가스 경보가 정상이다</span></label></li>
-              <li><label><input type="checkbox" data-pre-id="cool"><span>히터와 챔버가 충분히 식었다 (손으로 만질 부분의 온도를 확인)</span></label></li>
-              <li><label><input type="checkbox" data-pre-id="rf"><span>RF·고전압 장치는 전원을 끈 뒤 방전되었는지 확인했다</span></label></li>
-              <li><label><input type="checkbox" data-pre-id="ppe"><span>필요한 보호구(장갑, 보안경 등)와 클린룸 복장을 갖췄다</span></label></li>
+              <li><label><input type="checkbox" data-pre-id="permit"><span>작업 허가 취득, 고객사 담당자로부터 장비 인수 (정비 모드 전환)</span></label></li>
+              <li><label><input type="checkbox" data-pre-id="loto"><span>에너지 차단과 잠금·표지(LOTO) 완료. 전원, 가스, 냉각수 중 작업 대상 확인</span></label></li>
+              <li><label><input type="checkbox" data-pre-id="purge"><span>독성·가연성 가스 라인 퍼지 완료, 가스 경보 정상</span></label></li>
+              <li><label><input type="checkbox" data-pre-id="cool"><span>히터와 챔버 냉각 확인 (작업 부위 온도 측정)</span></label></li>
+              <li><label><input type="checkbox" data-pre-id="rf"><span>RF·고전압 장치 전원 차단 후 방전 확인</span></label></li>
+              <li><label><input type="checkbox" data-pre-id="ppe"><span>보호구(장갑, 보안경 등)와 클린룸 복장 착용</span></label></li>
             </ul>
-            <p class="rp-note" data-pre-status></p>
+            <p class="rp-note" data-pre-status aria-live="polite"></p>
           </div>
         </div>
       </div>
@@ -58,7 +69,7 @@
           <h2 id="mods-title" class="gd-h2">모듈별 항목</h2>
           <div class="pm-progress">
             <p data-progress-text>0 / 0 완료</p>
-            <div class="pm-bar" aria-hidden="true"><i data-progress-bar></i></div>
+            <div class="pm-bar" role="progressbar" aria-label="체크 진행" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><i data-progress-bar></i></div>
           </div>
           <button type="button" class="gd-btn" data-reset>이 장비 체크 지우기</button>
         </div>
@@ -71,21 +82,21 @@
         <div class="pm-card">
           <h3 id="post-title">작업 후 공통 마무리 <small>모든 PM</small></h3>
           <ul class="pm-items" data-post>
-            <li><label><input type="checkbox" data-post-id="parts"><span>떼어 낸 부품과 공구 수를 맞춰 보고, 챔버 안에 남은 것이 없는지 확인했다</span></label></li>
-            <li><label><input type="checkbox" data-post-id="leak"><span>펌프 다운 후 리크 체크를 했고 기준 안에 든다</span></label></li>
-            <li><label><input type="checkbox" data-post-id="season"><span>필요하면 시즈닝(챔버 길들이기)을 하고 테스트 웨이퍼로 두께·파티클을 확인했다</span></label></li>
-            <li><label><input type="checkbox" data-post-id="log"><span>교체 부품, 측정값, 소모품 카운터 초기화를 정비 기록에 남겼다</span></label></li>
-            <li><label><input type="checkbox" data-post-id="handover"><span>고객사 담당자에게 결과를 설명하고 장비를 생산 상태로 넘겼다</span></label></li>
+            <li><label><input type="checkbox" data-post-id="parts"><span>분리한 부품과 공구 수량 대조, 챔버 내 잔류물 없음 확인</span></label></li>
+            <li><label><input type="checkbox" data-post-id="leak"><span>펌프 다운 후 리크 체크, 기준 이내 확인</span></label></li>
+            <li><label><input type="checkbox" data-post-id="season"><span>필요 시 시즈닝 후 테스트 웨이퍼로 두께·파티클 확인</span></label></li>
+            <li><label><input type="checkbox" data-post-id="log"><span>교체 부품, 측정값, 소모품 카운터 초기화 내역 기록</span></label></li>
+            <li><label><input type="checkbox" data-post-id="handover"><span>고객사 담당자에게 결과 설명 후 생산 상태로 인계</span></label></li>
           </ul>
           <div class="pm-card-foot">
-            <a class="gd-btn is-primary" href="report.html" data-to-report>리포트로 정리하기</a>
+            <a class="gd-btn is-primary" href="report.html" data-to-report>리포트 작성</a>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer><a href="index.html">← 증상으로 찾기로</a></footer>
+  <footer><a href="index.html">증상으로 찾기</a></footer>
 
   <script src="../js/pages.js"></script>
   <script src="../js/main.js"></script>
