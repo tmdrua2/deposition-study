@@ -333,6 +333,14 @@ def oz_point(name):
     return {'screen': (mx - 0.010, my + 0.004, base + 0.022), 'scale': (mx - 0.030, my + 0.002, base + 0.024), 'cap': (mx + 0.060, my + 0.010, base + 0.030),
             'new': (mx - 0.010, my - 0.066, base + 0.022), 'gasket': (mx + 0.062, my - 0.050, base + 0.003)}[name]
 
+DG_POS = (0.40, -0.40)
+
+def dg_point(name):
+    # 31편 디개스 챔버에서 뺀 할로겐 램프 장면의 표시 점
+    mx, my = DG_POS; base = 0.89 + 0.0012
+    return {'old': (mx - 0.020, my + 0.004, base + 0.012), 'break': (mx - 0.004, my + 0.004, base + 0.008), 'end': (mx + 0.048, my + 0.004, base + 0.010),
+            'new': (mx - 0.010, my - 0.058, base + 0.012), 'glove': (mx + 0.050, my - 0.098, base + 0.004)}[name]
+
 GV_PLATE = (0.41, -0.405, 0.89 + 0.0012 + 0.008)
 
 def gv_point(name):
@@ -1229,6 +1237,50 @@ def build_tool(state):
             box('mf_ytag', (0.040, 0.0012, 0.020), (mx + 0.005, my - 0.0156, base + 0.022 + 0.018), 'yellow', bevel=0.0003)
         else:
             gasket('mf_gk_new', mx - 0.016, my - 0.058, False)
+    dgs = state.get('dg')   # 31편: None | 'bad' | 'new' — 디개스 챔버에서 뺀 할로겐 램프를 검은 매트 위에 놓음
+    if dgs:
+        MATS.setdefault('glass', mat_plain('glass', (0.95, 0.97, 0.98), rough=0.02, trans=1.0, ior=1.47))
+        MATS.setdefault('dg_qz_old', mat_plain('dg_qz_old', (0.42, 0.40, 0.38), rough=0.25, trans=0.55, ior=1.47))
+        MATS.setdefault('dg_soot', mat_plain('dg_soot', (0.05, 0.045, 0.04), rough=0.8))
+        MATS.setdefault('dg_w', mat_plain('dg_w', (0.55, 0.52, 0.48), metal=1, rough=0.35))
+        MATS.setdefault('dg_cer', mat_plain('dg_cer', (0.92, 0.90, 0.85), rough=0.6))
+        MATS.setdefault('dg_glove', mat_plain('dg_glove', (0.93, 0.94, 0.96), rough=0.85))
+        mx, my = DG_POS; base = 0.89 + 0.0012
+        box('dg_mat', (0.20, 0.16, 0.0010), (mx + 0.005, my - 0.030, base + 0.0005), 'black_rubber', bevel=0.0003, rot=(0, 0, math.radians(-4)))
+        def lamp(tag, yy, old, ox=0.0):
+            r = 0.0055; L = 0.080; zc = base + 0.0010 + r; x0 = mx - 0.012 + ox
+            R = (0, PI / 2, 0)
+            tube(f'dg_{tag}_qz', r, r - 0.0008, L, (x0, yy, zc), R, mat='glass', verts=48, bevel=0.0006)
+            for side in (-1, 1):   # 양 끝 눌러 막은 석영과 세라믹 캡, 리드선
+                xe = x0 + side * (L / 2 + 0.004)
+                box(f'dg_{tag}_pinch{side}', (0.008, 0.0090, 0.0030), (xe, yy, zc), 'glass', bevel=0.0008)
+                cyl(f'dg_{tag}_cap{side}', 0.0045, 0.010, (xe + side * 0.008, yy, zc), R, mat='dg_cer', verts=32, bevel=0.0008)
+                pipe(f'dg_{tag}_lead{side}', [(xe + side * 0.013, yy, zc), (xe + side * 0.020, yy, zc - 0.002), (xe + side * 0.026, yy + 0.002, base + 0.0012)], 0.0006, 'steel', res=4)
+            # 텅스텐 필라멘트 코일 (낡은 것은 가운데가 끊김)
+            n = 260; pts = []; segs = []
+            for i in range(n + 1):
+                t = i / n; x = x0 - L / 2 + 0.004 + t * (L - 0.008); a = t * 2 * PI * 70
+                sag = 0.0
+                if old and abs(x - (x0 + 0.008)) < 0.0035:
+                    if pts:
+                        segs.append(pts); pts = []
+                    continue
+                if old and x > x0 + 0.008:
+                    sag = -0.0020 * math.sin(min(1.0, (x - x0 - 0.008) / 0.010) * PI / 2)
+                pts.append((x, yy + 0.0011 * math.cos(a), zc + sag + 0.0011 * math.sin(a)))
+            segs.append(pts)
+            for k, sg in enumerate(segs):
+                if len(sg) > 2:
+                    pipe(f'dg_{tag}_fil{k}', sg, 0.00022, 'dg_w', res=3)
+            if old:   # 안쪽 벽에 낀 검은 막
+                MATS.setdefault('dg_haze', mat_plain('dg_haze', (0.06, 0.055, 0.05), rough=0.6, trans=0.0, alpha=0.55))
+                tube(f'dg_{tag}_soot', r - 0.0009, r - 0.0012, 0.022, (x0 + 0.008, yy, zc), R, mat='dg_haze', verts=48, bevel=0)
+        lamp('old', my + 0.004, True)
+        if dgs == 'bad':
+            box('dg_ytag', (0.022, 0.014, 0.0012), (mx + 0.026, my + 0.032, base + 0.0012), 'yellow', bevel=0.0003, rot=(0, 0, math.radians(8)))
+        else:
+            lamp('new', my - 0.058, False, ox=0.002)
+            box('dg_glove', (0.050, 0.030, 0.0020), (mx + 0.050, my - 0.098, base + 0.0012), 'dg_glove', bevel=0.0008, rot=(0, 0, math.radians(-12)))
     ozs = state.get('oz')   # 30편: None | 'bad' | 'new' — 오존 발생기 냉각수 Y 스트레이너에서 뺀 망과 뚜껑을 검은 매트 위에 놓음
     if ozs:
         MATS.setdefault('oz_scale', mat_plain('oz_scale', (0.050, 0.022, 0.008), metal=0.0, rough=0.95))
@@ -1237,7 +1289,7 @@ def build_tool(state):
         MATS.setdefault('oz_cu', mat_plain('oz_cu', (0.80, 0.45, 0.26), metal=1, rough=0.35))
         mx, my = OZ_POS; base = 0.89 + 0.0012
         box('oz_mat', (0.20, 0.16, 0.0010), (mx + 0.005, my - 0.032, base + 0.0005), 'black_rubber', bevel=0.0003, rot=(0, 0, math.radians(-4)))
-        def screen(tag, yy, dirty):
+        def oz_mesh(tag, yy, dirty):
             r = 0.0105; L = 0.070; zc = base + 0.0010 + r
             R = (0, PI / 2, 0)
             m = 'oz_mesh_old' if dirty else 'steel'
@@ -1260,7 +1312,7 @@ def build_tool(state):
                         continue
                     rr = r + rnd.uniform(-0.0002, 0.0004)
                     sphere(f'oz_{tag}_sc{k}', rnd.uniform(0.0005, 0.0011), (x, yy + rr * math.cos(a), zc + rr * math.sin(a)), 'oz_scale' if k % 3 else 'oz_scale2')
-        screen('old', my + 0.004, True)
+        oz_mesh('old', my + 0.004, True)
         # 스트레이너 뚜껑(육각 머리와 나사)
         cx, cy = mx + 0.060, my + 0.010
         cyl('oz_cap_hex', 0.012, 0.010, (cx, cy, base + 0.006), mat='steel', verts=6, bevel=0.0006)
@@ -1270,7 +1322,7 @@ def build_tool(state):
         if ozs == 'bad':
             box('oz_ytag', (0.022, 0.014, 0.0012), (mx + 0.030, my + 0.042, base + 0.0012), 'yellow', bevel=0.0003, rot=(0, 0, math.radians(8)))
         else:
-            screen('new', my - 0.066, False)
+            oz_mesh('new', my - 0.066, False)
             torus('oz_gasket', 0.0095, 0.0014, (mx + 0.062, my - 0.050, base + 0.0015), mat='oz_cu')
     gss = state.get('gs')   # 29편: None | 'bad' | 'new' — 히터 아래에서 떼어 낸 구리 편조 접지 스트랩을 검은 매트 위에 놓음
     if gss:
