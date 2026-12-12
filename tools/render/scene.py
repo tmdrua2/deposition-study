@@ -461,7 +461,7 @@ def build_tool(state):
         # chamber interior visible: shield + oring + platen
         torus('lid_oring', R_CH + 0.012, 0.0045, (0, 0, zl + 0.001), mat='oring')
         tube('shield', R_CH - 0.035, R_CH - 0.04, HB - 0.06, (0, 0, H0 + HB / 2 + 0.02),
-             mat='shield_dep' if state.get('nodules') else 'steel_dull')
+             mat='shield_dep' if (state.get('nodules') or state.get('pe_flakes')) else 'steel_dull')
         cyl('platen', 0.17, 0.05, (0, 0, H0 + 0.10), mat='aln' if pe else 'steel_dull')
         if state.get('nodules'):
             # 실드 윗단에 들뜬 막 조각(플레이크)
@@ -472,6 +472,18 @@ def build_tool(state):
                 box(f'flake_{i}', (rnd.uniform(0.014, 0.04), 0.0012, rnd.uniform(0.010, 0.028)),
                     (math.cos(ang) * rr, math.sin(ang) * rr, H0 + HB - 0.05 - rnd.uniform(0, 0.16)), 'flake', bevel=0,
                     rot=(rnd.uniform(-0.6, 0.6), rnd.uniform(-0.5, 0.5), ang + PI / 2 + rnd.uniform(-0.5, 0.5)))
+        if state.get('pe_flakes'):
+            # 7편: 세정이 덜 돼 실드에 쌓인 막이 흰 조각으로 들뜨고, 히터 가장자리에 가루가 떨어짐
+            import random
+            rnd = random.Random(23)
+            for i in range(150):
+                ang = rnd.uniform(0, 2 * PI); rr = R_CH - 0.047
+                box(f'pflake_{i}', (rnd.uniform(0.005, 0.022), 0.0010, rnd.uniform(0.004, 0.016)),
+                    (math.cos(ang) * rr, math.sin(ang) * rr, H0 + HB - 0.04 - rnd.uniform(0, 0.20)), 'powder', bevel=0,
+                    rot=(rnd.uniform(-0.7, 0.7), rnd.uniform(-0.6, 0.6), ang + PI / 2 + rnd.uniform(-0.6, 0.6)))
+            for i in range(160):
+                ang = rnd.uniform(0, 2 * PI); rr = rnd.uniform(0.150, 0.172)
+                sphere(f'pdust_{i}', rnd.uniform(0.0008, 0.0022), (math.cos(ang) * rr, math.sin(ang) * rr, H0 + 0.126), 'powder')
         wf = state.get('wafer')   # None | 'stuck' | 'lifted'
         top = H0 + 0.125          # 척(플래튼) 윗면
         if not wf:
