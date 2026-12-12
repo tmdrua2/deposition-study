@@ -510,7 +510,7 @@ def build_tool(state):
             pr = torus('pw_ring', 0.226, 0.012, (0, 0, zl - 0.0106), mat='powder'); pr.scale = (1, 1, 0.04); lid_objs.append(pr)
     else:
         lid_objs.append(cyl('target', 0.24, 0.012, (0, 0, zl - 0.004), mat='ti_target', bevel=0.001))
-    if not state.get('skew') and not pe:   # 쏠린 침식 장면에선 고른 띠 대신 아래 침식 고리만 보임
+    if not state.get('skew') and not pe and not state.get('new_target') and not state.get('worn'):   # 쏠린 침식 장면·새 타깃엔 고른 띠 없음
         rt = torus('racetrack', 0.15, 0.025, (0, 0, zl - 0.011), mat='steel_dull')
         rt.scale = (1, 1, 0.12); lid_objs.append(rt)
     if state.get('nodules'):
@@ -524,6 +524,20 @@ def build_tool(state):
         # 침식 띠를 더 어둡게 보이게 하는 얇은 고리
         er = torus('erosion', 0.15, 0.03, (0, 0, zl - 0.0105), mat='erosion')
         er.scale = (1, 1, 0.05); lid_objs.append(er)
+    if state.get('worn'):
+        # 14편: 수명 끝 타깃 — 침식 띠가 깊고 넓게 파여 어둡고, 띠 바닥이 반짝임
+        if 'erosion_deep' not in MATS:
+            mat_plain('erosion_deep', (0.04, 0.04, 0.045), metal=0.0, rough=0.8)
+        er = torus('erosion', 0.15, 0.038, (0, 0, zl - 0.0114), mat='erosion_deep')
+        er.scale = (1, 1, 0.16); lid_objs.append(er)
+        er2 = torus('erosion2', 0.15, 0.024, (0, 0, zl - 0.0118), mat='nodule')
+        er2.scale = (1, 1, 0.12); lid_objs.append(er2)
+        gb = torus('groove_bot', 0.15, 0.010, (0, 0, zl - 0.0126), mat='steel')
+        gb.scale = (1, 1, 0.25); lid_objs.append(gb)
+    if state.get('new_target'):
+        # 새 타깃 가장자리 보호 라벨 띠 (떼기 전)
+        lb = torus('new_tape', 0.236, 0.004, (0, 0, zl - 0.0105), mat='valve_blue')
+        lb.scale = (1, 1, 0.3); lid_objs.append(lb)
     if state.get('skew'):
         # 한쪽으로 쏠려 깊게 파인 침식 띠 (마그넷 회전이 느려졌을 때의 예시)
         er = torus('erosion', 0.15, 0.028, (0.018, -0.010, zl - 0.0112), mat='erosion')

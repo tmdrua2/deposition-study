@@ -858,6 +858,15 @@
 - 새 렌더 5컷(`ll_closed`, `ll_disp`, `ll_lid`, `ll_lid_clean`, `ll_disp_ok`): scene.py `ll` 상태(반송 모듈 앞 로드락 몸체·뚜껑·오링·게이지 표시창·벤트 밸브·거친 배기 배관), render.py `ll_disp`, `ll_g`.
 - 표지 "반송 · 장비 공통" 칸 카드 2장. [검증 필요] 상승률 기준, 그리스 사용, 시간 한계는 예시.
 
+## 2026-12-12 정비 시뮬레이션 14편: 타깃 수명이 다 됐을 때 (브랜치 `sim-14-pvd-target`)
+- 새 편: `guide/sim-pvd-target.html` + `js/guide/sim-pvd-target-data.js` (9단계)
+  - 줄거리: 사용량 1,176/1,200 kWh, 속도 6 % 떨어짐 → 벤트·잠금 → 침식 띠 남은 두께 1.3 mm → 타깃·실드 교체 → 간격 확인 → 펌프 다운 → 번인 3단계 아크 37번 → 한 단계 내려 천천히 다시, 아크 0 → 회복
+  - 그래프: lifeTrend(사용량 따라 떨어진 속도), burnIn(단계별 아크)
+- 렌더: `scene.py` 타깃에 `worn`(깊고 어두운 침식 띠), `new_target`(고른 면 + 파란 보호 띠) 상태 추가
+  - `render.py`: 전원 화면 글자를 `scr_lines`로 통째로 지정. tg_disp, tg_worn, tg_new, tg_burn, tg_disp_ok 장면, 점 tg_groove·tg_center
+- 허브: PVD 칸 일곱 번째 카드(홀수 → 넓은 카드). 모든 편 목록에 14편, `sim-extra.js`·`pages.js` 항목
+- 확인 필요: 교체 kWh, 최소 남은 두께, 토크·간격, 번인 단계는 [검증 필요]
+
 ## 2026-12-12 정비 시뮬레이션 13편: 크라이오 펌프 온도가 오를 때 (브랜치 `sim-13-pvd-cryo`)
 - 새 편: `guide/sim-pvd-cryo.html` + `js/guide/sim-pvd-cryo-data.js` (9단계)
   - 줄거리: 2단 13 → 19 K → 재생 → 상승률 시험 28 µm/분 실패 → 다시 퍼지해도 그대로(누설) → 헬륨으로 릴리프 밸브 둘레 확인 → 분해하니 시트·오링에 부스러기 → 세정·오링 교체 → 재생 다시, 4 µm/분 통과, 2단 12 K
