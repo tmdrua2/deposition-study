@@ -87,6 +87,8 @@ const PAGES = [
     keywords: "시뮬레이션 simulation ald 압력계 pressure gauge 커패시턴스 마노미터 capacitance manometer cm 바라트론 baratron 영점 zero offset drift 다이어프램 diaphragm 부산물 deposit 두께 편차 thickness 바닥 압력 base pressure 기준 게이지 reference" },
   { section: "guide", title: "정비 시뮬레이션: 챔버 벤트가 느려질 때 (PVD)", path: "guide/sim-pvd-vent.html",
     keywords: "시뮬레이션 simulation pvd 벤트 vent 대기압 atmosphere 질소 n2 디퓨저 diffuser 소결 sintered 필터 filter 막힘 clog 벤트 시간 vent time 파티클 particle kf 클램프 clamp 오링 o-ring" },
+  { section: "guide", title: "정비 시뮬레이션: 접지 스트랩이 끊겨 플라즈마가 흔들릴 때 (PECVD)", path: "guide/sim-pecvd-gndstrap.html",
+    keywords: "시뮬레이션 simulation pecvd 접지 스트랩 ground strap 편조 braid 구리 copper 히터 heater susceptor 반사 전력 reflected power rf 불안정 unstable 정합기 match 깜빡임 flicker 접지 저항 ground resistance 두께 편차 uniformity" },
   { section: "guide", title: "PM 체크리스트", path: "guide/pm.html",
     keywords: "pm preventive maintenance 예방정비 체크리스트 checklist loto 안전 정비" },
   { section: "guide", title: "서비스 리포트 작성기", path: "guide/report.html",

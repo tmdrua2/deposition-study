@@ -317,6 +317,14 @@ def vd_point(name):
     return {'old': P(-0.035, my), 'flange': P(0.012, my), 'new': P(-0.035, my - 0.075, 0.03), 'valve': (mx + 0.10, my + 0.06, base + 0.03),
             'tag': P(0.012, my, 0.0, base + 0.034)}[name]
 
+GS_POS = (0.40, -0.40)
+
+def gs_point(name):
+    # 29편 떼어 낸 RF 접지 스트랩 장면의 표시 점
+    mx, my = GS_POS; base = 0.89 + 0.0012
+    return {'old': (mx - 0.005, my + 0.002, base + 0.003), 'fray': (mx - 0.046, my + 0.002, base + 0.003), 'lug': (mx + 0.072, my + 0.004, base + 0.004),
+            'new': (mx - 0.005, my - 0.060, base + 0.003), 'burn': (mx - 0.040, my + 0.002, base + 0.003)}[name]
+
 GV_PLATE = (0.41, -0.405, 0.89 + 0.0012 + 0.008)
 
 def gv_point(name):
@@ -1213,6 +1221,45 @@ def build_tool(state):
             box('mf_ytag', (0.040, 0.0012, 0.020), (mx + 0.005, my - 0.0156, base + 0.022 + 0.018), 'yellow', bevel=0.0003)
         else:
             gasket('mf_gk_new', mx - 0.016, my - 0.058, False)
+    gss = state.get('gs')   # 29편: None | 'bad' | 'new' — 히터 아래에서 떼어 낸 구리 편조 접지 스트랩을 검은 매트 위에 놓음
+    if gss:
+        MATS.setdefault('gs_cu', mat_plain('gs_cu', (0.80, 0.42, 0.24), metal=1, rough=0.38))
+        MATS.setdefault('gs_cu_old', mat_plain('gs_cu_old', (0.030, 0.022, 0.018), metal=0.0, rough=0.9))
+        MATS.setdefault('gs_burn', mat_plain('gs_burn', (0.035, 0.028, 0.024), metal=0.1, rough=0.9))
+        mx, my = GS_POS; base = 0.89 + 0.0012
+        box('gs_wipe', (0.30, 0.22, 0.0012), (mx + 0.0, my - 0.03, 0.89 + 0.0006), 'wipe', bevel=0.0005, rot=(0, 0, math.radians(-4))) if 'wipe' in MATS else None
+        box('gs_mat', (0.20, 0.15, 0.0010), (mx + 0.005, my - 0.030, base + 0.0005), 'black_rubber', bevel=0.0003, rot=(0, 0, math.radians(-4)))
+        def strap(tag, yy, old):
+            m = 'gs_cu_old' if old else 'gs_cu'
+            L = 0.12; W = 0.016; T = 0.0022
+            nx = 46   # 편조 무늬: 비스듬한 가는 가닥 묶음을 위아래로 엇갈려 깖
+            for i in range(nx):
+                for j in range(2):
+                    ang = math.radians(32 if j == 0 else -32)
+                    x0 = mx - L / 2 + 0.013 + i * (L - 0.026) / (nx - 1)
+                    if old and mx - 0.056 < x0 < mx - 0.036 and (i * 2 + j) % 3 != 1:   # 왼쪽 끝 가닥이 끊겨 빠짐
+                        continue
+                    up = ((i + j) % 2) * 0.0007
+                    box(f'gs_{tag}_b{i}_{j}', (0.0024, W / math.cos(math.radians(32)) * 0.98, 0.0009), (x0, yy, base + 0.0012 + up), m, bevel=0.00035, rot=(0, 0, ang))
+            for e in (-1, 1):   # 가장자리 접힌 가닥
+                pipe(f'gs_{tag}_edge{e}', [(mx - L / 2 + 0.011, yy + e * W * 0.5, base + 0.0016), (mx, yy + e * W * 0.5, base + 0.0017), (mx + L / 2 - 0.011, yy + e * W * 0.5, base + 0.0016)], 0.0011, m, res=3)
+            for side, sx in (('l', -1), ('r', 1)):   # 양 끝 압착 단자와 볼트 구멍
+                cx_ = mx + sx * (L / 2 - 0.002)
+                box(f'gs_{tag}_lug{side}', (0.022, W * 1.12, 0.0030), (cx_, yy, base + 0.0016), 'steel' if not old else 'steel_dull', bevel=0.0008)
+                cyl(f'gs_{tag}_hole{side}', 0.0034, 0.0034, (cx_ + sx * 0.004, yy, base + 0.0017), mat='black_rubber', verts=24, bevel=0)
+            if old:
+                import random
+                rnd = random.Random(29)
+                for k in range(20):   # 끊어져 삐져나온 가닥
+                    a = rnd.uniform(-1.2, 1.2) + (PI if k % 2 else 0)
+                    ln = rnd.uniform(0.005, 0.012)
+                    x0 = mx - 0.044 + rnd.uniform(-0.008, 0.008); y0 = yy + rnd.uniform(-0.006, 0.006)
+                    pipe(f'gs_{tag}_w{k}', [(x0, y0, base + 0.0022), (x0 + ln * math.cos(a) * 0.5, y0 + ln * math.sin(a) * 0.5, base + 0.0030), (x0 + ln * math.cos(a), y0 + ln * math.sin(a), base + 0.0020)], 0.00028, m, res=2)
+        strap('old', my + 0.002, True)
+        if gss == 'bad':
+            box('gs_ytag', (0.022, 0.014, 0.0012), (mx + 0.030, my + 0.030, base + 0.0012), 'yellow', bevel=0.0003, rot=(0, 0, math.radians(8)))
+        else:
+            strap('new', my - 0.060, False)
     vds = state.get('vd')   # 28편: None | 'bad' | 'new' — 챔버 벤트 라인에서 뺀 소결 금속 디퓨저를 캐비닛 위 와이퍼에 눕힘
     if vds:
         MATS.setdefault('wipe', mat_plain('wipe', (0.97, 0.97, 0.96), rough=0.95))
