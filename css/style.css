@@ -2986,6 +2986,18 @@ main.cover { max-width: none; padding: 0; }
 @media (hover: none) { .cv-search kbd { display: none; } }   /* 터치 기기는 단축키 표시 없음 */
 .cv-search kbd { font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: var(--fw-regular); padding: var(--sp-1) var(--sp-2);
   border: 1px solid var(--border); border-radius: var(--r-pill); color: var(--text-muted); }
+/* 정비 가이드 첫 버튼 (2026-12-12): 짙은 스틸 알약 = 표지의 가장 강한 행동, 옆은 글자 링크 */
+.cv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-5); margin-top: var(--sp-6); }
+.cv-actions + .cv-search { margin-top: var(--sp-4); }
+.cv-guide { display: inline-flex; align-items: center; gap: var(--sp-3); min-height: var(--tap); padding: var(--sp-3) var(--sp-5) var(--sp-3) var(--sp-6);
+  border-radius: var(--r-pill); background: var(--fab-steel-deep); color: var(--fab-on-steel); box-shadow: var(--fab-shadow-2);
+  font-size: var(--fs-md); font-weight: var(--fw-bold); text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease-standard), transform var(--dur-fast) var(--ease-standard); }
+.cv-guide:hover { background: var(--fab-ink); }
+.cv-guide:hover svg { transform: translateX(3px); }
+.cv-guide:focus-visible, .cv-guide-sub:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+.cv-guide svg { width: var(--sp-5); height: var(--sp-5); transition: transform var(--dur-fast) var(--ease-standard); }
+.cv-guide-sub { color: var(--text-strong); font-weight: var(--fw-semibold); text-underline-offset: 4px; }
 /* 스크롤 큐: 가운데 아래, 선 위를 점 하나가 내려감 */
 .cv-cue { position: absolute; z-index: 1; left: 50%; bottom: calc(var(--stack-h) * 0.5 + var(--sp-3)); translate: -50% 0;   /* 단면 띠 바로 위 */
   display: grid; justify-items: center; gap: var(--sp-2); padding: var(--sp-2);

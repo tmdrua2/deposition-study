@@ -68,6 +68,15 @@ function pagesOf(sectionId) {
 //   desc  : 넓은 화면 유리 카드에 나오는 한 줄 설명
 //   status: done(완성) / wip(작성 중) / soon(준비 중) — 페이지를 채우면 여기 값을 바꾼다
 const MENU_GROUPS = [
+  // 2026-12-12 정비 가이드 개편: 메뉴 첫 묶음
+  { label: "Field Guide", title: "정비 가이드", items: [
+    { path: "guide/index.html", name: "증상으로 찾기", en: "Troubleshoot", status: "done",
+      desc: "증상을 입력하면 점검 순서, 자격자 작업 표시, 관련 PM이 한 번에" },
+    { path: "guide/pm.html", name: "PM 체크리스트", en: "PM Checklist", status: "done",
+      desc: "작업 전 안전 확인부터 모듈별 항목, 작업 후 마무리까지 체크" },
+    { path: "guide/report.html", name: "서비스 리포트", en: "Service Report", status: "done",
+      desc: "확인한 점검과 조치를 채우면 보고용 글이 만들어짐" },
+  ]},
   { label: "Fundamentals", title: "기초", items: [
     { path: "basics/vacuum.html", name: "진공", en: "Vacuum", status: "done",
       desc: "분자가 펌프로 빠져나가는 단계 그림 + 압력 손잡이 실험" },
@@ -338,7 +347,7 @@ function setupReveal() {
   const main = document.querySelector("main");
   if (!main) return;
   // 섹션 카드·섹션 하위 페이지는 자체 디자인이라 나타나기 효과를 쓰지 않음
-  if (main.matches(".sec-hub-main, .sec-main")) return;
+  if (main.matches(".sec-hub-main, .sec-main, .gd-main")) return;   // 정비 가이드: 현장 화면이라 연출 없음
 
   // 표지(main.cover): 섹션 배경은 그대로 두고 안의 제목·목록만 나타남
   const targets = main.classList.contains("cover")
