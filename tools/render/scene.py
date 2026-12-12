@@ -269,6 +269,11 @@ H0 = 0.95          # chamber bottom
 HB = 0.36          # chamber body height
 R_CH = 0.40
 
+def ilk_point(r, tt, dz):
+    # 19편 리드 안전 스위치 근처 점 (build_tool의 ilk 좌표와 같은 계산)
+    ia = math.radians(-40)
+    return (r * math.sin(ia) + tt * math.cos(ia), -r * math.cos(ia) + tt * math.sin(ia), H0 + HB + dz)
+
 def build_tool(state):
     plasma = state.get('plasma', False)
     gate_closed = state.get('gate_closed', False)
@@ -575,6 +580,33 @@ def build_tool(state):
         er.scale = (1, 1, 0.05); lid_objs.append(er)
         dp = torus('erosion_deep', 0.152, 0.012, (0.034, -0.02, zl - 0.0118), mat='nodule')
         dp.scale = (1, 1, 0.05); lid_objs.append(dp)
+    ilk = state.get('ilk')
+    if ilk:
+        # 19편: 리드 안전 스위치(인터록). ilk = 'bad'(액추에이터 브래킷이 틀어져 혀가 구멍에 안 들어감) | 'ok'
+        ia = math.radians(-40); ux, uy = math.sin(ia), -math.cos(ia); tx, ty = math.cos(ia), math.sin(ia)
+        IP = lambda r, tt, z: (r * ux + tt * tx, r * uy + tt * ty, z)
+        IR = (0, 0, ia)
+        box('ilk_mount', (0.06, 0.08, 0.008), IP(0.44, 0.0, zl - 0.125), 'steel_dull', bevel=0.001, rot=IR)
+        box('ilk_body', (0.040, 0.030, 0.062), IP(0.478, 0.0, zl - 0.092), 'yellow', bevel=0.003, rot=IR)
+        box('ilk_head', (0.040, 0.030, 0.016), IP(0.478, 0.0, zl - 0.053), 'dark_struct', bevel=0.002, rot=IR)
+        box('ilk_slot', (0.010, 0.006, 0.004), IP(0.478, 0.0, zl - 0.0445), 'chamber_dark', bevel=0, rot=IR)
+        box('ilk_lbl', (0.026, 0.002, 0.014), IP(0.4935, 0.0, zl - 0.095), 'label', bevel=0.0003, rot=IR)
+        sphere('ilk_led', 0.0035, IP(0.4935, 0.012, zl - 0.075), 'led_green' if ilk == 'ok' else 'led_red')
+        pipe('ilk_cable', [IP(0.478, 0.0, zl - 0.123), IP(0.47, 0.0, zl - 0.16), IP(0.43, 0.05, zl - 0.22), IP(0.41, 0.10, zl - 0.30)], 0.0035, 'black_rubber')
+        for k in (-1, 1):
+            cyl(f'ilk_scr_{k}', 0.003, 0.003, IP(0.4935, k * 0.014, zl - 0.112), (math.radians(90), 0, ia), mat='steel', verts=12)
+        # 리드 쪽 브래킷: 리드 윗면 가장자리에 나사 두 개로 붙고, 바깥에서 아래로 혀가 내려옴
+        sh = 0.0 if ilk == 'ok' else 0.013      # 틀어진 만큼 옆으로
+        up = 0.0 if ilk == 'ok' else 0.010      # 휘어서 덜 내려옴
+        box('ilk_brk', (0.034, 0.055, 0.004), IP(0.455, sh * 0.5, zl + 0.047), 'steel_dull', bevel=0.0008, rot=(0, 0, ia + (0 if ilk == 'ok' else math.radians(9))))
+        box('ilk_tongue_v', (0.012, 0.004, 0.090), IP(0.481, sh, zl + 0.004 + up), 'steel', bevel=0.0008, rot=IR)
+        box('ilk_tongue_t', (0.008, 0.003, 0.012), IP(0.479, sh, zl - 0.040 + up), 'steel', bevel=0.0008, rot=IR)
+        for k, tt in enumerate((-0.010, 0.010)):
+            if ilk != 'ok' and k == 1:
+                # 빠진 나사 자리와 하나는 덜 조여 떠 있음
+                cyl('ilk_bscr_hole', 0.0022, 0.002, IP(0.44, tt + sh * 0.5, zl + 0.0485), mat='chamber_dark', verts=12)
+                continue
+            cyl(f'ilk_bscr_{k}', 0.0042, 0.004, IP(0.44, tt + sh * 0.5, zl + 0.051 + (0.004 if ilk != 'ok' else 0)), mat='steel', verts=6, bevel=0.0006)
     hinge_y, hinge_z = R_CH + 0.07, zl + 0.02
     global LID_HINGE; LID_HINGE = (hinge_y, hinge_z)
     cyl('hinge', 0.022, 0.24, (0, hinge_y, hinge_z), axis_rot('X'), mat='steel_dull')
