@@ -24,6 +24,7 @@ SCEN={
     'pecvd-pressure': ['pe_overview','tv_disp','tv_dirty','tv_clean','tv_disp_ok','pe_hero'],
     'pecvd-heater': ['pe_overview','ht_disp','ht_bad','ht_fixed','ht_disp_ok','pe_hero'],
     'pecvd-rfconn': ['pe_overview','rc_disp','rc_bad','rc_ok','rc_disp_ok','pe_hero'],
+    'vent': ['overview','vd_disp','vd_bad','vd_new','vd_disp_ok','hero'],
     'ald-cmzero': ['ald_overview','zm_disp','zm_bad','zm_new','zm_disp_ok'],
     'pecvd-mfc': ['pe_overview','mf_disp','mf_bad','mf_new','mf_disp_ok','pe_hero'],
     'gateseal': ['overview','gate','gv_disp','gv_bad','gv_new','gv_disp_ok','hero'],

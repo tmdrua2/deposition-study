@@ -308,6 +308,15 @@ def zm_point(name):
     return {'body': P(0.03, my), 'port': P(-0.066, my), 'film': P(-0.070, my), 'new': P(-0.070, my - 0.080, 0.03),
             'conn': P(0.085, my), 'cap': (mx - 0.10, my - 0.035, base + 0.008)}[name]
 
+VD_POS = (0.40, -0.40)
+
+def vd_point(name):
+    # 28편 떼어 낸 벤트 디퓨저 장면의 표시 점
+    mx, my = VD_POS; base = 0.89 + 0.0012; th = math.radians(30)
+    P = lambda dx, yy, ox=0.0, z=base + 0.016: (mx + ox + dx * math.cos(th), yy + dx * math.sin(th), z)
+    return {'old': P(-0.035, my), 'flange': P(0.012, my), 'new': P(-0.035, my - 0.075, 0.03), 'valve': (mx + 0.10, my + 0.06, base + 0.03),
+            'tag': P(0.012, my, 0.0, base + 0.034)}[name]
+
 GV_PLATE = (0.41, -0.405, 0.89 + 0.0012 + 0.008)
 
 def gv_point(name):
@@ -1204,6 +1213,37 @@ def build_tool(state):
             box('mf_ytag', (0.040, 0.0012, 0.020), (mx + 0.005, my - 0.0156, base + 0.022 + 0.018), 'yellow', bevel=0.0003)
         else:
             gasket('mf_gk_new', mx - 0.016, my - 0.058, False)
+    vds = state.get('vd')   # 28편: None | 'bad' | 'new' — 챔버 벤트 라인에서 뺀 소결 금속 디퓨저를 캐비닛 위 와이퍼에 눕힘
+    if vds:
+        MATS.setdefault('wipe', mat_plain('wipe', (0.97, 0.97, 0.96), rough=0.95))
+        MATS.setdefault('vd_sinter', mat_plain('vd_sinter', (0.40, 0.39, 0.37), metal=1, rough=0.72))
+        MATS.setdefault('vd_dirty', mat_plain('vd_dirty', (0.035, 0.032, 0.030), metal=0.2, rough=0.9))
+        mx, my = VD_POS; base = 0.89 + 0.0012; TH = math.radians(30)
+        box('vd_wipe', (0.30, 0.22, 0.0012), (mx + 0.0, my - 0.03, 0.89 + 0.0006), 'wipe', bevel=0.0005, rot=(0, 0, math.radians(-4)))
+        def diffuser(tag, yy, dirty, ox=0.0):
+            zc = base + 0.0165
+            def P(dx, dy=0.0, z=zc):
+                return (mx + ox + dx * math.cos(TH) - dy * math.sin(TH), yy + dx * math.sin(TH) + dy * math.cos(TH), z)
+            R = (0, PI / 2, TH)
+            # KF 플랜지와 짧은 관, 그 끝에 소결 금속 통 (끝은 둥글게 막힘)
+            tube(f'vd_{tag}_kf', 0.0155, 0.0085, 0.006, P(0.030), R, mat='steel', verts=64, bevel=0.0006)
+            tube(f'vd_{tag}_pipe', 0.0095, 0.0080, 0.026, P(0.014), R, mat='steel', verts=48, bevel=0.0004)
+            tube(f'vd_{tag}_ring', 0.0112, 0.0080, 0.004, P(0.0005), R, mat='steel_dull', verts=48, bevel=0.0004)
+            cyl(f'vd_{tag}_body', 0.0105, 0.040, P(-0.0215), R, mat='vd_dirty' if dirty else 'vd_sinter', verts=64, bevel=0.0035)
+            if dirty:
+                import random
+                rnd = random.Random(28)
+                for k in range(36):   # 표면 구멍을 막은 검은 가루와 막 조각
+                    a_ = rnd.uniform(0, 2 * PI); dx = rnd.uniform(-0.040, -0.004)
+                    sphere(f'vd_{tag}_pw{k}', rnd.uniform(0.0005, 0.0012), P(dx, 0.0106 * math.cos(a_), zc + 0.0106 * math.sin(a_)), 'vd_dirty')
+            return P
+        box('vd_mat', (0.19, 0.15, 0.0010), (mx + 0.005, my - 0.035, base + 0.0005), 'black_rubber', bevel=0.0003, rot=(0, 0, math.radians(-4)))
+        Pold = diffuser('old', my, True)
+        if vds == 'bad':
+            box('vd_ytag', (0.014, 0.020, 0.0012), Pold(0.014, 0.0, base + 0.016 + 0.0098), 'yellow', bevel=0.0003, rot=(0, 0, TH))
+        else:
+            diffuser('new', my - 0.075, False, ox=0.03)
+            torus('vd_oring', 0.0110, 0.0022, (mx - 0.065, my - 0.030, base + 0.0032), mat='oring')
     zms = state.get('zm')   # 27편: None | 'bad' | 'new' — 떼어 낸 압력계와 새 압력계를 캐비닛 위 와이퍼에 눕힘
     if zms:
         MATS.setdefault('wipe', mat_plain('wipe', (0.97, 0.97, 0.96), rough=0.95))
