@@ -949,7 +949,7 @@ def build_tool(state):
         box(f'util_breaker_{i}', (0.18, 0.02, 0.24), (-0.55 + i * 0.24, 0.875, 1.55), 'panel_grey', bevel=0.004)
 
 # ------------------------------------------------------------------ room
-def build_room(leak_detector=False, spray=False, plasma=False, psu=False, can=None):
+def build_room(leak_detector=False, spray=False, plasma=False, psu=False, can=None, lh=None):
     bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, 0)); fl = bpy.context.object; fl.name = 'floor'
     fl.data.materials.append(MATS['floor'])
     # back wall with panel seams
@@ -1029,6 +1029,44 @@ def build_room(leak_detector=False, spray=False, plasma=False, psu=False, can=No
             # 꼬리표: 분리된 배관 끝 "LOTO"
             box('can_loto_tag', (0.03, 0.002, 0.045), (cx_ - 0.13, cy_ - 0.06, 0.565), 'yellow', bevel=0.0004)
             pipe('can_loto_tie', [(cx_ - 0.13, cy_ - 0.06, 0.588), (cx_ - 0.10, cy_ - 0.058, 0.60)], 0.0012, 'black_rubber')
+        elif lh:
+            # 18편: lh = 'gap'(배관 히터 자켓이 이음부에서 벌어짐) | 'fixed'(이음부 덮개 다시 감음)
+            lx = cx_ - 0.10; ly = cy_ - 0.03; gz0, gz1 = 0.585, 0.668
+            # 속 배관(1/4인치 스테인리스)과 이음부 VCR 너트 두 개
+            pipe('can_line_core', [(cx_ - 0.045, ly, 0.51), (lx, ly, 0.56), (lx, ly, 0.59), (lx, ly, 0.63), (lx, ly, 0.67), (lx, ly, 0.70), (lx, cy_ + 0.08, 0.85)], 0.0048, 'steel_dull')
+            for k, zz in enumerate((0.617, 0.636)):
+                cyl(f'lh_vcr_{k}', 0.0105, 0.016, (lx, ly, zz), mat='steel_dull', verts=6, bevel=0.0012)
+            cyl('lh_vcr_gland', 0.0072, 0.006, (lx, ly, 0.6265), mat='steel_dull', verts=32)
+            pipe('can_line_up', [(lx, ly, gz1 + 0.012) if lh == 'gap' else (lx, ly, 0.56), (lx, ly, 0.685), (lx, ly, 0.70), (lx, cy_ + 0.08, 0.85)], 0.012, 'jacket')
+            if lh == 'gap':
+                pipe('can_line', [(cx_ - 0.045, ly, 0.51), (lx, ly, 0.56), (lx, ly, 0.572), (lx, ly, gz0)], 0.012, 'jacket')
+                # 벌어진 자켓 끝: 여밈 날개가 풀려 아래로 처짐, 검은 찍찍이 띠
+                box('lh_flap', (0.028, 0.002, 0.036), (lx + 0.004, ly - 0.024, gz0 - 0.004), 'jacket', bevel=0.001, rot=(math.radians(-38), 0, math.radians(8)))
+                box('lh_velcro', (0.024, 0.0015, 0.012), (lx + 0.004, ly - 0.0335, gz0 - 0.010), 'black_rubber', bevel=0.0004, rot=(math.radians(-38), 0, math.radians(8)))
+                torus('lh_end_a', 0.0118, 0.0016, (lx, ly, gz0 + 0.0005), mat='steel_dull')
+                torus('lh_end_b', 0.0118, 0.0016, (lx, ly, gz1 + 0.0115), mat='steel_dull')
+                # 식은 구간에 맺힌 전구체 응축·분해물: 너트 아래와 위 배관에 흰·갈색 딱지
+                import random
+                rnd = random.Random(18)
+                for k in range(260):
+                    zz = rnd.uniform(0.596, 0.664); a = rnd.uniform(-3.0, 1.2)
+                    if 0.609 < zz < 0.645:
+                        continue
+                    rr = 0.0049
+                    d = sphere(f'lh_dep_{k}', rnd.uniform(0.0009, 0.0019), (lx + rr * math.cos(a), ly + rr * math.sin(a), zz), 'residue' if k % 4 else 'label')
+                    d.scale = (1, 1, 0.6)
+                for k, zz in enumerate((0.605, 0.651)):
+                    r1 = torus(f'lh_crust_{k}', 0.0058, 0.0022, (lx, ly, zz), mat='residue'); r1.scale = (1, 1, 2.2)
+                box('lh_tag', (0.024, 0.002, 0.016), (lx, ly - 0.0135, 0.72), 'yellow', bevel=0.0003)
+            else:
+                pipe('can_line', [(cx_ - 0.045, ly, 0.51), (lx, ly, 0.56)], 0.012, 'jacket')
+                # 이음부 덮개(부트): 조금 굵은 자켓 토막과 찍찍이 띠 둘
+                cyl('lh_boot', 0.0175, 0.078, (lx, ly, 0.6265), mat='jacket', verts=48, bevel=0.004)
+                for k, zz in enumerate((0.600, 0.653)):
+                    torus(f'lh_strap_{k}', 0.0178, 0.0022, (lx, ly, zz), mat='black_rubber')
+                box('lh_tag', (0.024, 0.002, 0.016), (lx, ly - 0.0135, 0.72), 'yellow', bevel=0.0003)
+                box('lh_new_tag', (0.018, 0.002, 0.012), (lx, ly - 0.0182, 0.6265), 'blue_tube', bevel=0.0003)
+            pipe('can_line2', [(cx_ + 0.045, cy_ - 0.03, 0.51), (cx_ + 0.12, cy_ - 0.03, 0.55), (cx_ + 0.12, cy_, 0.62), (cx_ + 0.12, cy_ + 0.15, 0.85)], 0.006, 'steel')
         else:
             pipe('can_line', [(cx_ - 0.045, cy_ - 0.03, 0.51), (cx_ - 0.10, cy_ - 0.03, 0.56), (cx_ - 0.10, cy_, 0.66), (cx_ - 0.10, cy_ + 0.1, 0.85)], 0.012, 'jacket')
             pipe('can_line2', [(cx_ + 0.045, cy_ - 0.03, 0.51), (cx_ + 0.12, cy_ - 0.03, 0.55), (cx_ + 0.12, cy_, 0.62), (cx_ + 0.12, cy_ + 0.15, 0.85)], 0.006, 'steel')
