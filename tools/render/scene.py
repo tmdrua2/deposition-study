@@ -150,7 +150,7 @@ def make_materials():
     mat_plain('orange_ring', (0.85, 0.30, 0.04), rough=0.5)
     mat_plain('oring', (0.05, 0.05, 0.05), rough=0.55, coat=0.2)
     mat_plain('nodule', (0.03, 0.03, 0.035), rough=0.7)
-    mat_plain('erosion', (0.10, 0.10, 0.11), metal=1, rough=0.75)
+    mat_plain('erosion', (0.07, 0.07, 0.075), metal=0.2, rough=0.6)   # 침식 띠: 빛을 덜 반사하는 짙은 회색
     mat_plain('ti_target', (0.50, 0.50, 0.52), metal=1, rough=0.34)   # Ti 타깃: 알루미늄보다 어둡고 거친 회색
     mat_plain('flake', (0.62, 0.60, 0.56), metal=1, rough=0.32)      # 들뜬 막: 뒤집혀 밝은 면이 보임
     mat_plain('shield_dep', (0.27, 0.27, 0.29), metal=1, rough=0.62)  # 막이 두껍게 쌓인 실드 (짙은 무광 회색)
@@ -307,6 +307,9 @@ def build_tool(state):
     lid_objs.append(cyl('cath_cap', 0.30, 0.025, (0, 0, zl + 0.2875), mat='steel_dull', bevel=0.003))
     lid_objs.append(cyl('mag_motor', 0.10, 0.13, (0, 0, zl + 0.365), mat='panel_grey', bevel=0.005))
     lid_objs.append(cyl('mag_motor_cap', 0.104, 0.02, (0, 0, zl + 0.44), mat='alu', bevel=0.003))
+    # 마그네트론 회전 표시창 (3편: 회전 속도 확인)
+    lid_objs.append(box('mag_disp_frame', (0.11, 0.008, 0.062), (0, -0.101, zl + 0.37), 'dark_struct', bevel=0.003))
+    lid_objs.append(screen('mag_disp', 0.094, 0.046, (0, -0.1055, zl + 0.37), (math.radians(90), 0, 0), 'screen_mag'))
     lid_objs.append(box('mag_conn', (0.06, 0.04, 0.05), (0.10, -0.02, zl + 0.37), 'black_rubber', bevel=0.004))
     # power connector block + cable
     lid_objs.append(box('hv_box', (0.16, 0.12, 0.09), (-0.18, 0.12, zl + 0.335), 'panel_grey', bevel=0.006))
@@ -327,8 +330,9 @@ def build_tool(state):
 
     # 타깃 면(리드 아랫면): 리드와 함께 돌도록 lid_objs에 넣음
     lid_objs.append(cyl('target', 0.24, 0.012, (0, 0, zl - 0.004), mat='ti_target', bevel=0.001))
-    rt = torus('racetrack', 0.15, 0.025, (0, 0, zl - 0.011), mat='steel_dull')
-    rt.scale = (1, 1, 0.12); lid_objs.append(rt)
+    if not state.get('skew'):   # 쏠린 침식 장면에선 고른 띠 대신 아래 침식 고리만 보임
+        rt = torus('racetrack', 0.15, 0.025, (0, 0, zl - 0.011), mat='steel_dull')
+        rt.scale = (1, 1, 0.12); lid_objs.append(rt)
     if state.get('nodules'):
         # 타깃 침식 띠 둘레의 검은 노듈(아킹 원인 후보) — 리드와 함께 돈다
         import random
@@ -340,6 +344,12 @@ def build_tool(state):
         # 침식 띠를 더 어둡게 보이게 하는 얇은 고리
         er = torus('erosion', 0.15, 0.03, (0, 0, zl - 0.0105), mat='erosion')
         er.scale = (1, 1, 0.05); lid_objs.append(er)
+    if state.get('skew'):
+        # 한쪽으로 쏠려 깊게 파인 침식 띠 (마그넷 회전이 느려졌을 때의 예시)
+        er = torus('erosion', 0.15, 0.028, (0.018, -0.010, zl - 0.0112), mat='erosion')
+        er.scale = (1, 1, 0.05); lid_objs.append(er)
+        dp = torus('erosion_deep', 0.152, 0.012, (0.034, -0.02, zl - 0.0118), mat='nodule')
+        dp.scale = (1, 1, 0.05); lid_objs.append(dp)
     hinge_y, hinge_z = R_CH + 0.07, zl + 0.02
     global LID_HINGE; LID_HINGE = (hinge_y, hinge_z)
     cyl('hinge', 0.022, 0.24, (0, hinge_y, hinge_z), axis_rot('X'), mat='steel_dull')

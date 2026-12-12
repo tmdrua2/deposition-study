@@ -110,12 +110,32 @@
     });
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.aria)}">${g}</svg>`;
   }
+  // 웨이퍼 두께 지도: 49점(가운데 1 + 고리 8·16·24), 평균 대비 %로 다섯 단계 색 (S.charts의 type: "map")
+  function waferMap(c) {
+    const m = c.map, R = 96, cx = 112, cy = 110, pts = [[0, 0]];
+    [[50, 8], [100, 16], [140, 24]].forEach(([r, n]) => { for (let k = 0; k < n; k++) { const a = (2 * Math.PI * k) / n; pts.push([r * Math.cos(a), r * Math.sin(a)]); } });
+    const val = ([x, y]) => 1 + ((m.edge || 0) * (x * x + y * y) / 19600 + (m.tiltX || 0) * x / 140 + (m.tiltY || 0) * y / 140) / 100;
+    const v = pts.map(val), mean = v.reduce((a, b) => a + b, 0) / v.length;
+    const sd = Math.sqrt(v.reduce((a, b) => a + (b - mean) ** 2, 0) / v.length);
+    const bin = (d) => (d <= -3 ? 1 : d <= -1 ? 2 : d < 1 ? 3 : d < 3 ? 4 : 5);
+    let g = `<circle cx="${cx}" cy="${cy}" r="${R + 6}" class="sim-map-wafer"/><path d="M${cx - 6} ${cy + R + 6} l6 -7 l6 7z" class="sim-map-notch"/>`;
+    pts.forEach((p, i) => {
+      const d = ((v[i] - mean) / mean) * 100;
+      g += `<circle cx="${(cx + p[0] * R / 140).toFixed(1)}" cy="${(cy - p[1] * R / 140).toFixed(1)}" r="6.5" class="sim-map-pt b${bin(d)}"/>`;
+    });
+    const rows = [["b5", "+3 % 이상"], ["b4", "+1 ~ +3 %"], ["b3", "±1 % 안"], ["b2", "-1 ~ -3 %"], ["b1", "-3 % 이하"]];
+    rows.forEach(([b, t], i) => { g += `<circle cx="252" cy="${40 + i * 22}" r="6.5" class="sim-map-pt ${b}"/><text x="266" y="${44 + i * 22}">${t}</text>`; });
+    g += `<text x="244" y="18" class="sim-axis-t">평균 대비 두께</text>`;
+    g += `<text x="244" y="168" class="sim-map-stat">균일도 1σ ${(sd / mean * 100).toFixed(1)} %</text>`;
+    if (c.note) g += `<text x="244" y="190" class="sim-axis-t">${esc(c.note)}</text>`;
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.aria)}">${g}</svg>`;
+  }
   const CHARTS = {
     pumpdown: { svg: () => pumpdown(false), legend: [["base", "평소 기준"], ["now", "지금"]], cap: "예시 곡선입니다." },
     recover:  { svg: () => pumpdown(true),  legend: [["base", "평소 기준"], ["alt", "조치 후"]], cap: "예시 곡선입니다." },
     ror:      { svg: ror, legend: [["now", "누설"], ["alt", "아웃개싱"]], cap: "예시 곡선입니다. 실제 판정은 측정값과 규격으로 합니다." },
   };
-  Object.entries(S.charts || {}).forEach(([k, c]) => { CHARTS[k] = { svg: () => series(c), legend: c.legend, cap: c.cap }; });
+  Object.entries(S.charts || {}).forEach(([k, c]) => { CHARTS[k] = { svg: () => (c.type === "map" ? waferMap(c) : series(c)), legend: c.legend || [], cap: c.cap }; });
 
   // ---------- 계기판 (데이터 파일이 S.hud로 바꿀 수 있음) ----------
   const HUD = S.hud || [["p", "챔버 압력"], ["gate", "게이트 밸브"], ["cryo", "크라이오 2단"], ["he", "He 누설률"]];

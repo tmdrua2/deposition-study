@@ -214,3 +214,14 @@
 .sim-episodes a:hover { color: var(--fab-on-steel); }
 .sim-episodes a[aria-current="page"] { border-bottom-color: var(--fab-pass); color: var(--fab-on-steel); }
 .sim-episodes a:focus-visible { outline: 3px solid var(--fab-pass); outline-offset: 3px; }
+
+/* ---------- 웨이퍼 두께 지도 (3편): 얇음(파랑) ↔ 두꺼움(주황) 다섯 단계 ---------- */
+.sim-map-wafer { fill: var(--fab-white); stroke: var(--fab-steel); stroke-width: 1.2; }
+.sim-map-notch { fill: var(--fab-mist); }
+.sim-map-pt { stroke: var(--fab-white); stroke-width: 1; }
+.sim-map-pt.b1 { fill: var(--sim-map-1); }
+.sim-map-pt.b2 { fill: var(--sim-map-2); }
+.sim-map-pt.b3 { fill: var(--sim-map-3); stroke: var(--fab-steel); }
+.sim-map-pt.b4 { fill: var(--sim-map-4); }
+.sim-map-pt.b5 { fill: var(--sim-map-5); }
+.sim-chart .sim-map-stat { font-family: var(--font-sans); font-size: 13px; font-weight: 700; fill: var(--fab-ink); }

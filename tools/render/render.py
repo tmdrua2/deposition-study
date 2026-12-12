@@ -37,6 +37,9 @@ SHOTS = {
                       cam=((-1.66, -1.22, 1.27), (-1.53, -0.37, 1.09), 38, 4.0)),
     'arc_target': dict(st={'lid_open': -72, 'nodules': True}, cam=((0.12, -0.72, 1.52), (0.0, 0.30, 1.74), 38, 5.6)),
     'arc_shield': dict(st={'lid_open': -72, 'nodules': True}, cam=((-0.35, -0.85, 1.85), (0.0, 0.02, 1.22), 45, 5.0)),
+    'unif_magnet': dict(st={}, mag_disp=('38', '60'), cam=((0.30, -0.72, 1.93), (0.0, -0.04, 1.66), 45, 4.0)),
+    'unif_magnet_ok': dict(st={}, mag_disp=('60', '60'), cam=((0.30, -0.72, 1.93), (0.0, -0.04, 1.66), 45, 4.0)),
+    'unif_target': dict(st={'lid_open': -72, 'skew': True}, cam=((0.12, -0.72, 1.52), (0.0, 0.30, 1.74), 38, 5.6)),
     'regen':     dict(st={'regen': True, 'gate_closed': True, 'cryo_disp': ('REGEN', '142 K', False)}, cam=((1.85, -0.70, 1.22), (1.10, 0.0, 1.07), 55, 5.0)),
 }
 
@@ -64,6 +67,13 @@ def run(name, res=(1600, 900), samples=128):
         (f'{pv[2]} A', 60, (120, 255, 170), True),
         (f'ARC COUNT  {pv[3]}', 56, (255, 180, 60) if hotp else (120, 255, 170), True)], bg=(6, 10, 9))
     S.mat_image('screen_psu', '/tmp/psu.png', estr=1.5)
+    mg = cfg.get('mag_disp', ('60', '60'))
+    slow = int(mg[0]) < int(mg[1]) * 0.9
+    screen_tex('/tmp/mag.png', 640, 320, [
+        ('MAG ROTATION', 40, (170, 200, 190), False),
+        (f'{mg[0]} rpm', 110, (255, 180, 60) if slow else (120, 255, 170), True),
+        (f'SET {mg[1]} rpm', 40, (170, 200, 190), False)], bg=(6, 10, 9))
+    S.mat_image('screen_mag', '/tmp/mag.png', estr=1.5)
     S.build_tool(st)
     S.build_room(plasma=st.get('plasma', False), **cfg.get('room', {}))
     S.lights()
@@ -89,6 +99,7 @@ def run(name, res=(1600, 900), samples=128):
         'psu_arc_led': (-1.37, 0.35 - 0.368, 1.02),
         'target_face': S.lid_point((0.0, -0.15, S.H0 + S.HB - 0.011), st.get('lid_open', 0)),
         'nodule': S.lid_point((-0.12, -0.09, S.H0 + S.HB - 0.011), st.get('lid_open', 0)),
+        'mag_disp': (0, -0.106, S.H0 + S.HB + 0.37),
         'shield_flake': (-(S.R_CH - 0.045) * 0.3, -(S.R_CH - 0.045) * 0.95, S.H0 + S.HB - 0.10),
     }
     with open(f'{OUT}/{name}.json', 'w') as f:

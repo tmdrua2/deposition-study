@@ -10,6 +10,7 @@ dst=f'{REPO}/img/sim/pvd'; os.makedirs(dst, exist_ok=True)
 SCEN={
   'vacuum': ['overview','gate','cryo','leak','leak_tip','lid_open','regen','hero'],
   'arc':    ['overview','hero','arc_psu','lid_open','arc_target','arc_shield'],
+  'unif':   ['overview','hero','unif_magnet','unif_magnet_ok','lid_open','unif_target'],
 }
 names=sorted({n for v in SCEN.values() for n in v if os.path.exists(f'{OUT}/{n}.png')})
 pts={}
@@ -23,6 +24,7 @@ for n in names:
 FIX={
   'arc_target': {'target_face': [0.61, 0.64], 'nodule': [0.67, 0.31]},
   'arc_shield': {'shield_flake': [0.34, 0.38]},
+  'unif_target': {'erosion_ring': [0.50, 0.70], 'erosion_deep': [0.67, 0.37]},
 }
 for n, d in FIX.items():
     if n in pts: pts[n].update(d)
