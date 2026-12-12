@@ -49,6 +49,8 @@ const PAGES = [
     keywords: "시뮬레이션 simulation ald 원자층 증착 사이클당 성장 gpc 두께 두꺼움 증가 쏠림 균일도 uniformity 퍼지 purge n2 질소 mfc 유량계 유량 flow 필터 filter 가스 박스 cvd 자기 제한 self-limiting" },
   { section: "guide", title: "정비 시뮬레이션: 웨이퍼 반송이 멈출 때 (반송 공통)", path: "guide/sim-pvd-slit.html",
     keywords: "시뮬레이션 simulation 반송 이송 transfer 로봇 robot 슬릿 밸브 slit valve 열림 시간 초과 timeout 알람 alarm 공압 cda 실린더 cylinder 위치 센서 sensor reed 리드 스위치 솔레노이드 loto tm 트랜스퍼 모듈" },
+  { section: "guide", title: "정비 시뮬레이션: 로드락 펌프 다운이 느릴 때 (반송 공통)", path: "guide/sim-pvd-ll.html",
+    keywords: "시뮬레이션 simulation 로드락 load lock ll 펌프 다운 pump down 느림 처리량 throughput 압력 상승률 rate of rise ror 누설 leak 오링 o-ring 실링 seal 뚜껑 lid 섬유 와이퍼 벤트 vent 질소 n2 게이지 gauge" },
   { section: "guide", title: "PM 체크리스트", path: "guide/pm.html",
     keywords: "pm preventive maintenance 예방정비 체크리스트 checklist loto 안전 정비" },
   { section: "guide", title: "서비스 리포트 작성기", path: "guide/report.html",

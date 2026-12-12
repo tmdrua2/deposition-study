@@ -599,6 +599,67 @@ def build_tool(state):
     box('tm_wall', (0.6, 1.2, 0.55), (-(R_CH + 0.53), 0.05, H0 + 0.18), 'steel_dull', bevel=0.012)
     cyl('tm_lid', 0.42, 0.05, (-(R_CH + 0.53), 0.05, H0 + 0.48), mat='steel', bevel=0.005)
 
+    ll = state.get('ll')
+    if ll:
+        # 10편: 반송 모듈 앞쪽 로드락(LL) — 위 뚜껑, 리드 오링, 진공 게이지와 표시창, 벤트 밸브, 거친 배기 배관
+        lx0, ly0, lz0 = -0.95, -0.74, H0 + 0.10      # 몸체 바닥 중심
+        W, D, Hh = 0.40, 0.34, 0.22
+        zt = lz0 + Hh
+        box('ll_floor', (W, D, 0.03), (lx0, ly0, lz0 + 0.015), 'steel_dull', bevel=0.004)
+        for k, (sz, loc) in enumerate((((W, 0.03, Hh), (lx0, ly0 - D / 2 + 0.015, lz0 + Hh / 2)),
+                                        ((W, 0.03, Hh), (lx0, ly0 + D / 2 - 0.015, lz0 + Hh / 2)),
+                                        ((0.03, D - 0.062, Hh), (lx0 - W / 2 + 0.015, ly0, lz0 + Hh / 2)),
+                                        ((0.03, D - 0.062, Hh), (lx0 + W / 2 - 0.015, ly0, lz0 + Hh / 2)))):
+            box(f'll_wall_{k}', sz, loc, 'steel_dull', bevel=0.004)
+        # 옆면 외피 한 장: 벽과 바닥 모서리 틈이 검게 보이지 않도록 덮음
+        for k in (-1, 1):
+            box(f'll_skin_{k}', (0.004, D + 0.004, Hh - 0.006), (lx0 + k * (W / 2 + 0.002), ly0, lz0 + Hh / 2 - 0.003), 'steel_dull', bevel=0.0015)
+        box('ll_in', (W - 0.06, D - 0.06, 0.004), (lx0, ly0, lz0 + 0.032), 'chamber_dark', bevel=0)
+        # 웨이퍼 받침과 웨이퍼 한 장
+        for k in range(3):
+            a = math.radians(90 + 120 * k)
+            cyl(f'll_pin_{k}', 0.006, 0.05, (lx0 + 0.09 * math.cos(a), ly0 + 0.09 * math.sin(a), lz0 + 0.055), mat='alu', verts=16)
+        MATS.setdefault('wafer_ti', mat_plain('wafer_ti', (0.55, 0.56, 0.58), metal=1, rough=0.28))
+        cyl('ll_wafer', 0.15, 0.0008, (lx0, ly0, lz0 + 0.081), mat='wafer_ti', verts=96, bevel=0)
+        # 리드 오링 (둥근 사각 고리)
+        r_ = 0.022; hw, hd = W / 2 - r_, D / 2 - r_
+        pts = [(lx0 - hw, ly0 - hd, zt + 0.001), (lx0 + hw, ly0 - hd, zt + 0.001), (lx0 + hw, ly0 + hd, zt + 0.001), (lx0 - hw, ly0 + hd, zt + 0.001)]
+        m0 = (lx0, ly0 - hd, zt + 0.001)
+        poly_pipe('ll_oring', [m0] + pts[1:] + [pts[0], m0], 0.0035, 'black_rubber', bend=0.02)
+        box('ll_stand', (W - 0.02, D - 0.02, lz0 - 0.02), (lx0, ly0 + 0.02, (lz0 - 0.02) / 2), 'panel_grey', bevel=0.006)
+        if ll in ('open', 'fiber'):
+            # 뚜껑을 뒤로 젖혀 세움(경첩은 뒤쪽 위 모서리)
+            box('ll_lid', (W + 0.02, 0.028, D + 0.02), (lx0, ly0 + D / 2 + 0.024, zt + D / 2 + 0.01), 'steel', bevel=0.004)
+            box('ll_lid_seal', (W - 0.02, 0.002, D - 0.02), (lx0, ly0 + D / 2 + 0.009, zt + D / 2 + 0.01), 'steel_dull', bevel=0)
+            if ll == 'fiber':
+                MATS.setdefault('fiber', mat_plain('fiber', (0.86, 0.86, 0.84), rough=0.8))
+                pipe('ll_fiber', [(lx0 - 0.05, ly0 - hd - 0.035, zt + 0.0035), (lx0 - 0.035, ly0 - hd - 0.003, zt + 0.0046), (lx0 - 0.015, ly0 - hd + 0.006, zt + 0.0042), (lx0 + 0.01, ly0 - hd + 0.03, zt + 0.0012)], 0.0006, 'fiber', res=16)
+                MATS.setdefault('residue', mat_plain('residue', (0.30, 0.22, 0.14), rough=0.7))
+                sphere('ll_dust', 0.0018, (lx0 + 0.06, ly0 - hd + 0.001, zt + 0.0045), 'fiber')
+        else:
+            box('ll_lid', (W + 0.02, D + 0.02, 0.028), (lx0, ly0, zt + 0.014), 'steel', bevel=0.004)
+            cyl('ll_view', 0.07, 0.006, (lx0, ly0, zt + 0.031), mat='glass' if 'glass' in MATS else 'chamber_dark', verts=64, bevel=0.001)
+            tube('ll_view_ring', 0.085, 0.068, 0.012, (lx0, ly0, zt + 0.033), mat='steel', bevel=0.001)
+            for k in (-1, 1):
+                box(f'll_handle_{k}', (0.012, 0.012, 0.04), (lx0 + k * 0.12, ly0 - D / 2 + 0.02, zt + 0.045), 'alu', bevel=0.003)
+            box('ll_handle_bar', (0.26, 0.012, 0.012), (lx0, ly0 - D / 2 + 0.02, zt + 0.066), 'alu', bevel=0.004)
+        for k in (-1, 1):
+            cyl(f'll_hinge_{k}', 0.012, 0.05, (lx0 + k * 0.13, ly0 + D / 2 + 0.012, zt + 0.012), axis_rot('X'), mat='alu', verts=24)
+        # 진공 게이지와 작은 표시창 (오른쪽 옆면)
+        gx_ = lx0 + W / 2
+        cyl('ll_gauge_port', 0.012, 0.05, (gx_ + 0.025, ly0 - 0.05, lz0 + 0.12), axis_rot('X'), mat='steel', verts=32)
+        box('ll_gauge', (0.05, 0.07, 0.09), (gx_ + 0.07, ly0 - 0.05, lz0 + 0.12), 'dark_struct', bevel=0.005)
+        screen('ll_gauge_disp', 0.045, 0.025, (gx_ + 0.07, ly0 - 0.0855, lz0 + 0.135), (math.radians(90), 0, 0), 'screen_ll')
+        # 벤트 밸브와 N2 배관 (왼쪽 옆면)
+        vx2 = lx0 - W / 2
+        box('ll_vent', (0.04, 0.04, 0.05), (vx2 - 0.03, ly0 - 0.06, lz0 + 0.16), 'steel', bevel=0.004)
+        cyl('ll_vent_act', 0.018, 0.04, (vx2 - 0.03, ly0 - 0.06, lz0 + 0.205), mat='valve_blue', verts=32)
+        pipe('ll_n2', [(vx2 - 0.05, ly0 - 0.06, lz0 + 0.16), (vx2 - 0.10, ly0 - 0.02, lz0 + 0.10), (vx2 - 0.12, ly0 + 0.25, lz0 - 0.10)], 0.004, 'steel')
+        # 거친 배기 배관 (아래)
+        tube('ll_rough', 0.025, 0.02, 0.15, (lx0 + 0.08, ly0 + 0.06, lz0 - 0.075), mat='steel')
+        pipe('ll_rough_line', [(lx0 + 0.08, ly0 + 0.06, lz0 - 0.15), (lx0 + 0.10, ly0 + 0.15, lz0 - 0.35), (lx0 + 0.3, ly0 + 0.5, 0.2)], 0.022, 'braid' if 'braid' in MATS else 'steel')
+        box('ll_tag', (0.07, 0.002, 0.025), (lx0 - 0.08, ly0 - D / 2 - 0.001, lz0 + 0.17), 'label', bevel=0.0004)
+
     # ---- gate valve + cryo pump on +X (side mount)
     gz = H0 + 0.15
     tube('gv_neck', 0.11, 0.095, 0.10, (R_CH + 0.03, 0, gz), axis_rot('X'), mat='steel')
