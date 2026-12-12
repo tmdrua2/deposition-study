@@ -341,6 +341,14 @@ def dg_point(name):
     return {'old': (mx - 0.020, my + 0.004, base + 0.012), 'break': (mx - 0.004, my + 0.004, base + 0.008), 'end': (mx + 0.048, my + 0.004, base + 0.010),
             'new': (mx - 0.010, my - 0.058, base + 0.012), 'glove': (mx + 0.050, my - 0.098, base + 0.004)}[name]
 
+VC_POS = (0.40, -0.40)
+
+def vc_point(name):
+    # 32편 정합기에서 뺀 진공 가변 커패시터와 축 커플링 장면의 표시 점
+    mx, my = VC_POS; base = 0.89 + 0.0012
+    return {'cap': (mx - 0.024, my + 0.004, base + 0.020), 'shaft': (mx + 0.010, my + 0.004, base + 0.016), 'crack': (mx + 0.052, my + 0.006, base + 0.012),
+            'old': (mx + 0.046, my + 0.006, base + 0.012), 'new': (mx + 0.016, my - 0.058, base + 0.012), 'screw': (mx + 0.040, my + 0.006, base + 0.0175)}[name]
+
 GV_PLATE = (0.41, -0.405, 0.89 + 0.0012 + 0.008)
 
 def gv_point(name):
@@ -1237,6 +1245,56 @@ def build_tool(state):
             box('mf_ytag', (0.040, 0.0012, 0.020), (mx + 0.005, my - 0.0156, base + 0.022 + 0.018), 'yellow', bevel=0.0003)
         else:
             gasket('mf_gk_new', mx - 0.016, my - 0.058, False)
+    vcs = state.get('vc')   # 32편: None | 'bad' | 'new' — 정합기에서 뺀 진공 가변 커패시터와 모터 축 커플링을 검은 매트 위에 놓음
+    if vcs:
+        MATS.setdefault('vc_cu', mat_plain('vc_cu', (0.80, 0.45, 0.28), metal=1, rough=0.32))
+        MATS.setdefault('vc_cer', mat_plain('vc_cer', (0.90, 0.88, 0.83), rough=0.55))
+        MATS.setdefault('vc_al', mat_plain('vc_al', (0.78, 0.79, 0.81), metal=1, rough=0.28))
+        MATS.setdefault('vc_al_old', mat_plain('vc_al_old', (0.10, 0.10, 0.105), metal=0.2, rough=0.7))
+        MATS.setdefault('vc_slot', mat_plain('vc_slot', (0.012, 0.012, 0.013), rough=0.9))
+        MATS.setdefault('vc_scuff', mat_plain('vc_scuff', (0.95, 0.95, 0.96), metal=1, rough=0.12))
+        mx, my = VC_POS; base = 0.89 + 0.0012; R = (0, PI / 2, 0)
+        box('vc_mat', (0.20, 0.16, 0.0010), (mx + 0.005, my - 0.030, base + 0.0005), 'black_rubber', bevel=0.0003, rot=(0, 0, math.radians(-4)))
+        # 진공 가변 커패시터: 세라믹 몸통 양쪽에 구리 끝판, 오른쪽으로 조정 축
+        cx, cy, cz = mx - 0.024, my + 0.004, base + 0.016
+        cyl('vc_body', 0.0125, 0.034, (cx, cy, cz), R, mat='vc_cer', verts=64, bevel=0.0010)
+        for k in range(5):   # 세라믹 몸통의 골
+            torus(f'vc_rib{k}', 0.0127, 0.0006, (cx - 0.012 + k * 0.006, cy, cz), rot=R, mat='vc_cer')
+        for side in (-1, 1):
+            cyl(f'vc_fl{side}', 0.0160, 0.0030, (cx + side * 0.0185, cy, cz), R, mat='vc_cu', verts=64, bevel=0.0006)
+            cyl(f'vc_hub{side}', 0.0080, 0.0040, (cx + side * 0.0215, cy, cz), R, mat='vc_cu', verts=48, bevel=0.0006)
+        cyl('vc_shaft', 0.0030, 0.020, (cx + 0.033, cy, cz), R, mat='steel', verts=32, bevel=0.0003)
+        if True:   # 커플링 고정 나사가 헛돌며 축을 긁은 밝은 띠
+            tube('vc_scuff', 0.00305, 0.0028, 0.0045, (cx + 0.038, cy, cz), R, mat='vc_scuff' if vcs else 'steel', verts=32, bevel=0)
+        def coupling(tag, x, yy, old):
+            r = 0.0085; L = 0.026; zc = base + 0.0010 + r
+            m = 'vc_al_old' if old else 'vc_al'
+            if old:   # 가운데 홈을 따라 갈라져 두 토막이 살짝 벌어짐
+                cyl(f'vc_{tag}_a', r, L / 2 - 0.0006, (x - L / 4 - 0.0022, yy, zc), R, mat=m, verts=64, bevel=0.0006)
+                cyl(f'vc_{tag}_b', r, L / 2 - 0.0006, (x + L / 4 + 0.0024, yy + 0.0012, zc), (0, PI / 2, math.radians(9)), mat=m, verts=64, bevel=0.0006)
+                pipe(f'vc_{tag}_crk', [(x - 0.0004, yy - r * 0.9, zc + 0.0030), (x + 0.0008, yy - r * 0.3, zc + r * 0.98), (x - 0.0006, yy + r * 0.4, zc + r * 0.95), (x + 0.0004, yy + r * 0.9, zc + 0.0030)], 0.00055, 'vc_slot', res=4)
+            else:
+                cyl(f'vc_{tag}_body', r, L, (x, yy, zc), R, mat=m, verts=64, bevel=0.0006)
+            for k in range(5):   # 빔 커플링의 나선 홈
+                if old and k == 2:
+                    continue
+                torus(f'vc_{tag}_slot{k}', r + 0.00005, 0.00045, (x - 0.006 + k * 0.003, yy, zc), rot=(math.radians(8), PI / 2, 0), mat='vc_slot')
+            for side in (-1, 1):   # 양 끝 축 구멍과 고정 나사
+                cyl(f'vc_{tag}_bore{side}', 0.0031, 0.0006, (x + side * (L / 2 + 0.0002), yy, zc), R, mat='vc_slot', verts=32, bevel=0)
+                cyl(f'vc_{tag}_set{side}', 0.0018, 0.0016, (x + side * 0.009, yy, zc + r + 0.0001), mat='vc_slot', verts=6, bevel=0.0002)
+            if old:
+                import random
+                rnd = random.Random(32)
+                for k in range(90):   # 갈린 알루미늄 가루
+                    a = rnd.uniform(0, 2 * PI); d = rnd.uniform(0.010, 0.020)
+                    sphere(f'vc_{tag}_dust{k}', rnd.uniform(0.00025, 0.0005), (x + d * math.cos(a) * 0.6, yy + d * math.sin(a) * 0.5 - 0.004, base + 0.0012), 'vc_al_old' if k % 3 else 'steel_dull')
+        coupling('old', mx + 0.052, my + 0.006, True)
+        if vcs == 'bad':
+            box('vc_ytag', (0.022, 0.014, 0.0012), (mx + 0.066, my + 0.034, base + 0.0012), 'yellow', bevel=0.0003, rot=(0, 0, math.radians(8)))
+        else:
+            coupling('new', mx + 0.016, my - 0.058, False)
+            for k in range(2):   # 새 고정 나사
+                cyl(f'vc_newscrew{k}', 0.0018, 0.0040, (mx + 0.042 + k * 0.008, my - 0.060, base + 0.0022), (PI / 2, 0, 0), mat='steel', verts=24, bevel=0.0002)
     dgs = state.get('dg')   # 31편: None | 'bad' | 'new' — 디개스 챔버에서 뺀 할로겐 램프를 검은 매트 위에 놓음
     if dgs:
         MATS.setdefault('glass', mat_plain('glass', (0.95, 0.97, 0.98), rough=0.02, trans=1.0, ior=1.47))

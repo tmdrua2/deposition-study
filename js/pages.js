@@ -93,6 +93,8 @@ const PAGES = [
     keywords: "시뮬레이션 simulation ald 오존 ozone o3 오존 발생기 ozone generator 농도 concentration 냉각수 cooling water pcw 유량 flow 스트레이너 strainer y strainer 망 screen 녹 rust 앙금 scale 사이클당 성장 gpc al2o3 tma 가스켓 gasket" },
   { section: "guide", title: "정비 시뮬레이션: 디개스 램프가 나가 막 저항이 오를 때 (PVD)", path: "guide/sim-pvd-degas.html",
     keywords: "시뮬레이션 simulation pvd 디개스 degas 램프 lamp 할로겐 halogen 필라멘트 filament 석영관 quartz 웨이퍼 온도 wafer temperature 수분 moisture outgassing 면저항 sheet resistance rs 압력 튐 pressure spike 퓨즈 fuse" },
+  { section: "guide", title: "정비 시뮬레이션: 정합기 커플링이 헛돌아 튜닝이 안 될 때 (PECVD)", path: "guide/sim-pecvd-tunecap.html",
+    keywords: "시뮬레이션 simulation pecvd 정합기 match matcher 튜닝 tune 로드 load 진공 가변 커패시터 vacuum variable capacitor 커플링 coupling 모터 motor 고정 나사 set screw 반사 전력 reflected power 정합 실패 match fail 위치 position" },
   { section: "guide", title: "PM 체크리스트", path: "guide/pm.html",
     keywords: "pm preventive maintenance 예방정비 체크리스트 checklist loto 안전 정비" },
   { section: "guide", title: "서비스 리포트 작성기", path: "guide/report.html",
