@@ -72,6 +72,11 @@ SHOTS = {
                          cam=((-1.66, -1.22, 1.27), (-1.53, -0.37, 1.09), 38, 4.0)),
     'pp_wall_dirty': dict(st={'pecvd': True, 'lid_open': -72, 'pe_flakes': True}, cam=((-0.35, -0.85, 1.85), (0.0, 0.02, 1.22), 45, 5.0)),
     'pp_wall_clean': dict(st={'pecvd': True, 'lid_open': -72}, cam=((-0.35, -0.85, 1.85), (0.0, 0.02, 1.22), 45, 5.0)),
+    # ---- 8편: ALD 퍼지 부족 (퍼지 N2 MFC 유량 저하) ----
+    'ap_mfc':       dict(st={'ald': True}, room={'psu': 'ald'}, mfc_disp=('186', '500', '1.18'),
+                         cam=((-1.66, -1.22, 1.27), (-1.53, -0.37, 1.09), 38, 4.0)),
+    'ap_mfc_ok':    dict(st={'ald': True}, room={'psu': 'ald'}, mfc_disp=('499', '500', '1.02'),
+                         cam=((-1.66, -1.22, 1.27), (-1.53, -0.37, 1.09), 38, 4.0)),
     'regen':     dict(st={'regen': True, 'gate_closed': True, 'cryo_disp': ('REGEN', '142 K', False)}, cam=((1.85, -0.70, 1.22), (1.10, 0.0, 1.07), 55, 5.0)),
 }
 
@@ -94,7 +99,15 @@ def run(name, res=(1600, 900), samples=128):
     S.mat_image('screen_ld', '/tmp/ld.png', estr=1.4)
     pv = cfg.get('psu_disp', ('12.0', '486', '24.7', '0'))
     hotp = int(pv[3].replace(',', '')) > 100
-    if cfg.get('rps_disp'):
+    if cfg.get('mfc_disp'):
+        # 8편: ALD 제어기의 퍼지 N2 유량계(MFC) 화면
+        act, setp, gpc = cfg['mfc_disp']; hot = float(act) < float(setp) * 0.9
+        screen_tex('/tmp/psu.png', 900, 450, [
+            ('ALD CTRL  PURGE N2  MFC 3', 34, (170, 200, 190), False),
+            (f'FLOW {act} sccm', 84, (255, 180, 60) if hot else (120, 255, 170), True),
+            (f'SET {setp} sccm', 40, (170, 200, 190), False),
+            (f'GPC {gpc} A/cyc', 60, (255, 180, 60) if hot else (120, 255, 170), True)], bg=(6, 10, 9))
+    elif cfg.get('rps_disp'):
         # 7편: 원격 플라즈마(RPS) 세정 장치 화면 (NF3 세정 출력, 점화 재시도)
         pw, setp, rt = cfg['rps_disp']; hot = float(pw) < float(setp) * 0.9
         screen_tex('/tmp/psu.png', 900, 450, [
