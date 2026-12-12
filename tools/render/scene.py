@@ -291,6 +291,14 @@ def lp_point(name):
             'hole': (px, py, top + 0.0015), 'old': (-0.005 + 0.012, -0.118 + 0.012, top + 0.005),
             'new': (-0.005, -0.118 - 0.012, top + 0.005), 'wafer': (0.0, 0.0, top + 0.016)}[name]
 
+GV_PLATE = (0.41, -0.405, 0.89 + 0.0012 + 0.008)
+
+def gv_point(name):
+    # 25편 게이트 밸브 판 장면의 표시 점
+    px, py, pz = GV_PLATE; top = pz + 0.008
+    return {'seal': (px + 0.090, py, top + 0.003), 'crack': (px - 0.03, py - 0.058, top + 0.003), 'plate': (px, py, top),
+            'film': (px + 0.05, py + 0.072, top), 'tag': (R_CH + 0.096, -0.12, H0 + 0.15 + 0.12)}[name]
+
 def ig_point(name):
     # 24편 이온 게이지 장면의 표시 점
     wx, wy = 0.43, -0.40; cz = 0.89 + 0.0012 + 0.035; fx = wx + 0.02 - 0.055
@@ -1096,6 +1104,46 @@ def build_tool(state):
     pipe('gv_air1', [(R_CH + 0.20, 0.03, gz + 0.30), (R_CH + 0.32, 0.10, gz + 0.38), (R_CH + 0.40, 0.40, gz + 0.1), (R_CH + 0.40, 0.45, 0.88)], 0.0045, 'valve_blue')
     pipe('gv_air2', [(R_CH + 0.20, -0.03, gz + 0.27), (R_CH + 0.30, 0.06, gz + 0.32), (R_CH + 0.36, 0.40, gz + 0.05), (R_CH + 0.36, 0.45, 0.88)], 0.0045, 'black_rubber')
     bolt_ring('b_gv1', (R_CH + 0.096, 0, gz), 'X', 0.125, 12, out=1)
+    gvs = state.get('gv')   # 25편: None | 'bad' | 'new' — 게이트 밸브에서 뺀 게이트 판을 캐비닛 위 와이퍼에 놓음
+    if gvs:
+        MATS.setdefault('wipe', mat_plain('wipe', (0.97, 0.97, 0.96), rough=0.95))
+        MATS.setdefault('gv_seal_bad', mat_plain('gv_seal_bad', (0.075, 0.052, 0.035), rough=0.88))
+        MATS.setdefault('gv_crack', mat_plain('gv_crack', (0.012, 0.010, 0.008), rough=0.95))
+        MATS.setdefault('gv_film', mat_plain('gv_film', (0.36, 0.33, 0.29), metal=0.6, rough=0.5))
+        box('gv_tag', (0.002, 0.05, 0.07), (R_CH + 0.096, -0.12, gz + 0.12), 'yellow', bevel=0.0006)
+        px, py, pz = GV_PLATE
+        box('gv_wipe', (0.30, 0.22, 0.0012), (px, py, 0.89 + 0.0006), 'wipe', bevel=0.0005, rot=(0, 0, math.radians(3)))
+        box('gv_plate', (0.22, 0.16, 0.016), (px, py, pz), 'steel_dull', bevel=0.004)
+        top = pz + 0.008
+        if gvs == 'bad':   # 판 가장자리에 회색 증착막
+            box('gv_film_a', (0.215, 0.012, 0.0003), (px, py - 0.072, top + 0.00015), 'gv_film', bevel=0)
+            box('gv_film_b', (0.215, 0.012, 0.0003), (px, py + 0.072, top + 0.00015), 'gv_film', bevel=0)
+        a, b, rc = 0.090, 0.058, 0.022
+        pts = []
+        for k in range(200):
+            t = k / 200 * 2 * PI
+            cx = a - rc if math.cos(t) >= 0 else -(a - rc); cy = b - rc if math.sin(t) >= 0 else -(b - rc)
+            pts.append((px + cx + rc * math.cos(t), py + cy + rc * math.sin(t), top))
+        r = 0.0042
+        cu = bpy.data.curves.new('gv_seal', 'CURVE'); cu.dimensions = '3D'
+        sp = cu.splines.new('POLY'); sp.points.add(len(pts) - 1)
+        for pt, q in zip(sp.points, pts):
+            pt.co = (*q, 1)
+        sp.use_cyclic_u = True; cu.bevel_depth = r; cu.bevel_resolution = 6
+        o = bpy.data.objects.new('gv_seal', cu); bpy.context.collection.objects.link(o)
+        MATS.setdefault('gv_seal_new', mat_plain('gv_seal_new', (0.018, 0.018, 0.018), rough=0.42))
+        o.data.materials.append(MATS['gv_seal_bad' if gvs == 'bad' else 'gv_seal_new'])
+        o.location = (0, 0, 0)
+        if gvs == 'bad':   # 납작하게 눌린 채 굳음, 갈라진 금
+            o.scale = (1, 1, 0.55); o.location = (0, 0, top * (1 - 0.55) + 0.0008)
+            import random
+            rnd = random.Random(25)
+            for k in range(44):
+                q = pts[rnd.randrange(len(pts))]
+                ang = math.atan2((q[1] - py) / b, (q[0] - px) / a)
+                box(f'gv_crk_{k}', (0.0009, rnd.uniform(0.006, 0.010), 0.0016), (q[0], q[1], top + 0.0030), 'gv_crack', bevel=0, rot=(0, 0, ang))
+        else:
+            o.location = (0, 0, r * 0.6)
     if pe:
         # PECVD: 크라이오 대신 스로틀 밸브 + 배기관(포어라인) → 바닥 아래 건식 펌프
         cx0 = R_CH + 0.195
