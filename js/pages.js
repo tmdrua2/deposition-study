@@ -63,6 +63,8 @@ const PAGES = [
     keywords: "시뮬레이션 simulation pecvd 압력 pressure 흔들림 출렁임 헌팅 hunting 불안정 스로틀 밸브 throttle valve 버터플라이 butterfly 개도 position 자동 학습 learn 압력계 마노미터 manometer baratron 영점 zero 배기관 포어라인 foreline 가루 부산물 powder 균일도" },
   { section: "guide", title: "정비 시뮬레이션: 후면 헬륨 누설 알람이 뜰 때 (PVD)", path: "guide/sim-pvd-he.html",
     keywords: "시뮬레이션 simulation pvd 후면 헬륨 backside helium he 누설 leak 유량 flow sccm 정전척 esc electrostatic chuck 척 실링 띠 seal band 웨이퍼 깨짐 broken wafer 조각 chip 긁힘 scratch 웨이퍼 온도 저항 균일도" },
+  { section: "guide", title: "정비 시뮬레이션: 히터 온도가 튈 때 (PECVD)", path: "guide/sim-pecvd-heater.html",
+    keywords: "시뮬레이션 simulation pecvd 히터 heater 온도 temperature 튐 흔들림 불안정 열전대 thermocouple tc k형 커넥터 connector 접촉 불량 산화 변색 그을음 배선 wiring 히터 출력 output 제어 두께 편차 서셉터" },
   { section: "guide", title: "PM 체크리스트", path: "guide/pm.html",
     keywords: "pm preventive maintenance 예방정비 체크리스트 checklist loto 안전 정비" },
   { section: "guide", title: "서비스 리포트 작성기", path: "guide/report.html",
