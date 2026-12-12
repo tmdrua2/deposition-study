@@ -19,6 +19,13 @@ for n in names:
     im.resize((960,540), Image.LANCZOS).save(f'{dst}/{n}-960.webp', 'WEBP', quality=80, method=6)
     j=json.load(open(f'{OUT}/{n}.json'))
     pts[n]={k:[v[0],v[1]] for k,v in j.items() if v[2]>0 and 0.03<v[0]<0.97 and 0.03<v[1]<0.97}
+# 리드에 붙은 부품(타깃·노듈)과 실드 조각은 계산 위치가 어긋나 그림에서 직접 잰 값으로 덮어씀 (0~1, 왼쪽 위 기준)
+FIX={
+  'arc_target': {'target_face': [0.61, 0.64], 'nodule': [0.67, 0.31]},
+  'arc_shield': {'shield_flake': [0.34, 0.38]},
+}
+for n, d in FIX.items():
+    if n in pts: pts[n].update(d)
 for key, use in SCEN.items():
     p=f'{REPO}/js/guide/sim-pvd-{key}-data.js'
     if not os.path.exists(p): continue

@@ -203,5 +203,5 @@ window.SIM_SCENARIO = {
   ],
 
   // 렌더 도구가 채움 (tools/render/ 참고) — 장면별 표시 점 위치
-  points: {}
+  points: {"overview": {"viewport": [0.4004, 0.5892], "gate": [0.7072, 0.5861], "gate_led": [0.7097, 0.3619], "cryo": [0.8057, 0.5867], "ion_gauge": [0.595, 0.5464], "leak_port": [0.3376, 0.6202], "lid_oring": [0.4874, 0.4511], "lid_seam": [0.5072, 0.4542], "spray_gun": [0.4485, 0.3726], "cathode": [0.497, 0.3228]}, "hero": {"viewport": [0.4004, 0.5892], "gate": [0.7072, 0.5861], "gate_led": [0.7097, 0.3619], "cryo": [0.8057, 0.5867], "ion_gauge": [0.595, 0.5464], "leak_port": [0.3376, 0.6202], "lid_oring": [0.4874, 0.4511], "lid_seam": [0.5072, 0.4542], "spray_gun": [0.4485, 0.3726], "cathode": [0.497, 0.3228]}, "arc_psu": {"psu_screen": [0.3658, 0.3315], "psu_arc_led": [0.5881, 0.4885]}, "lid_open": {"gate": [0.8428, 0.6213], "gate_led": [0.819, 0.2473], "cryo": [0.9398, 0.5548], "ion_gauge": [0.8453, 0.7531], "lid_oring": [0.6369, 0.6395], "lid_seam": [0.6999, 0.6527], "spray_gun": [0.7976, 0.7021], "cathode": [0.5943, 0.3403], "shield_flake": [0.5317, 0.746]}, "arc_target": {"target_face": [0.61, 0.64], "nodule": [0.67, 0.31]}, "arc_shield": {"lid_oring": [0.7699, 0.9427], "cathode": [0.6953, 0.3087], "shield_flake": [0.34, 0.38]}}
 };
