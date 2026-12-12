@@ -974,7 +974,69 @@ def build_tool(state):
         tv = state.get('tv')   # 15편: None | 'open_dirty' | 'open_clean' (배기관을 떼고 스로틀 출구를 들여다봄)
         box('tv_motor', (0.09, 0.10, 0.10), (cx0 + 0.085, -0.14, gz + 0.02), 'panel_grey', bevel=0.008)
         box('tv_lbl', (0.05, 0.002, 0.03), (cx0 + 0.085, -0.191, gz + 0.04), 'label', bevel=0.0005)
-        if not tv:
+        trap = state.get('trap')   # 22편: None | 'closed' | 'open_dirty' | 'open_clean' — 배기관 중간 트랩
+        if not tv and trap:
+            cyl('tv_body', 0.10, 0.12, (cx0 + 0.085, 0, gz), axis_rot('X'), mat='steel', bevel=0.004)
+            tx = cx0 + 0.30
+            if 'powder' not in MATS:
+                mat_plain('powder', (0.86, 0.84, 0.78), rough=0.95)
+            MATS.setdefault('trap_lbl', mat_plain('trap_lbl', (0.85, 0.62, 0.05), rough=0.5))
+            MATS.setdefault('tp_cake', mat_plain('tp_cake', (0.80, 0.77, 0.68), rough=0.97))
+            opened = trap != 'closed'
+            if not opened:
+                poly_pipe('foreline', [(cx0 + 0.145, 0, gz), (tx, 0, gz), (tx, 0, 0.70)], 0.05, 'steel', bend=0.07)
+                cyl('tp_lid', 0.105, 0.020, (tx, 0, 0.650), mat='steel_dull', verts=96, bevel=0.003)
+                cyl('tp_inlet', 0.05, 0.05, (tx, 0, 0.684), mat='steel', verts=64)
+                torus('tp_inclamp', 0.056, 0.008, (tx, 0, 0.700), mat='steel_dull')
+                cyl('tp_body', 0.088, 0.24, (tx, 0, 0.52), mat='steel', verts=96, bevel=0.004)
+            else:
+                # 배기관을 떼어 옆으로 비켜 세우고 끝을 막음
+                poly_pipe('foreline', [(cx0 + 0.145, 0, gz), (tx, 0, gz), (tx, 0.24, gz - 0.06), (tx, 0.24, 0.78)], 0.05, 'steel', bend=0.07)
+                cyl('fl_cap', 0.06, 0.01, (tx, 0.24, 0.775), mat='valve_blue', verts=48)
+                tube('tp_body', 0.088, 0.080, 0.24, (tx, 0, 0.52), mat='steel', verts=96, bevel=0.002)
+                cyl('tp_floor', 0.081, 0.004, (tx, 0, 0.405), mat='steel_dull', verts=64, bevel=0)
+                tube('tp_rim', 0.105, 0.080, 0.012, (tx, 0, 0.646), mat='steel_dull', verts=96, bevel=0.002)
+                torus('tp_oring', 0.090, 0.0035, (tx, 0, 0.653), mat='oring')
+                # 뚜껑은 바닥에 뒤집어 둠
+                cyl('tp_lid', 0.105, 0.020, (tx - 0.02, -0.30, 0.012), mat='steel_dull', verts=96, bevel=0.003)
+                cyl('tp_lid_neck', 0.05, 0.05, (tx - 0.02, -0.30, 0.045), mat='steel', verts=64)
+                # 배플 묶음: 반쯤 들어 올림
+                z0, z1 = 0.47, 0.88
+                cyl('tp_rod', 0.008, z1 - z0 + 0.04, (tx, 0, (z0 + z1) / 2 + 0.02), mat='steel_dull', verts=24)
+                torus('tp_handle', 0.025, 0.004, (tx, 0, z1 + 0.06), axis_rot('X'), mat='steel_dull')
+                discs = [z0 + (z1 - z0) * k / 7 for k in range(8)]
+                import random
+                rnd = random.Random(22)
+                for k, zz in enumerate(discs):
+                    if k % 2 == 0:
+                        cyl(f'tp_disc_{k}', 0.074, 0.004, (tx, 0, zz), mat='steel', verts=96, bevel=0.0008)
+                    else:
+                        tube(f'tp_disc_{k}', 0.074, 0.035, 0.004, (tx, 0, zz), mat='steel', verts=96, bevel=0.0008)
+                    if trap == 'open_dirty':
+                        rin = 0.0 if k % 2 == 0 else 0.037
+                        for i in range(150):
+                            rr = 0.072 - abs(rnd.gauss(0, 0.016)) if rnd.random() < 0.75 else math.sqrt(rnd.uniform((rin / 0.072) ** 2, 1)) * 0.072
+                            if rr < 0.010: continue
+                            a = rnd.uniform(0, 2 * PI)
+                            d = sphere(f'tp_pw_{k}_{i}', rnd.uniform(0.0022, 0.0055), (tx + rr * math.cos(a), rr * math.sin(a), zz + 0.003), 'powder')
+                            d.scale = (1, 1, 0.55)
+                        tube(f'tp_cake_{k}', 0.073, 0.050, 0.0025, (tx, 0, zz + 0.003), mat='tp_cake', verts=96, bevel=0.0008)
+                if trap == 'open_dirty':
+                    for i in range(140):
+                        a = rnd.uniform(0, 2 * PI); zz = rnd.uniform(0.42, 0.63)
+                        sphere(f'tp_wall_{i}', rnd.uniform(0.002, 0.005), (tx + 0.078 * math.cos(a), 0.078 * math.sin(a), zz), 'powder')
+                    cyl('tp_floor_pw', 0.079, 0.018, (tx, 0, 0.415), mat='powder', verts=64, bevel=0.003)
+                    torus('tp_rim_pw', 0.082, 0.004, (tx, 0, 0.648), mat='powder')
+                else:
+                    box('tp_btag', (0.040, 0.0015, 0.024), (tx, -0.0895, 0.56), 'valve_blue', bevel=0.0004)
+            # 바깥: 노란 표, 출구 배관은 옆으로 나가 바닥으로
+            box('tp_lbl', (0.05, 0.0015, 0.024), (tx, -0.0893, 0.50), 'trap_lbl', bevel=0.0004)
+            cyl('tp_outnip', 0.04, 0.06, (tx + 0.10, 0, 0.44), axis_rot('X'), mat='steel', verts=48)
+            torus('tp_outclamp', 0.046, 0.007, (tx + 0.13, 0, 0.44), (0, math.radians(90), 0), mat='steel_dull')
+            poly_pipe('tp_out', [(tx + 0.13, 0, 0.44), (tx + 0.20, 0, 0.44), (tx + 0.20, 0, 0.02)], 0.04, 'steel', bend=0.05)
+            for k in range(3):
+                box(f'tp_leg_{k}', (0.012, 0.012, 0.40), (tx + 0.07 * math.cos(2 * PI * k / 3 + 0.5), 0.07 * math.sin(2 * PI * k / 3 + 0.5), 0.20), 'dark_struct', bevel=0.002)
+        elif not tv:
             cyl('tv_body', 0.10, 0.12, (cx0 + 0.085, 0, gz), axis_rot('X'), mat='steel', bevel=0.004)
             poly_pipe('foreline', [(cx0 + 0.145, 0, gz), (cx0 + 0.30, 0, gz), (cx0 + 0.30, 0, 0.02)], 0.05, 'steel', bend=0.07)
         else:
@@ -1008,10 +1070,14 @@ def build_tool(state):
             # 떼어 낸 배기관: 옆으로 비켜 세움 + 끝 마개
             poly_pipe('foreline', [(cx0 + 0.30, 0.22, gz - 0.02), (cx0 + 0.30, 0.22, 0.02)], 0.05, 'steel', bend=0.07)
             cyl('fl_cap', 0.06, 0.01, (cx0 + 0.30, 0.22, gz - 0.015), mat='valve_blue', verts=48)
-        fy_ = 0.22 if tv else 0.0
-        for zz in (gz - 0.18, 0.45):
+        fy_ = 0.22 if tv else (0.24 if trap and trap != 'closed' else 0.0)
+        jz = 0.55 if not trap else (0.72 if trap == 'closed' else 0.80)
+        for zz in ((gz - 0.18, 0.45) if not trap else (gz - 0.18,)):
             torus(f'kf_clamp_{zz:.2f}', 0.056, 0.008, (cx0 + 0.30, fy_, zz), mat='steel_dull')
-        pipe('heat_jacket', [(cx0 + 0.30, fy_, gz - 0.25), (cx0 + 0.30, fy_, 0.55)], 0.058, 'panel')
+        if not (trap and trap != 'closed'):
+            pipe('heat_jacket', [(cx0 + 0.30, fy_, gz - 0.25), (cx0 + 0.30, fy_, jz)], 0.058, 'panel')
+        else:
+            pipe('heat_jacket', [(cx0 + 0.30, fy_, gz - 0.30), (cx0 + 0.30, fy_, jz)], 0.058, 'panel')
     else:
         # cryo pump
         cx0 = R_CH + 0.195

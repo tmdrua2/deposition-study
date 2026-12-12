@@ -24,6 +24,7 @@ SCEN={
     'pecvd-pressure': ['pe_overview','tv_disp','tv_dirty','tv_clean','tv_disp_ok','pe_hero'],
     'pecvd-heater': ['pe_overview','ht_disp','ht_bad','ht_fixed','ht_disp_ok','pe_hero'],
     'pecvd-rfconn': ['pe_overview','rc_disp','rc_bad','rc_ok','rc_disp_ok','pe_hero'],
+    'ald-trap': ['ald_overview','tp_disp','tp_trap','tp_dirty','tp_clean','tp_disp_ok'],
     'cda': ['overview','cd_disp','cd_bad','cd_ok','cd_disp_ok','hero'],
     'interlock': ['overview','il_disp','il_bad','il_ok','il_disp_ok','hero'],
     'ald-lineheater': ['ald_overview','lh_disp','lh_gap','lh_fixed','lh_disp_ok'],
@@ -31,10 +32,10 @@ SCEN={
   'ald-gpc': ['ald_overview','ald_valves','ald_disp','ald_canister','ald_valve_off','ald_valves_ok','ald_disp_ok'],
 }
 # 데이터 파일 이름이 sim-pvd-<편>-data.js 꼴이 아닌 편 (PECVD 편부터)
-FILE={'pecvd-rate': 'sim-pecvd-rate-data.js', 'ald-gpc': 'sim-ald-gpc-data.js', 'pecvd-particle': 'sim-pecvd-particle-data.js', 'ald-purge': 'sim-ald-purge-data.js', 'ald-canister': 'sim-ald-canister-data.js', 'pecvd-pressure': 'sim-pecvd-pressure-data.js', 'pecvd-heater': 'sim-pecvd-heater-data.js', 'ald-lineheater': 'sim-ald-lineheater-data.js', 'pecvd-rfconn': 'sim-pecvd-rfconn-data.js'}
+FILE={'pecvd-rate': 'sim-pecvd-rate-data.js', 'ald-gpc': 'sim-ald-gpc-data.js', 'pecvd-particle': 'sim-pecvd-particle-data.js', 'ald-purge': 'sim-ald-purge-data.js', 'ald-canister': 'sim-ald-canister-data.js', 'pecvd-pressure': 'sim-pecvd-pressure-data.js', 'pecvd-heater': 'sim-pecvd-heater-data.js', 'ald-lineheater': 'sim-ald-lineheater-data.js', 'pecvd-rfconn': 'sim-pecvd-rfconn-data.js', 'ald-trap': 'sim-ald-trap-data.js'}
 # 그림 폴더(7편 pp_ 장면도 pecvd 폴더): 재생기가 시나리오 id 앞부분(pvd, pecvd, ald)으로 폴더를 고르므로 pe_ 장면은 img/sim/pecvd, ald_ 장면은 img/sim/ald 로
 def dir_of(n):
-    d=f'{REPO}/img/sim/pecvd' if n.startswith(('pe_', 'pp_', 'tv_', 'ht_', 'rc_')) else f'{REPO}/img/sim/ald' if n.startswith(('ald_', 'ap_', 'can_', 'lh_')) else dst
+    d=f'{REPO}/img/sim/pecvd' if n.startswith(('pe_', 'pp_', 'tv_', 'ht_', 'rc_')) else f'{REPO}/img/sim/ald' if n.startswith(('ald_', 'ap_', 'can_', 'lh_', 'tp_')) else dst
     os.makedirs(d, exist_ok=True); return d
 names=sorted({n for v in SCEN.values() for n in v if os.path.exists(f'{OUT}/{n}.png')})
 pts={}
