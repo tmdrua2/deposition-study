@@ -41,6 +41,8 @@ const PAGES = [
     keywords: "시뮬레이션 simulation 디척 dechuck 척 chuck 정전척 esc 웨이퍼 붙음 sticking 리프트 핀 lift pin 과전류 이송 transfer 로봇 잔류 전하 헬륨 helium 세정 스퍼터 pvd" },
   { section: "guide", title: "정비 시뮬레이션: 증착 속도가 떨어질 때 (PECVD)", path: "guide/sim-pecvd-rate.html",
     keywords: "시뮬레이션 simulation pecvd cvd 증착 속도 deposition rate 증착률 rf 반사 전력 reflected power 정합기 매칭 matcher 샤워헤드 showerhead 분말 powder 막힘 rps nf3 세정 clean 시즈닝 seasoning 스로틀" },
+  { section: "guide", title: "정비 시뮬레이션: 사이클당 성장이 떨어질 때 (ALD)", path: "guide/sim-ald-gpc.html",
+    keywords: "시뮬레이션 simulation ald 원자층 증착 사이클당 성장 gpc growth per cycle 두께 얇음 ald 밸브 valve 응답 response 다이어프램 펄스 pulse 전구체 precursor 캐니스터 canister 용기 temahf hfo2 퍼지 purge 히터 자켓" },
   { section: "guide", title: "PM 체크리스트", path: "guide/pm.html",
     keywords: "pm preventive maintenance 예방정비 체크리스트 checklist loto 안전 정비" },
   { section: "guide", title: "서비스 리포트 작성기", path: "guide/report.html",
