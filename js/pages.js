@@ -12,6 +12,9 @@
 // en  : 제목 위 작은 영문 라벨, 메인 카드의 영문 제목
 // desc: 메인 카드의 한글 설명
 const SECTIONS = [
+  // 2026-12-12 정비 가이드 개편: 사이트의 첫 문 = 정비
+  { id: "guide",     title: "정비 가이드", en: "Field Guide",
+    desc: "증상으로 점검 순서 찾기, PM 체크리스트, 서비스 리포트" },
   { id: "basics",    title: "기초",        en: "Fundamentals",
     desc: "진공, 플라즈마, 박막이 자라는 원리" },
   { id: "process",   title: "8대 공정",    en: "Eight Major Processes",
@@ -25,6 +28,13 @@ const SECTIONS = [
 ];
 
 const PAGES = [
+  // 정비 가이드 (2026-12-12)
+  { section: "guide", title: "증상으로 찾기", path: "guide/index.html",
+    keywords: "정비 가이드 field guide 증상 트러블슈팅 troubleshooting 점검 cs 엔지니어 파티클 아킹 균일도 두께 진공 리크" },
+  { section: "guide", title: "PM 체크리스트", path: "guide/pm.html",
+    keywords: "pm preventive maintenance 예방정비 체크리스트 checklist loto 안전 정비" },
+  { section: "guide", title: "서비스 리포트 작성기", path: "guide/report.html",
+    keywords: "service report 서비스 리포트 보고서 작성 cs 보고" },
   // 기초
   { section: "basics", title: "진공", path: "basics/vacuum.html",
     keywords: "vacuum 진공 펌프 압력 mean free path 평균자유행로 torr pa" },
