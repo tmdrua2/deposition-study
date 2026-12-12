@@ -23,6 +23,7 @@ SCEN={
     'ald-canister': ['can_low','can_capped','can_new','can_ok'],
     'pecvd-pressure': ['pe_overview','tv_disp','tv_dirty','tv_clean','tv_disp_ok','pe_hero'],
     'pecvd-heater': ['pe_overview','ht_disp','ht_bad','ht_fixed','ht_disp_ok','pe_hero'],
+    'interlock': ['overview','il_disp','il_bad','il_ok','il_disp_ok','hero'],
     'ald-lineheater': ['ald_overview','lh_disp','lh_gap','lh_fixed','lh_disp_ok'],
   'slit': ['overview','sv_disp','sv_close','sv_close_ok','sv_disp_ok'],
   'ald-gpc': ['ald_overview','ald_valves','ald_disp','ald_canister','ald_valve_off','ald_valves_ok','ald_disp_ok'],
