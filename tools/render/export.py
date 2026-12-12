@@ -13,13 +13,14 @@ SCEN={
   'unif':   ['overview','hero','unif_magnet','unif_magnet_ok','lid_open','unif_target'],
   'dechuck': ['overview','hero','lid_open','dechuck_stuck','dechuck_esc','dechuck_esc_clean','dechuck_ok'],
   'pecvd-rate': ['pe_overview','pe_hero','pe_rf','pe_match','pe_sh_dirty','pe_sh_clean','pe_rf_ok'],
+  'pecvd-particle': ['pe_overview','pe_hero','pe_sh_dirty','pp_rps','pp_wall_dirty','pp_wall_clean','pp_rps_ok'],
   'ald-gpc': ['ald_overview','ald_valves','ald_disp','ald_canister','ald_valve_off','ald_valves_ok','ald_disp_ok'],
 }
 # 데이터 파일 이름이 sim-pvd-<편>-data.js 꼴이 아닌 편 (PECVD 편부터)
-FILE={'pecvd-rate': 'sim-pecvd-rate-data.js', 'ald-gpc': 'sim-ald-gpc-data.js'}
-# 그림 폴더: 재생기가 시나리오 id 앞부분(pvd, pecvd, ald)으로 폴더를 고르므로 pe_ 장면은 img/sim/pecvd, ald_ 장면은 img/sim/ald 로
+FILE={'pecvd-rate': 'sim-pecvd-rate-data.js', 'ald-gpc': 'sim-ald-gpc-data.js', 'pecvd-particle': 'sim-pecvd-particle-data.js'}
+# 그림 폴더(7편 pp_ 장면도 pecvd 폴더): 재생기가 시나리오 id 앞부분(pvd, pecvd, ald)으로 폴더를 고르므로 pe_ 장면은 img/sim/pecvd, ald_ 장면은 img/sim/ald 로
 def dir_of(n):
-    d=f'{REPO}/img/sim/pecvd' if n.startswith('pe_') else f'{REPO}/img/sim/ald' if n.startswith('ald_') else dst
+    d=f'{REPO}/img/sim/pecvd' if n.startswith(('pe_', 'pp_')) else f'{REPO}/img/sim/ald' if n.startswith('ald_') else dst
     os.makedirs(d, exist_ok=True); return d
 names=sorted({n for v in SCEN.values() for n in v if os.path.exists(f'{OUT}/{n}.png')})
 pts={}
@@ -41,6 +42,8 @@ FIX={
   'dechuck_esc_clean': {'esc_surface': [0.82, 0.62]},
   'pe_sh_dirty': {'sh_edge': [0.66, 0.32], 'sh_face': [0.46, 0.50]},
   'pe_sh_clean': {'sh_face': [0.46, 0.50]},
+  'pp_wall_dirty': {'shield_flake': [0.27, 0.45]},
+  'pp_wall_clean': {'shield_flake': [0.27, 0.45]},
 }
 for n, d in FIX.items():
     if n in pts: pts[n].update(d)
