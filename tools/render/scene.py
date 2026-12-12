@@ -281,6 +281,16 @@ def cda_point(name):
     return {'gauge': (x1, ly - 0.045, zl_), 'bowl': (x0, ly - 0.02, zl_ - 0.09), 'drain': (x0, ly, zl_ - 0.13),
             'elem': (x0, ly - 0.02, zl_ - 0.06), 'sw': (x2, ly - 0.022, zl_ + 0.012), 'knob': (x1, ly, zl_ + 0.07)}[name]
 
+def lp_point(name):
+    # 23편 리프트 핀 장면의 표시 점
+    top = H0 + 0.125
+    a = math.radians(330); px, py = 0.08 * math.cos(a), 0.08 * math.sin(a)
+    b = math.radians(90); qx, qy = 0.08 * math.cos(b), 0.08 * math.sin(b)
+    return {'pin_low': (px, py, top + 0.006), 'pin_hi': (qx, qy, top + 0.017),
+            'edge_low': (0.15 * math.cos(math.radians(-45)), 0.15 * math.sin(math.radians(-45)), top + 0.006),
+            'hole': (px, py, top + 0.0015), 'old': (-0.005 + 0.012, -0.118 + 0.012, top + 0.005),
+            'new': (-0.005, -0.118 - 0.012, top + 0.005), 'wafer': (0.0, 0.0, top + 0.016)}[name]
+
 def build_tool(state):
     plasma = state.get('plasma', False)
     gate_closed = state.get('gate_closed', False)
@@ -755,9 +765,10 @@ def build_tool(state):
         else:
             MATS.setdefault('wafer_ti', mat_plain('wafer_ti', (0.55, 0.56, 0.58), metal=1, rough=0.28))
             MATS.setdefault('esc_ceramic', mat_plain('esc_ceramic', (0.05, 0.05, 0.055), rough=0.35))
-            cyl('esc_top', 0.152, 0.002, (0, 0, top + 0.0005), mat='esc_ceramic', bevel=0.0005)
-            # 척 표면의 가스 홈(헬륨 그루브)
-            torus('esc_groove', 0.11, 0.0012, (0, 0, top + 0.0012), mat='steel_dull')
+            if not wf.startswith('lp_'):
+                cyl('esc_top', 0.152, 0.002, (0, 0, top + 0.0005), mat='esc_ceramic', bevel=0.0005)
+                # 척 표면의 가스 홈(헬륨 그루브)
+                torus('esc_groove', 0.11, 0.0012, (0, 0, top + 0.0012), mat='steel_dull')
             pins = [(0.08 * math.cos(math.radians(a)), 0.08 * math.sin(math.radians(a))) for a in (90, 210, 330)]
             if wf in ('he_dirty', 'he_clean'):
                 # 16편: 후면 헬륨 누설 — 바깥 실링 띠, 헬륨 구멍, (dirty) 띠 위 파티클과 긁힌 자국
@@ -795,6 +806,56 @@ def build_tool(state):
                 for i, (px, py) in enumerate(pins):
                     zt = zc + py * slope - 0.0012
                     cyl(f'lift_pin_{i}', 0.0035, zt - (H0 + 0.07), (px, py, (zt + H0 + 0.07) / 2), mat='steel', bevel=0.0008)
+            elif wf.startswith('lp_'):
+                # 23편: PECVD 히터 리프트 핀. lp_tilt 한 핀이 증착물에 걸려 덜 올라와 웨이퍼가 기움,
+                # lp_pin 웨이퍼 없이 걸린 핀을 뽑아 새 핀과 나란히 놓음, lp_ok 세 핀이 같은 높이
+                MATS.setdefault('wafer_si', mat_plain('wafer_si', (0.17, 0.18, 0.22), metal=0.9, rough=0.10))
+                MATS.setdefault('pin_cer', mat_plain('pin_cer', (0.90, 0.89, 0.85), rough=0.35))
+                MATS.setdefault('pin_dep', mat_plain('pin_dep', (0.74, 0.68, 0.55), rough=0.95))
+                MATS.setdefault('wipe', mat_plain('wipe', (0.97, 0.97, 0.96), rough=0.95))
+                bad = 2          # 330도(앞 오른쪽) 핀
+                for i, (px, py) in enumerate(pins):
+                    cyl(f'lift_hole_{i}', 0.0062, 0.0008, (px, py, top + 0.0012), mat='screen_off', bevel=0)
+                if wf in ('lp_tilt', 'lp_pin'):
+                    px, py = pins[bad]   # 걸린 핀 구멍 둘레의 흰 증착물 테
+                    tube('lp_dep_ring', 0.0125, 0.0064, 0.0010, (px, py, top + 0.0013), mat='pin_dep', bevel=0)
+                    import random
+                    rnd = random.Random(23)
+                    for k in range(26):
+                        a = rnd.uniform(0, 2 * PI); rr = rnd.uniform(0.0068, 0.0135)
+                        sphere(f'lp_dep_{k}', rnd.uniform(0.0007, 0.0016), (px + rr * math.cos(a), py + rr * math.sin(a), top + 0.0016), 'pin_dep')
+                def pin(name, px, py, ztip, dep=False):
+                    zb = H0 + 0.07
+                    cyl(name, 0.0032, ztip - zb, (px, py, (ztip + zb) / 2), mat='pin_cer', bevel=0.0006, verts=32)
+                    cyl(name + '_head', 0.0046, 0.0024, (px, py, ztip - 0.0012), mat='pin_cer', bevel=0.0008, verts=32)
+                    if dep:   # 핀 몸통에 붙은 흰 증착물 띠 (구멍 안에서 걸리는 부분)
+                        tube(name + '_dep', 0.0041, 0.0031, 0.010, (px, py, top - 0.002), mat='pin_dep', bevel=0.0005)
+                if wf == 'lp_pin':
+                    # 웨이퍼 없음, 핀 두 개는 내려가 있고 걸린 핀은 뽑아 와이퍼 위에 새 핀과 나란히
+                    wx, wy = -0.005, -0.118
+                    box('lp_wipe', (0.105, 0.052, 0.0012), (wx, wy, top + 0.0012), 'wipe', bevel=0.0005, rot=(0, 0, math.radians(4)))
+                    for k, (yy, dep) in enumerate(((wy + 0.012, True), (wy - 0.012, False))):
+                        zz = top + 0.0018 + 0.0032
+                        cyl(f'lp_lay_{k}', 0.0032, 0.070, (wx, yy, zz), axis_rot('X'), mat='pin_cer', bevel=0.0006, verts=32)
+                        cyl(f'lp_lay_head_{k}', 0.0046, 0.0024, (wx + 0.0352, yy, zz), axis_rot('X'), mat='pin_cer', bevel=0.0008, verts=32)
+                        if dep:
+                            tube(f'lp_lay_dep_{k}', 0.0042, 0.0031, 0.014, (wx + 0.012, yy, zz), axis_rot('X'), mat='pin_dep', bevel=0.0005)
+                            for j in range(14):
+                                a = 2 * PI * j / 14
+                                sphere(f'lp_lay_grain_{j}', 0.0011, (wx + 0.006 + 0.0012 * j, yy + 0.0041 * math.cos(a), zz + 0.0041 * math.sin(a)), 'pin_dep')
+                else:
+                    hi = top + 0.016
+                    lo = hi - (0.013 if wf == 'lp_tilt' else 0.0)
+                    tips = [(px, py, (lo if (i == bad) else hi)) for i, (px, py) in enumerate(pins)]
+                    # 세 핀 끝을 지나는 평면 z = a x + b y + c
+                    (x1, y1, z1), (x2, y2, z2), (x3, y3, z3) = tips
+                    det = x1 * (y2 - y3) - y1 * (x2 - x3) + (x2 * y3 - x3 * y2)
+                    a = (z1 * (y2 - y3) - y1 * (z2 - z3) + (z2 * y3 - z3 * y2)) / det
+                    b = (x1 * (z2 - z3) - z1 * (x2 - x3) + (x2 * z3 - x3 * z2)) / det
+                    c = (x1 * (y2 * z3 - y3 * z2) - y1 * (x2 * z3 - x3 * z2) + z1 * (x2 * y3 - x3 * y2)) / det
+                    cyl('platen_wafer', 0.15, 0.0008, (0, 0, c + 0.0004), rot=(math.atan(b), -math.atan(a), 0), mat='wafer_si', bevel=0)
+                    for i, (px, py, zt) in enumerate(tips):
+                        pin(f'lift_pin_{i}', px, py, zt, dep=(wf == 'lp_tilt' and i == bad))
             else:
                 zc = top + 0.014
                 cyl('platen_wafer', 0.15, 0.0016, (0, 0, zc), mat='wafer_ti', bevel=0)
