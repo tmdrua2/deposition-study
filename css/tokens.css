@@ -543,6 +543,8 @@ body[data-equip="basics"] {
   --sim-chart-alt: #3A9BDC;                   /* 그래프: 비교 곡선 (= --fab-pass) */
   --sim-rise: clamp(4rem, 9vh, 7rem);        /* 표지: 시뮬레이션 사진이 머리 띠 위로 올라오는 높이 */
   --sim-cover-scrim: linear-gradient(90deg, rgba(14, 19, 24, 0.86) 0%, rgba(14, 19, 24, 0.55) 38%, rgba(14, 19, 24, 0) 66%);  /* 표지 사진 글 그늘 */
+  --hub-blur: 26px;                          /* 표지 허브: 고른 편 장면을 흐리게 깐 배경 */
+  --hub-scrim: linear-gradient(180deg, rgba(40, 49, 58, 0.72) 0%, rgba(40, 49, 58, 0.86) 55%, #28313A 100%);  /* 허브 배경 그늘 (아래는 짙은 스틸로 이어짐) */
   --sim-fade: 520ms;                          /* 장면 바꿈 */
   --sim-drift: 14s;                           /* 장면 천천히 다가가기 (한 번만) */
   --sim-hud-mobile-h: 116px; /* 휴대폰에서 장면 아래로 내려온 계기판(2×2) 높이 */

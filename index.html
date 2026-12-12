@@ -4,21 +4,117 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#28313A">
-  <title>LAYER BY LAYER · 증착 장비 정비 가이드</title>
+  <title>LAYER BY LAYER · 증착 장비 정비 시뮬레이션</title>
+  <link rel="preload" as="image" href="img/sim/pvd/overview-1600.webp" imagesrcset="img/sim/pvd/overview-960.webp 960w, img/sim/pvd/overview-1600.webp 1600w" imagesizes="(max-width: 1100px) 100vw, 64vw">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/guide.css">
+  <link rel="stylesheet" href="css/sim.css">
 </head>
 <!-- data-hdr="steel": 첫 화면이 짙은 스틸이라 상단 바도 같은 색으로 시작 (js/home.js가 스크롤 위치에 맞춰 바꿈) -->
 <body data-root="" class="is-cover" data-hdr="steel">
   <header id="site-header"></header>
 
   <!-- data-surface="fab": 표지 전체가 팹 팔레트 (css/tokens.css)
-       2026-12-12 정비 가이드 2차 개편: 첫 화면 = 서비스 콘솔. 증상 검색이 가장 먼저, 1차 대응 순서는 오른쪽 -->
+       2026-12-12 4차 개편: 첫 화면 = 정비 시뮬레이션 허브. 문제 고르기 → 재생기 → 부품·도구 → 원리·변수, 그 아래 증상 검색 -->
   <main class="cover" data-surface="fab">
-    <!-- ===== 첫 화면: 짙은 스틸 + 검색 + 알람 칩 + 처음 5분 ===== -->
-    <section class="sc-hero" aria-labelledby="cover-title">
+    <!-- ===== 첫 화면: 시뮬레이션 허브 (2026-12-12 4차 개편) =====
+         자주 생기는 문제를 고르면 바로 아래 재생기에 그 편 정비 과정이 뜸 (js/guide/hub.js)
+         재생기 아래로 부품·도구 → 원리·변수 → 전체 단계·실수. 스크립트가 없으면 카드는 각 편 페이지 링크 -->
+    <section class="hub" data-hub aria-labelledby="hub-title">
+      <div class="hub-bg" aria-hidden="true"><img data-hub-bg src="img/sim/pvd/hero-960.webp" alt="" width="960" height="540" decoding="async"></div>
+      <div class="hub-in">
+        <div class="hub-head">
+          <h1 class="hub-title" id="hub-title">어떤 문제가 생겼나요?</h1>
+          <p class="hub-lede">증상을 고르면 승인부터 원인 확인, 부품 교체, 인계까지 정비 과정이 실사 장면으로 바로 이어집니다.</p>
+        </div>
+        <div class="hub-pick">
+          <div class="hub-eq" data-eq="pvd">
+            <h2 class="hub-eq-h">PVD 스퍼터</h2>
+            <ul>
+              <li><a class="hub-card" data-pick="pvd-vacuum" href="guide/sim-pvd-vacuum.html" data-bg="img/sim/pvd/hero-960.webp"><img src="img/sim/pvd/leak-960.webp" alt="" width="960" height="540" loading="lazy" decoding="async"><b>진공이 안 잡힐 때</b><span>베이스 압력 높음 · 펌프 다운 느림</span></a></li>
+              <li><a class="hub-card" data-pick="pvd-arc" href="guide/sim-pvd-arc.html" data-bg="img/sim/pvd/hero-960.webp"><img src="img/sim/pvd/arc_target-960.webp" alt="" width="960" height="540" loading="lazy" decoding="async"><b>아크가 잦아질 때</b><span>아크 횟수 증가 · 파티클</span></a></li>
+              <li><a class="hub-card" data-pick="pvd-unif" href="guide/sim-pvd-unif.html" data-bg="img/sim/pvd/hero-960.webp"><img src="img/sim/pvd/unif_magnet-960.webp" alt="" width="960" height="540" loading="lazy" decoding="async"><b>두께 균일도가 나빠질 때</b><span>한쪽으로 쏠림 · 평균은 그대로</span></a></li>
+              <li><a class="hub-card" data-pick="pvd-dechuck" href="guide/sim-pvd-dechuck.html" data-bg="img/sim/pvd/hero-960.webp"><img src="img/sim/pvd/dechuck_stuck-960.webp" alt="" width="960" height="540" loading="lazy" decoding="async"><b>웨이퍼가 척에서 안 떨어질 때</b><span>디척 실패 · 리프트 핀 알람</span></a></li>
+            </ul>
+          </div>
+          <div class="hub-eq" data-eq="pecvd">
+            <h2 class="hub-eq-h">PECVD</h2>
+            <ul>
+              <li><a class="hub-card" data-pick="pecvd-rate" href="guide/sim-pecvd-rate.html" data-bg="img/sim/pecvd/pe_hero-960.webp"><img src="img/sim/pecvd/pe_sh_dirty-960.webp" alt="" width="960" height="540" loading="lazy" decoding="async"><b>증착 속도가 떨어질 때</b><span>속도 저하 · RF 반사 전력 증가</span></a></li>
+              <li><a class="hub-card" data-pick="pecvd-particle" href="guide/sim-pecvd-particle.html" data-bg="img/sim/pecvd/pe_hero-960.webp"><img src="img/sim/pecvd/pp_wall_dirty-960.webp" alt="" width="960" height="540" loading="lazy" decoding="async"><b>파티클이 늘어날 때</b><span>가장자리 파티클 · 세정 출력 저하</span></a></li>
+            </ul>
+          </div>
+          <div class="hub-eq" data-eq="ald">
+            <h2 class="hub-eq-h">ALD</h2>
+            <ul>
+              <li><a class="hub-card" data-pick="ald-gpc" href="guide/sim-ald-gpc.html" data-bg="img/sim/ald/ald_overview-960.webp"><img src="img/sim/ald/ald_valves-960.webp" alt="" width="960" height="540" loading="lazy" decoding="async"><b>사이클당 성장이 떨어질 때</b><span>막이 얇아짐 · 밸브 응답 지연</span></a></li>
+              <li><a class="hub-card" data-pick="ald-purge" href="guide/sim-ald-purge.html" data-bg="img/sim/ald/ald_overview-960.webp"><img src="img/sim/ald/ap_mfc-960.webp" alt="" width="960" height="540" loading="lazy" decoding="async"><b>두께가 두꺼워지고 쏠릴 때</b><span>입구 쪽 두꺼움 · 퍼지 유량 부족</span></a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <p class="sr-only" aria-live="polite" data-hub-live></p>
+    </section>
+
+    <!-- 지금 고른 편: 제목 띠 + 재생기 (재생기 구조는 guide/sim-*.html과 같음) -->
+    <div class="hub-now" data-hub-now>
+      <div class="hub-now-in">
+        <div>
+          <p class="hub-now-eq" data-hub-eq>PVD · DC 마그네트론 스퍼터 챔버 · 크라이오 펌프</p>
+          <h2 class="hub-now-t" data-hub-title>진공이 안 잡힐 때</h2>
+          <p class="hub-now-s" data-hub-story>실드 교체 PM 이틀 뒤, PM1 챔버의 베이스 압력이 평소보다 60배쯤 높은 값에서 멈춘 상황입니다.</p>
+        </div>
+        <a class="hub-now-link" data-hub-link href="guide/sim-pvd-vacuum.html">이 편만 크게 보기</a>
+      </div>
+    </div>
+    <section class="sim" data-sim aria-label="정비 시뮬레이션 재생기">
+      <div class="sim-grid">
+        <div class="sim-view">
+          <figure class="sim-stage">
+            <div class="sim-layers" role="img" aria-label=""></div>
+            <div class="sim-spots" aria-hidden="true"></div>
+            <p class="sim-mode">장비 상태 <b></b></p>
+            <div class="sim-frames" role="group" aria-label="이 단계의 장면"></div>
+            <div class="sim-hud"></div>
+          </figure>
+          <p class="sim-credit">CG 재현 장면입니다. 특정 회사 장비가 아니며 실제 배치와 다를 수 있습니다. 계기 값은 모두 예시입니다.</p>
+        </div>
+
+        <div class="sim-side">
+          <div class="sim-progress" aria-hidden="true"><i></i></div>
+          <p class="sr-only sim-status" aria-live="polite"></p>
+          <article class="sim-panel"></article>
+          <div class="sim-nav">
+            <button type="button" class="sim-btn" data-sim-prev>이전 단계</button>
+            <button type="button" class="sim-btn is-primary" data-sim-next>다음 단계</button>
+          </div>
+          <p class="sim-keys">키보드 ← → 로도 넘길 수 있습니다.</p>
+        </div>
+      </div>
+    </section>
+    <!-- 부품·도구: 부품 이름을 누르면 그 부품이 나오는 단계로 가서 장면에 표시 -->
+    <section class="sim-parts" data-sim-parts aria-label="이 정비에 나오는 부품과 도구" hidden></section>
+    <!-- 원리·변수 -->
+    <section class="sim-principle" data-sim-principle aria-labelledby="pr-h" hidden></section>
+    <section class="gd-section sim-more" aria-labelledby="sim-all">
+      <div class="gd-wrap sim-more-grid">
+        <div>
+          <h2 id="sim-all">전체 단계</h2>
+          <ol class="sim-rail"></ol>
+        </div>
+        <div>
+          <h2 id="sim-mistakes">자주 하는 실수</h2>
+          <ul class="sim-mistakes" data-sim-mistakes></ul>
+          <p class="sim-source">점검 흐름은 장비 페이지의 부품 항목을 단계로 풀어 쓴 일반 교과서 수준의 내용입니다. 기준값과 절차는 장비사 매뉴얼과 고객사 규정을 따릅니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 증상 검색 + 처음 5분 (4차 개편: 허브 아래로 내림) ===== -->
+    <section class="sc-hero is-below" aria-labelledby="cover-title">
       <div class="sc-hero-in">
         <div class="sc-main">
-          <h1 class="sc-title" id="cover-title">무슨 증상인가요?</h1>
+          <h2 class="sc-title" id="cover-title">다른 증상은 검색으로 찾기</h2>
           <p class="sc-lede">증상을 입력하면 1차 확인부터 조치까지 점검 순서를 보여 줍니다. PECVD, ALD, PVD와 공통 플랫폼을 다룹니다.</p>
           <!-- 검색: guide/index.html?q=… 로 이동 (스크립트 없이도 동작, file://에서도 됨) -->
           <form class="sc-search" role="search" action="guide/index.html" method="get">
@@ -66,22 +162,6 @@
       </div>
     </section>
 
-    <!-- ===== 정비 시뮬레이션 (2026-12-12 3차 개편): 실사 장면 한 장이 머리 띠 경계에 걸쳐 올라옴 =====
-         사진: img/sim/pvd/hero-*.webp (블렌더 CG 재현). 표지에서 눈길을 끄는 곳은 이 한 장뿐 -->
-    <section class="sc-sim" aria-labelledby="sim-h">
-      <a class="sc-sim-card" href="guide/sim-pvd-vacuum.html">
-        <img src="img/sim/pvd/hero-1600.webp" srcset="img/sim/pvd/hero-960.webp 960w, img/sim/pvd/hero-1600.webp 1600w" sizes="(max-width: 1360px) 100vw, 1360px"
-             alt="공정 중인 PVD 스퍼터 챔버. 뷰포트 안으로 플라즈마 빛이 보인다." width="1600" height="900" decoding="async">
-        <span class="sc-sim-text">
-          <span class="sc-sim-k">정비 시뮬레이션 · PVD</span>
-          <span class="sc-sim-h" id="sim-h">진공이 안 잡힐 때</span>
-          <span class="sc-sim-p">압력 상승률 측정부터 헬륨 누설 검사, 오링 교체와 인계까지 9단계를 장비 화면과 계기 값으로 따라갑니다.</span>
-          <span class="sc-sim-go">시뮬레이션 시작<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
-        </span>
-      </a>
-      <!-- 다른 편으로 바로 가기 -->
-      <p class="sc-sim-more">다음 편 <a href="guide/sim-pvd-arc.html">아크가 잦아질 때</a> <a href="guide/sim-pvd-unif.html">두께 균일도가 나빠질 때</a> <a href="guide/sim-pvd-dechuck.html">웨이퍼가 척에서 안 떨어질 때</a> <a href="guide/sim-pecvd-rate.html">PECVD 증착 속도가 떨어질 때</a> <a href="guide/sim-ald-gpc.html">ALD 사이클당 성장이 떨어질 때</a> <a href="guide/sim-pecvd-particle.html">PECVD 파티클이 늘어날 때</a> <a href="guide/sim-ald-purge.html">ALD 두께가 두꺼워지고 쏠릴 때</a></p>
-    </section>
 
     <!-- ===== 현장 도구: 세 칸 + 이 기기에 남은 작업 이어 하기 (js/guide/cover.js) ===== -->
     <section class="sc-tools" aria-labelledby="tools-h">
@@ -183,6 +263,9 @@
   <script src="js/pages.js"></script>
   <script src="js/main.js"></script>
   <script src="js/motion-pref.js"></script>  <!-- 정지 화면 판정 (움직임 줄이기·?still=1) -->
+  <script src="js/guide/sim-extra.js"></script>  <!-- 편별 부품·도구·원리·변수 -->
+  <script src="js/guide/sim-player.js"></script> <!-- 재생기 -->
+  <script src="js/guide/hub.js"></script>        <!-- 첫 화면 문제 고르기 → 재생기에 띄움 -->
   <!-- 장비 그림(data/*.js, render-iso.js)과 GSAP는 js/home.js가 필요할 때 늦게 불러옴 → 첫 화면이 가벼움 -->
   <script src="js/home.js"></script>        <!-- 표지: 장비 카드·확대·아래 목차·상단 바 색 -->
   <script src="js/guide/cover.js"></script> <!-- 표지 현장 도구: 이 기기에 남은 작업 이어 하기 -->

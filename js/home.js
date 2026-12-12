@@ -205,13 +205,14 @@
 
   // ---------- 상단 바 색: 바 아래 화면이
   //   짙은 스틸(첫 화면·이 가이드에 대해)이면 steel, 클린룸 흰색(장비 갤러리 가운데)이면 white, 나머지(연회색) light ----------
-  const hero = document.querySelector(".sc-hero");
+  // 4차 개편: 짙은 스틸 칸이 여럿(허브 머리 띠·지금 편 띠·증상 검색)이라, 바 밑에 걸친 칸이 그중 하나면 steel
+  const steels = [...document.querySelectorAll(".hub, .hub-now, .sc-hero")];
   const gallery = document.querySelector(".cv-gallery");
   const secAbout = document.querySelector(".cover-sec.is-about");
   function themeNow() {
     const y = 36;                                   // 바 가운데 높이
     let t = "light";
-    if (hero && hero.getBoundingClientRect().bottom > y) t = "steel";
+    if (steels.some((el) => { const r = el.getBoundingClientRect(); return r.top < y && r.bottom > y; })) t = "steel";
     if (gallery) {
       const g = gallery.getBoundingClientRect();
       if (g.top + 96 < y && g.bottom - 96 > y) t = "white";   // 갤러리 위·아래 끝은 연회색으로 녹아듦

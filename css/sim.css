@@ -225,3 +225,142 @@
 .sim-map-pt.b4 { fill: var(--sim-map-4); }
 .sim-map-pt.b5 { fill: var(--sim-map-5); }
 .sim-chart .sim-map-stat { font-family: var(--font-sans); font-size: 13px; font-weight: 700; fill: var(--fab-ink); }
+
+/* =============================================================
+   4차 개편 (2026-12-12): 표지 = 시뮬레이션 허브
+   ① 문제 고르기(짙은 스틸 + 고른 편 장면을 흐리게 깐 배경) ② 지금 편 제목 띠 ③ 재생기(위와 같음)
+   ④ 부품·도구 ⑤ 원리·변수 ⑥ 전체 단계·실수. ④⑤는 각 편 페이지에도 똑같이 붙음
+   눈길을 끄는 곳은 여전히 실사 장면 하나. 허브 배경 사진은 흐리게 깔아 분위기만
+   ============================================================= */
+.hub {
+  position: relative; isolation: isolate; overflow: hidden;
+  padding: clamp(var(--sp-7), 8vh, var(--sp-9)) var(--edge-x, var(--gutter)) var(--sp-7);
+  background: var(--fab-steel-deep); color: var(--fab-on-steel);
+}
+.hub-bg { position: absolute; inset: 0; z-index: -1; }
+.hub-bg img { width: 100%; height: 100%; object-fit: cover; filter: blur(var(--hub-blur)) saturate(0.85); opacity: 0.5; transform: scale(1.12); }
+.hub-bg::after { content: ""; position: absolute; inset: 0; background: var(--hub-scrim); }
+.hub-in { max-width: var(--cover-max, 1360px); }
+.hub-head { max-width: 40rem; }
+.hub-title { margin: 0; padding: 0; border: 0; color: var(--fab-white); font-size: var(--fs-4xl); font-weight: var(--fw-heavy); letter-spacing: var(--ls-tight); line-height: var(--lh-tight); }
+.hub-lede { margin: var(--sp-4) 0 0; color: var(--fab-on-steel-muted); font-size: var(--fs-md); line-height: var(--lh-relaxed); }
+
+/* 카드 8장: PVD 4장(2×2) · PECVD 2장 · ALD 2장 → 넓은 화면에서 4열 2줄 */
+.hub-pick { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-5); margin-top: var(--sp-7); }
+.hub-eq-h { margin: 0 0 var(--sp-3); padding-top: var(--sp-2); border-top: 1px solid var(--fab-line-on-steel); color: var(--fab-on-steel-muted); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+.hub-eq ul { display: grid; gap: var(--sp-4); margin: 0; padding: 0; list-style: none; }
+.hub-eq[data-eq="pvd"] ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hub-card { display: grid; gap: 4px; color: inherit; text-decoration: none; border-radius: var(--r-lg); }
+.hub-card img {
+  width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin-bottom: var(--sp-2);
+  border-radius: var(--r-lg); background: var(--sim-stage); box-shadow: 0 0 0 1px var(--fab-line-on-steel);
+  filter: brightness(0.78); transition: filter var(--dur-base) var(--ease-standard), box-shadow var(--dur-base) var(--ease-standard);
+}
+.hub-card b { color: var(--fab-white); font-size: var(--fs-md); font-weight: var(--fw-semibold); line-height: var(--lh-snug, 1.35); }
+.hub-card span { color: var(--fab-on-steel-muted); font-size: var(--fs-xs); line-height: var(--lh-relaxed); }
+.hub-card:hover img { filter: brightness(1); }
+.hub-card.is-on img { filter: brightness(1); box-shadow: 0 0 0 2px var(--fab-pass), var(--fab-shadow-3); }
+.hub-card.is-on b::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: var(--sp-2); vertical-align: 0.1em; border-radius: var(--r-round); background: var(--fab-pass); }
+.hub-card:focus-visible { outline: 3px solid var(--fab-pass); outline-offset: 4px; }
+
+/* 지금 고른 편 제목 띠: 허브와 재생기 사이, 짙은 스틸 그대로 */
+.hub-now { padding: var(--sp-6) var(--edge-x, var(--gutter)) var(--sp-5); background: var(--fab-steel-deep); color: var(--fab-on-steel); border-top: 1px solid var(--fab-grid-on-steel); scroll-margin-top: var(--header-h); }
+.hub-now-in { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--sp-4); max-width: 1440px; margin: 0 auto; }
+.hub-now-eq { margin: 0; color: var(--fab-on-steel-muted); font-size: var(--fs-sm); }
+.hub-now-t { margin: var(--sp-1) 0 0; padding: 0; border: 0; color: var(--fab-white); font-size: var(--fs-3xl); font-weight: var(--fw-heavy); letter-spacing: var(--ls-tight); line-height: var(--lh-tight); }
+.hub-now-s { max-width: 46em; margin: var(--sp-2) 0 0; color: var(--fab-on-steel); font-size: var(--fs-sm); line-height: var(--lh-relaxed); }
+.hub-now-link { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--sp-4); border: 1px solid var(--fab-line-on-steel); border-radius: var(--r-pill); color: var(--fab-on-steel); font-size: var(--fs-sm); font-weight: var(--fw-semibold); text-decoration: none; }
+.hub-now-link:hover { background: var(--fab-fill-on-steel-hover); }
+.hub-now-link:focus-visible { outline: 3px solid var(--fab-pass); outline-offset: 3px; }
+.is-cover .sim { background: linear-gradient(var(--fab-steel-deep) 0, var(--fab-steel-deep) 46%, var(--fab-mist) 46%); }
+.hub.is-loading ~ .sim .sim-stage { opacity: 0.6; transition: opacity var(--dur-base) var(--ease-standard); }
+
+/* 표지에서 허브 아래로 내려온 증상 검색 칸 */
+.sc-hero.is-below { padding-bottom: var(--sp-8); }
+
+@media (max-width: 1100px) {
+  .hub-pick { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .hub-eq[data-eq="pvd"] { grid-column: 1 / -1; }
+  .hub-eq[data-eq="pvd"] ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .hub-title { font-size: var(--fs-3xl); }
+  .hub-pick { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); margin-top: var(--sp-6); }
+  .hub-eq ul, .hub-eq[data-eq="pvd"] ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+  .hub-card b { font-size: var(--fs-sm); }
+  .hub-now-t { font-size: var(--fs-2xl); }
+}
+
+/* ---------- 부품·도구 (재생기 바로 아래) ---------- */
+.sim-parts {
+  display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--sp-6);
+  padding: var(--sp-6) max(var(--gutter), calc((100% - 1440px) / 2 + var(--gutter))) var(--sp-7);
+  background: var(--fab-mist);
+}
+.sim-parts[hidden], .sim-principle[hidden] { display: none; }
+.sp-h { margin: 0 0 var(--sp-3); font-size: var(--fs-lg); font-weight: var(--fw-heavy); letter-spacing: -0.02em; }
+.sp-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.sp-part {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n s" "r r"; gap: 2px var(--sp-3);
+  width: 100%; height: 100%; padding: var(--sp-3) var(--sp-4); border: 1px solid var(--fab-haze); border-radius: var(--r-md);
+  background: var(--fab-white); color: var(--fab-ink); font: inherit; text-align: left; cursor: pointer;
+  transition: border-color var(--dur-fast, 120ms) var(--ease-standard), box-shadow var(--dur-fast, 120ms) var(--ease-standard);
+}
+.sp-part b { grid-area: n; font-size: var(--fs-sm); font-weight: var(--fw-bold); }
+.sp-part span { grid-area: r; color: var(--fab-steel-ink); font-size: var(--fs-xs); line-height: var(--lh-relaxed); }
+.sp-part em { grid-area: s; align-self: start; padding: 1px var(--sp-2); border-radius: var(--r-pill); background: var(--fab-pass-tint); color: var(--fab-pass-ink); font-size: var(--fs-2xs); font-style: normal; font-weight: var(--fw-semibold); white-space: nowrap; }
+.sp-part:hover { border-color: var(--fab-pass); box-shadow: var(--fab-shadow-1); }
+.sp-part:focus-visible { outline: 2px solid var(--fab-pass-ink); outline-offset: 2px; }
+.sp-tools { display: grid; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
+.sp-tools li { display: grid; gap: 2px; padding-left: var(--sp-4); border-left: 2px solid var(--fab-steel); }
+.sp-tools b { font-size: var(--fs-sm); }
+.sp-tools span { color: var(--fab-steel-ink); font-size: var(--fs-sm); line-height: var(--lh-relaxed); }
+.sp-tools span b { color: var(--fab-ink); }
+
+/* 부품 이름을 누르면 장면 표시 점이 하늘색으로 두 번 퍼짐 */
+.sim-spot.is-ping i { animation: sim-hl 900ms var(--ease-exit) 2; }
+.sim-spot.is-ping span { background: var(--fab-pass-ink); color: var(--fab-white); }
+@keyframes sim-hl { from { box-shadow: 0 0 0 0 var(--sim-spot-ring), 0 0 0 1px var(--sim-spot-fill); } to { box-shadow: 0 0 0 18px transparent, 0 0 0 1px var(--sim-spot-fill); } }
+
+/* ---------- 원리·변수: 흰 띠, 왼쪽 설명 · 오른쪽 변수 표 ---------- */
+.sim-principle {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: var(--sp-7);
+  padding: var(--sp-7) max(var(--gutter), calc((100% - 1440px) / 2 + var(--gutter)));
+  background: var(--fab-white); border-top: 1px solid var(--fab-haze); border-bottom: 1px solid var(--fab-haze);
+}
+.pr-h { margin: 0; padding: 0; border: 0; font-size: var(--fs-2xl); font-weight: var(--fw-heavy); letter-spacing: -0.03em; line-height: var(--lh-tight); text-wrap: balance; }
+.pr-text p { max-width: 36em; margin: var(--sp-4) 0 0; font-size: var(--fs-md); line-height: var(--lh-relaxed); }
+.pr-text p b { font-weight: var(--fw-bold); }
+.pr-links { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.pr-links a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--sp-4); border: 1px solid var(--fab-haze); border-radius: var(--r-pill); color: var(--fab-pass-ink); font-size: var(--fs-sm); font-weight: var(--fw-semibold); text-decoration: none; }
+.pr-links a:hover { border-color: var(--fab-pass); }
+.pr-links a:focus-visible { outline: 2px solid var(--fab-pass-ink); outline-offset: 2px; }
+.pr-vars { min-width: 0; overflow-x: auto; }
+.pr-vh { margin: 0 0 var(--sp-3); font-size: var(--fs-lg); font-weight: var(--fw-heavy); letter-spacing: -0.02em; }
+.pr-table { width: 100%; min-width: 0; border-collapse: collapse; font-size: var(--fs-sm); }
+.pr-table th { background: none; color: var(--fab-ink); font-size: var(--fs-sm); }
+.pr-table th, .pr-table td { padding: var(--sp-3) var(--sp-3); border-bottom: 1px solid var(--fab-haze); text-align: left; vertical-align: top; line-height: var(--lh-relaxed); }
+.pr-table thead th { padding-top: 0; color: var(--fab-steel-ink); font-size: var(--fs-xs); font-weight: var(--fw-semibold); }
+.pr-table tbody th { font-weight: var(--fw-semibold); white-space: nowrap; }
+.pr-table td:nth-child(2), .pr-table td:nth-child(3) { font-family: var(--font-mono); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pr-table td:last-child { color: var(--fab-steel-ink); }
+.pr-table tr.is-off th { box-shadow: inset 3px 0 0 var(--fab-fail); padding-left: var(--sp-4); }
+.pr-table tr.is-off td:nth-child(3) { color: var(--fab-fail-ink); font-weight: 600; }
+.pr-note { margin: var(--sp-3) 0 0; color: var(--fab-steel-ink); font-size: var(--fs-xs); }
+
+@media (max-width: 1100px) {
+  .sim-parts, .sim-principle { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
+}
+@media (max-width: 640px) {
+  .pr-table thead { display: none; }
+  .pr-table, .pr-table tbody, .pr-table tr, .pr-table th, .pr-table td { display: block; }
+  .pr-table tr { padding: var(--sp-3) 0; border-bottom: 1px solid var(--fab-haze); }
+  .pr-table th, .pr-table td { padding: 2px 0; border: 0; white-space: normal; }
+  .pr-table tr.is-off th { box-shadow: none; padding-left: 0; color: var(--fab-fail-ink); }
+  .pr-table td:nth-child(2)::before { content: "평소 "; font-family: var(--font-sans); color: var(--fab-steel-ink); }
+  .pr-table td:nth-child(3)::before { content: "이번 "; font-family: var(--font-sans); color: var(--fab-steel-ink); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hub-card img, .sp-part { transition: none; }
+  .sim-spot.is-ping i { animation: none; box-shadow: 0 0 0 4px var(--sim-spot-ring); }
+}
