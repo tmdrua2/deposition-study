@@ -119,6 +119,7 @@
 .sim-line.base { stroke: var(--sim-chart-base); stroke-dasharray: 5 4; stroke-width: 2; }
 .sim-line.now { stroke: var(--sim-chart-now); }
 .sim-line.alt { stroke: var(--sim-chart-alt); }
+.sim-line.limit { stroke: var(--sim-warn); stroke-width: 1.4; stroke-dasharray: 2 4; }
 .sim-chart .sim-axis-t { font-family: var(--font-sans); font-size: 10.5px; }
 .sim-chart .sim-tag { font-family: var(--font-sans); font-size: 11px; font-weight: 600; }
 .sim-chart .sim-tag.now { fill: var(--fab-fail-ink); }
@@ -129,6 +130,7 @@
 .sim-key.base::before { background: var(--sim-chart-base); }
 .sim-key.now::before { background: var(--sim-chart-now); }
 .sim-key.alt::before { background: var(--sim-chart-alt); }
+.sim-key.limit::before { height: 0; background: none; border-top: 2px dotted var(--sim-warn); }
 .sim-chart-cap { margin-left: auto; }
 
 .sim-nav { display: grid; grid-template-columns: 1fr 1.4fr; gap: var(--sp-2); }
@@ -203,3 +205,12 @@
   .sim-view, .sim-nav, .sim-keys, .sim-progress { display: none !important; }
   .sim { background: none; }
 }
+
+/* ---------- 편 목록 (2026-12-12 2편 추가): 머리 띠 안, 하위 메뉴 아래 ---------- */
+.sim-episodes { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); margin: 0 0 var(--sp-5); }
+.sim-episodes a { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); padding-bottom: 2px;
+  border-bottom: 2px solid transparent; color: var(--fab-on-steel-muted); font-size: var(--fs-sm); text-decoration: none; }
+.sim-episodes a b { color: var(--fab-on-steel); font-weight: var(--fw-semibold); }
+.sim-episodes a:hover { color: var(--fab-on-steel); }
+.sim-episodes a[aria-current="page"] { border-bottom-color: var(--fab-pass); color: var(--fab-on-steel); }
+.sim-episodes a:focus-visible { outline: 3px solid var(--fab-pass); outline-offset: 3px; }

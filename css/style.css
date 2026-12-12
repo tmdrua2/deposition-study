@@ -4696,3 +4696,6 @@ body.sec-page[data-equip="pvd"] .sec-band .sec-scrolly-head .verify-tag, body.se
 .pv-bench .bx-meter em { font-style: normal; }
 /* 단면 지도 속 이름표: 툴팁 부품의 점선 밑줄은 끔 (그림 위 고리가 대신 알려 줌) */
 .pm-map .pm-part.ui-term, .pm-map .pm-part text { text-decoration: none; border-bottom: 0; }
+/* 표지 사진 아래 다음 편 링크 (2026-12-12) */
+.sc-sim-more { max-width: var(--cover-max); margin: var(--sp-3) 0 0; color: var(--fab-steel-ink); font-size: var(--fs-sm); }
+.sc-sim-more a { display: inline-flex; align-items: center; min-height: var(--tap); margin-left: var(--sp-2); color: var(--fab-pass-ink); font-weight: var(--fw-semibold); }

@@ -203,4 +203,5 @@ PECVD는 본문을 **섹션 카드 7개 + 하위 페이지**(`equipment/pecvd/<i
 - 사이트 방향: CS 엔지니어 정비 가이드가 첫 문. `guide/*`는 `data/*.js`의 issues·pm만 읽어 보여 줌 (가이드 HTML에 내용 글 쓰지 않음)
 - 가이드 화면: 스크롤 연출 없음, 큰 터치 칸, 교체·분해·가스·RF·고전압 단계는 "자격자 작업" 표시 유지
 - 정비 시뮬레이션: `guide/sim-*.html` + `js/guide/sim-player.js`(공용) + `js/guide/sim-<id>-data.js`(단계·장면·표시점) + `css/sim.css`. 장면 사진은 `img/sim/<장비>/<장면>-1600|960.webp`(Blender로 만든 CG, 실제 사진 아님)
-- 장면 다시 만들기: `tools/render/`(사이트와 무관한 도우미, README 참고). 렌더 후 `export.py`가 webp 변환과 표시점(points)을 데이터 파일에 넣음. WebGL 실시간 3D는 쓰지 않음
+- 새 편 추가: 데이터 파일에 `hud`(계기판 4칸), `charts`(선형 그래프: x·y·limit·lines), `searchQ`(마지막 단계 증상 카드 검색어)를 정하면 재생기를 고치지 않아도 됨. 두 페이지 머리 띠의 `.sim-episodes` 편 목록과 `js/pages.js`도 함께 갱신
+- 장면 다시 만들기: `tools/render/`(사이트와 무관한 도우미, README 참고). 렌더 후 `export.py`가 webp 변환과 표시점(points)을 편마다 데이터 파일에 넣음(편과 장면 목록은 export.py의 `SCEN`). WebGL 실시간 3D는 쓰지 않음

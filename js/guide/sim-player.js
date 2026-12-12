@@ -97,14 +97,28 @@
       <text x="${xAt(6.2, M)}" y="${y(1.2e-4) + 18}" class="sim-tag alt">아웃개싱: 꺾임</text>
     </svg>`;
   }
+  // 데이터 파일이 직접 정하는 그래프: 선형 축 + 선 여러 개 (S.charts)
+  function series(c) {
+    const y = (v) => P.t + (H - P.t - P.b) * (1 - v / c.y.max);
+    const fmt = (v) => (c.y.div ? String(+(v / c.y.div).toFixed(1)) : String(v));
+    let g = frame(c.x.max, c.x.label, c.y.ticks, fmt, y);
+    g += `<text x="${P.l - 8}" y="10" text-anchor="end" class="sim-axis-t">${esc(c.y.label)}</text>`;
+    if (c.limit != null) g += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(c.limit)}" y2="${y(c.limit)}" class="sim-line limit"/>`;
+    c.lines.forEach((ln) => {
+      g += `<path d="${path(ln.pts.map(([t, v]) => [xAt(t, c.x.max), y(v)]))}" class="sim-line ${ln.cls}"/>`;
+      if (ln.tag) g += `<text x="${xAt(ln.tag[0], c.x.max)}" y="${y(ln.tag[1])}" class="sim-tag ${ln.cls}">${esc(ln.tag[2])}</text>`;
+    });
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.aria)}">${g}</svg>`;
+  }
   const CHARTS = {
     pumpdown: { svg: () => pumpdown(false), legend: [["base", "평소 기준"], ["now", "지금"]], cap: "예시 곡선입니다." },
     recover:  { svg: () => pumpdown(true),  legend: [["base", "평소 기준"], ["alt", "조치 후"]], cap: "예시 곡선입니다." },
     ror:      { svg: ror, legend: [["now", "누설"], ["alt", "아웃개싱"]], cap: "예시 곡선입니다. 실제 판정은 측정값과 규격으로 합니다." },
   };
+  Object.entries(S.charts || {}).forEach(([k, c]) => { CHARTS[k] = { svg: () => series(c), legend: c.legend, cap: c.cap }; });
 
-  // ---------- 계기판 ----------
-  const HUD = [["p", "챔버 압력"], ["gate", "게이트 밸브"], ["cryo", "크라이오 2단"], ["he", "He 누설률"]];
+  // ---------- 계기판 (데이터 파일이 S.hud로 바꿀 수 있음) ----------
+  const HUD = S.hud || [["p", "챔버 압력"], ["gate", "게이트 밸브"], ["cryo", "크라이오 2단"], ["he", "He 누설률"]];
   const hudEl = $(".sim-hud");
   hudEl.innerHTML = HUD.map(([k, name]) => `<div class="sim-gauge" data-k="${k}"><span class="sim-gauge-n">${name}</span><b class="sim-gauge-v"></b></div>`).join("");
 
@@ -166,7 +180,7 @@
       <h3 class="sim-h">판단 기준</h3>
       <ul class="sim-judge">${st.judge.map((j) => `<li>${rich(j)}</li>`).join("")}</ul>
       ${st.note ? `<p class="sim-note"><b>이번 상황</b>${rich(st.note)}</p>` : ""}
-      ${st.report ? `<p class="sim-cta"><a class="sim-btn is-primary" href="report.html">서비스 리포트 작성</a><a class="sim-btn" href="index.html?q=${encodeURIComponent("바닥 압력")}">관련 증상 카드</a></p>` : ""}`;
+      ${st.report ? `<p class="sim-cta"><a class="sim-btn is-primary" href="report.html">서비스 리포트 작성</a><a class="sim-btn" href="index.html?q=${encodeURIComponent(S.searchQ || "바닥 압력")}">관련 증상 카드</a></p>` : ""}`;
     // 화면 읽기: 카드 전체 대신 상태 한 줄만 알림
     const status = $(".sim-status");
     if (status) status.textContent = `${i + 1}/${S.steps.length}단계 ${st.title}`;

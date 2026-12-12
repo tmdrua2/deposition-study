@@ -149,6 +149,11 @@ def make_materials():
     mat_plain('plasma', (0.62, 0.42, 1.0), emis=(0.70, 0.48, 1.0), estr=140)
     mat_plain('orange_ring', (0.85, 0.30, 0.04), rough=0.5)
     mat_plain('oring', (0.05, 0.05, 0.05), rough=0.55, coat=0.2)
+    mat_plain('nodule', (0.03, 0.03, 0.035), rough=0.7)
+    mat_plain('erosion', (0.10, 0.10, 0.11), metal=1, rough=0.75)
+    mat_plain('ti_target', (0.50, 0.50, 0.52), metal=1, rough=0.34)   # Ti 타깃: 알루미늄보다 어둡고 거친 회색
+    mat_plain('flake', (0.62, 0.60, 0.56), metal=1, rough=0.32)      # 들뜬 막: 뒤집혀 밝은 면이 보임
+    mat_plain('shield_dep', (0.27, 0.27, 0.29), metal=1, rough=0.62)  # 막이 두껍게 쌓인 실드 (짙은 무광 회색)
     mat_plain('ffu', (1, 1, 1), emis=(1.0, 0.98, 0.95), estr=4)
     mat_plain('brass', (0.78, 0.6, 0.3), metal=1, rough=0.3)
     mat_plain('nitrile', (0.18, 0.32, 0.75), rough=0.55)
@@ -194,6 +199,13 @@ def screen(name, w, h, loc, rot, mat):
     o = bpy.context.object; o.name = name; o.scale = (w, h, 1)
     bpy.ops.object.transform_apply(scale=True)
     return finish(o, mat, bevel=0)
+
+def lid_point(p, deg):
+    # 리드에 붙은 점이 리드를 deg만큼 열었을 때 가는 자리 (경첩 축 X)
+    zl = H0 + HB; hy, hz = R_CH + 0.07, zl + 0.02
+    if not deg: return p
+    a = math.radians(deg); y, z = p[1] - hy, p[2] - hz
+    return (p[0], hy + y * math.cos(a) - z * math.sin(a), hz + y * math.sin(a) + z * math.cos(a))
 
 def torus(name, R, r, loc, rot=(0, 0, 0), mat='oring'):
     bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, location=loc, rotation=rot, major_segments=128, minor_segments=24)
@@ -314,22 +326,45 @@ def build_tool(state):
     lid_objs.append(pipe('hv_cable', [(-0.18, 0.18, zl + 0.335), (-0.20, 0.35, zl + 0.42), (-0.25, 0.55, zl + 0.85), (-0.25, 0.62, zl + 1.4)], 0.018, 'cable'))
 
     # 타깃 면(리드 아랫면): 리드와 함께 돌도록 lid_objs에 넣음
-    lid_objs.append(cyl('target', 0.24, 0.012, (0, 0, zl - 0.004), mat='alu', bevel=0.001))
+    lid_objs.append(cyl('target', 0.24, 0.012, (0, 0, zl - 0.004), mat='ti_target', bevel=0.001))
     rt = torus('racetrack', 0.15, 0.025, (0, 0, zl - 0.011), mat='steel_dull')
     rt.scale = (1, 1, 0.12); lid_objs.append(rt)
+    if state.get('nodules'):
+        # 타깃 침식 띠 둘레의 검은 노듈(아킹 원인 후보) — 리드와 함께 돈다
+        import random
+        rnd = random.Random(7)
+        for i in range(70):
+            ang = rnd.uniform(0, 2 * PI); rr = 0.15 + rnd.uniform(-0.035, 0.035)
+            rs = rnd.uniform(0.0025, 0.006)
+            lid_objs.append(sphere(f'nod_{i}', rs, (math.cos(ang) * rr, math.sin(ang) * rr, zl - 0.011), 'nodule'))
+        # 침식 띠를 더 어둡게 보이게 하는 얇은 고리
+        er = torus('erosion', 0.15, 0.03, (0, 0, zl - 0.0105), mat='erosion')
+        er.scale = (1, 1, 0.05); lid_objs.append(er)
     hinge_y, hinge_z = R_CH + 0.07, zl + 0.02
+    global LID_HINGE; LID_HINGE = (hinge_y, hinge_z)
     cyl('hinge', 0.022, 0.24, (0, hinge_y, hinge_z), axis_rot('X'), mat='steel_dull')
     if lid:
         piv = bpy.data.objects.new('lid_pivot', None); bpy.context.collection.objects.link(piv)
         piv.location = (0, hinge_y, hinge_z)
+        bpy.context.view_layer.update()  # 부모 위치를 먼저 반영해야 자식이 제자리에 붙음
         for o in lid_objs:
             if o.name.startswith('hose') or o.name == 'hv_cable': continue
             mw = o.matrix_world.copy(); o.parent = piv; o.matrix_world = mw
         piv.rotation_euler = (math.radians(lid), 0, 0)
         # chamber interior visible: shield + oring + platen
         torus('lid_oring', R_CH + 0.012, 0.0045, (0, 0, zl + 0.001), mat='oring')
-        tube('shield', R_CH - 0.035, R_CH - 0.04, HB - 0.06, (0, 0, H0 + HB / 2 + 0.02), mat='steel_dull')
+        tube('shield', R_CH - 0.035, R_CH - 0.04, HB - 0.06, (0, 0, H0 + HB / 2 + 0.02),
+             mat='shield_dep' if state.get('nodules') else 'steel_dull')
         cyl('platen', 0.17, 0.05, (0, 0, H0 + 0.10), mat='steel_dull')
+        if state.get('nodules'):
+            # 실드 윗단에 들뜬 막 조각(플레이크)
+            import random
+            rnd = random.Random(11)
+            for i in range(34):
+                ang = rnd.uniform(0, 2 * PI); rr = R_CH - 0.048
+                box(f'flake_{i}', (rnd.uniform(0.014, 0.04), 0.0012, rnd.uniform(0.010, 0.028)),
+                    (math.cos(ang) * rr, math.sin(ang) * rr, H0 + HB - 0.05 - rnd.uniform(0, 0.16)), 'flake', bevel=0,
+                    rot=(rnd.uniform(-0.6, 0.6), rnd.uniform(-0.5, 0.5), ang + PI / 2 + rnd.uniform(-0.5, 0.5)))
         cyl('platen_wafer', 0.15, 0.002, (0, 0, H0 + 0.126), mat='screen_off', bevel=0)
         cyl('ch_inner_floor', R_CH - 0.02, 0.005, (0, 0, H0 + 0.032), mat='steel_dull', bevel=0)
 
@@ -453,7 +488,7 @@ def build_tool(state):
         box(f'util_breaker_{i}', (0.18, 0.02, 0.24), (-0.55 + i * 0.24, 0.875, 1.55), 'panel_grey', bevel=0.004)
 
 # ------------------------------------------------------------------ room
-def build_room(leak_detector=False, spray=False, plasma=False):
+def build_room(leak_detector=False, spray=False, plasma=False, psu=False):
     bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, 0)); fl = bpy.context.object; fl.name = 'floor'
     fl.data.materials.append(MATS['floor'])
     # back wall with panel seams
@@ -479,6 +514,20 @@ def build_room(leak_detector=False, spray=False, plasma=False):
         cyl(f'tower_{i}', 0.03, 0.05, (-0.55, 0.45, 2.25 + i * 0.052), mat=m, verts=32, bevel=0.002)
     cyl('tower_pole', 0.012, 1.0, (-0.55, 0.45, 1.75), mat='alu', verts=24)
 
+    if psu:
+        # DC 스퍼터 전원 랙 (장비 왼쪽 뒤)
+        rx, ry = -1.55, 0.35
+        box('rack', (0.60, 0.70, 1.80), (rx, ry, 0.90), 'panel_grey', bevel=0.01)
+        box('rack_face', (0.56, 0.01, 1.70), (rx, ry - 0.351, 0.90), 'panel', bevel=0.004)
+        for i, zz in enumerate((0.35, 0.62, 1.45, 1.62)):
+            box(f'rack_blank_{i}', (0.52, 0.006, 0.10), (rx, ry - 0.358, zz), 'panel_grey', bevel=0.002)
+        box('psu_body', (0.52, 0.012, 0.30), (rx, ry - 0.360, 1.10), 'dark_struct', bevel=0.004)
+        screen('psu_screen', 0.26, 0.13, (rx - 0.08, ry - 0.3675, 1.13), (math.radians(90), 0, 0), 'screen_psu')
+        for k in range(3):
+            cyl(f'psu_knob_{k}', 0.014, 0.012, (rx + 0.13 + (k % 2) * 0.05, ry - 0.372, 1.16 - (k // 2) * 0.06), axis_rot('X'), mat='alu', verts=32)
+        box('psu_led_arc', (0.012, 0.004, 0.012), (rx + 0.18, ry - 0.368, 1.02), 'led_amber' if psu == 'arc' else 'led_green', bevel=0)
+        box('psu_tag', (0.10, 0.003, 0.03), (rx - 0.16, ry - 0.368, 1.01), 'label', bevel=0)
+        pipe('psu_cable', [(rx + 0.24, ry - 0.30, 1.0), (rx + 0.5, ry - 0.2, 1.3), (-0.25, 0.62, 1.4)], 0.016, 'cable')
     if leak_detector:
         # helium leak detector cart on the floor, front-left
         bx, by = -0.95, -0.85

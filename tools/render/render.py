@@ -32,6 +32,11 @@ SHOTS = {
     'leak_tip':  dict(st={'gate_closed': True}, room={'leak_detector': True, 'spray': True}, ld=('5.0E-08', 0.78, True),
                       cam=((0.38, -1.30, 1.42), (-0.06, -0.52, 1.36), 42, 5.6)),
     'lid_open':  dict(st={'lid_open': -72}, cam=((-0.65, -1.45, 1.95), (0.0, 0.0, 1.25), 40, 6.0)),
+    # ---- 2편: 아킹 ----
+    'arc_psu':   dict(st={'plasma': True}, room={'psu': 'arc'}, psu_disp=('12.0', '471', '25.5', '1,284'),
+                      cam=((-1.66, -1.22, 1.27), (-1.53, -0.37, 1.09), 38, 4.0)),
+    'arc_target': dict(st={'lid_open': -72, 'nodules': True}, cam=((0.12, -0.72, 1.52), (0.0, 0.30, 1.74), 38, 5.6)),
+    'arc_shield': dict(st={'lid_open': -72, 'nodules': True}, cam=((-0.35, -0.85, 1.85), (0.0, 0.02, 1.22), 45, 5.0)),
     'regen':     dict(st={'regen': True, 'gate_closed': True, 'cryo_disp': ('REGEN', '142 K', False)}, cam=((1.85, -0.70, 1.22), (1.10, 0.0, 1.07), 55, 5.0)),
 }
 
@@ -51,6 +56,14 @@ def run(name, res=(1600, 900), samples=128):
         (val, 120, (255, 180, 60) if hot else (120, 255, 170), True),
         ('mbar l/s       SNIFF OFF  VAC', 34, (170, 200, 190), False)], bar=bar)
     S.mat_image('screen_ld', '/tmp/ld.png', estr=1.4)
+    pv = cfg.get('psu_disp', ('12.0', '486', '24.7', '0'))
+    hotp = int(pv[3].replace(',', '')) > 100
+    screen_tex('/tmp/psu.png', 900, 450, [
+        ('DC SPUTTER  OUTPUT ON', 36, (170, 200, 190), False),
+        (f'{pv[0]} kW   {pv[1]} V', 92, (120, 255, 170), True),
+        (f'{pv[2]} A', 60, (120, 255, 170), True),
+        (f'ARC COUNT  {pv[3]}', 56, (255, 180, 60) if hotp else (120, 255, 170), True)], bg=(6, 10, 9))
+    S.mat_image('screen_psu', '/tmp/psu.png', estr=1.5)
     S.build_tool(st)
     S.build_room(plasma=st.get('plasma', False), **cfg.get('room', {}))
     S.lights()
@@ -72,6 +85,11 @@ def run(name, res=(1600, 900), samples=128):
         'spray_gun': (-0.02, -0.73, S.H0 + S.HB + 0.12),
         'cathode': (0, -0.29, S.H0 + S.HB + 0.18),
         'ld_screen': (-0.93, -1.16, 0.52),
+        'psu_screen': (-1.63, 0.35 - 0.3675, 1.13),
+        'psu_arc_led': (-1.37, 0.35 - 0.368, 1.02),
+        'target_face': S.lid_point((0.0, -0.15, S.H0 + S.HB - 0.011), st.get('lid_open', 0)),
+        'nodule': S.lid_point((-0.12, -0.09, S.H0 + S.HB - 0.011), st.get('lid_open', 0)),
+        'shield_flake': (-(S.R_CH - 0.045) * 0.3, -(S.R_CH - 0.045) * 0.95, S.H0 + S.HB - 0.10),
     }
     with open(f'{OUT}/{name}.json', 'w') as f:
         json.dump(S.project(cam, pts), f, indent=1)
