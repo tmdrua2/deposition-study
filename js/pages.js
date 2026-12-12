@@ -53,6 +53,8 @@ const PAGES = [
     keywords: "시뮬레이션 simulation 로드락 load lock ll 펌프 다운 pump down 느림 처리량 throughput 압력 상승률 rate of rise ror 누설 leak 오링 o-ring 실링 seal 뚜껑 lid 섬유 와이퍼 벤트 vent 질소 n2 게이지 gauge" },
   { section: "guide", title: "정비 시뮬레이션: 냉각수 유량 알람이 뜰 때 (PVD)", path: "guide/sim-pvd-cooling.html",
     keywords: "시뮬레이션 simulation 냉각수 cooling water pcw 유량 flow 알람 alarm 유량 스위치 flow switch 유량계 로터미터 rotameter 스트레이너 strainer 거름망 막힘 녹 scale 칠러 chiller 마그네트론 magnetron 타깃 target 볼 밸브 ball valve loto" },
+  { section: "guide", title: "정비 시뮬레이션: 전구체 잔량 알람이 뜰 때 (ALD)", path: "guide/sim-ald-canister.html",
+    keywords: "시뮬레이션 simulation ald 전구체 precursor 원료 source 용기 canister ampoule 앰플 잔량 level low 알람 교체 replacement temahf 하프늄 vcr 개스킷 gasket 이음 fitting 사이클 퍼지 cycle purge 헬륨 누설 leak test msds 보호구 히터 heater 증기압" },
   { section: "guide", title: "PM 체크리스트", path: "guide/pm.html",
     keywords: "pm preventive maintenance 예방정비 체크리스트 checklist loto 안전 정비" },
   { section: "guide", title: "서비스 리포트 작성기", path: "guide/report.html",

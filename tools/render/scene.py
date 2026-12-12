@@ -823,7 +823,7 @@ def build_tool(state):
         box(f'util_breaker_{i}', (0.18, 0.02, 0.24), (-0.55 + i * 0.24, 0.875, 1.55), 'panel_grey', bevel=0.004)
 
 # ------------------------------------------------------------------ room
-def build_room(leak_detector=False, spray=False, plasma=False, psu=False):
+def build_room(leak_detector=False, spray=False, plasma=False, psu=False, can=None):
     bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, 0)); fl = bpy.context.object; fl.name = 'floor'
     fl.data.materials.append(MATS['floor'])
     # back wall with panel seams
@@ -887,8 +887,28 @@ def build_room(leak_detector=False, spray=False, plasma=False, psu=False):
             cyl(f'can_vstem_{k}', 0.009, 0.06, (cx_ + vx, cy_, 0.47), mat='steel', verts=24)
             box(f'can_vbody_{k}', (0.03, 0.03, 0.03), (cx_ + vx, cy_, 0.51), 'steel', bevel=0.003)
             cyl(f'can_vact_{k}', 0.016, 0.045, (cx_ + vx, cy_, 0.548), mat='panel' if k != 1 else 'valve_blue', verts=32)
-        pipe('can_line', [(cx_ - 0.045, cy_, 0.53), (cx_ - 0.10, cy_, 0.62), (cx_ - 0.10, cy_ + 0.1, 0.85)], 0.012, 'jacket')
-        pipe('can_line2', [(cx_ + 0.045, cy_, 0.53), (cx_ + 0.12, cy_, 0.60), (cx_ + 0.12, cy_ + 0.15, 0.85)], 0.006, 'steel')
+        # 12편: can = None(평소) | 'capped'(배관 분리 후 마개) | 'new'(새 용기 연결)
+        for k, vx in ((0, -0.045), (2, 0.045)):
+            # 용기 밸브 위 VCR 이음 (육각 너트)
+            cyl(f'can_vcr_{k}', 0.011, 0.014, (cx_ + vx, cy_ - 0.022, 0.51), axis_rot('X'), mat='steel', verts=6, bevel=0.001)
+        if can == 'capped':
+            for k, vx in ((0, -0.045), (2, 0.045)):
+                cyl(f'can_vcap_{k}', 0.0095, 0.012, (cx_ + vx, cy_ - 0.035, 0.51), axis_rot('X'), mat='valve_blue', verts=32, bevel=0.0015)
+            # 떼어 낸 장비 쪽 배관: 위로 들어 올려 끝에 마개
+            pipe('can_line', [(cx_ - 0.09, cy_ - 0.05, 0.60), (cx_ - 0.10, cy_, 0.68), (cx_ - 0.10, cy_ + 0.1, 0.85)], 0.012, 'jacket')
+            pipe('can_line2', [(cx_ + 0.10, cy_ - 0.05, 0.59), (cx_ + 0.12, cy_, 0.66), (cx_ + 0.12, cy_ + 0.15, 0.85)], 0.006, 'steel')
+            for k, (lx_, lz_) in enumerate(((cx_ - 0.09, 0.60), (cx_ + 0.10, 0.59))):
+                cyl(f'can_lnut_{k}', 0.011, 0.014, (lx_, cy_ - 0.058, lz_ - 0.004), axis_rot('X'), mat='steel', verts=6, bevel=0.001)
+                cyl(f'can_lcap_{k}', 0.0095, 0.012, (lx_, cy_ - 0.07, lz_ - 0.004), axis_rot('X'), mat='valve_blue', verts=32, bevel=0.0015)
+            # 꼬리표: 분리된 배관 끝 "LOTO"
+            box('can_loto_tag', (0.03, 0.002, 0.045), (cx_ - 0.13, cy_ - 0.06, 0.565), 'yellow', bevel=0.0004)
+            pipe('can_loto_tie', [(cx_ - 0.13, cy_ - 0.06, 0.588), (cx_ - 0.10, cy_ - 0.058, 0.60)], 0.0012, 'black_rubber')
+        else:
+            pipe('can_line', [(cx_ - 0.045, cy_ - 0.03, 0.51), (cx_ - 0.10, cy_ - 0.03, 0.56), (cx_ - 0.10, cy_, 0.66), (cx_ - 0.10, cy_ + 0.1, 0.85)], 0.012, 'jacket')
+            pipe('can_line2', [(cx_ + 0.045, cy_ - 0.03, 0.51), (cx_ + 0.12, cy_ - 0.03, 0.55), (cx_ + 0.12, cy_, 0.62), (cx_ + 0.12, cy_ + 0.15, 0.85)], 0.006, 'steel')
+        if can == 'new':
+            box('can_new_tag', (0.045, 0.002, 0.022), (cx_ - 0.03, cy_ - 0.0865, 0.235), 'blue_tube', bevel=0.0004)
+            box('can_new_lbl', (0.07, 0.0022, 0.05), (cx_, cy_ - 0.0868, 0.30), 'label', bevel=0.0005)
         # 용기 온도·잔량 표시 (아래 칸 오른쪽 위)
         box('can_disp_frame', (0.15, 0.01, 0.08), (rx + 0.15, ry - 0.335, 0.78), 'dark_struct', bevel=0.003)
         screen('can_disp', 0.13, 0.065, (rx + 0.15, ry - 0.3405, 0.78), (math.radians(90), 0, 0), 'screen_can')

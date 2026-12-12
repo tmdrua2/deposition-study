@@ -858,6 +858,17 @@
 - 새 렌더 5컷(`ll_closed`, `ll_disp`, `ll_lid`, `ll_lid_clean`, `ll_disp_ok`): scene.py `ll` 상태(반송 모듈 앞 로드락 몸체·뚜껑·오링·게이지 표시창·벤트 밸브·거친 배기 배관), render.py `ll_disp`, `ll_g`.
 - 표지 "반송 · 장비 공통" 칸 카드 2장. [검증 필요] 상승률 기준, 그리스 사용, 시간 한계는 예시.
 
+## 2026-12-12 정비 시뮬레이션 12편: 전구체 잔량 알람이 뜰 때 (브랜치 `sim-12-ald-canister`)
+- 새 편: `guide/sim-ald-canister.html` + `js/guide/sim-ald-canister-data.js` (9단계, TEMAHf 용기 교체)
+  - 줄거리: 잔량 8 % LOW 알람 → 기록 확인 → 안전 준비·용기 식히기 → 사이클 퍼지 → VCR 분리·마개·잠금 꼬리표 → 새 용기 → 헬륨 누설 1차 실패(재사용 개스킷) → 개스킷 교체 후 통과 → 가열·안정화 → 회복 확인
+  - 그래프: levelTrend(잔량 줄어드는 속도), heatUp(히터 켠 뒤 용기 온도)
+- 렌더: `scene.py` build_room에 `can` 상태(None | capped | new) 추가 — 용기 밸브 VCR 너트, 분리 시 마개·들어 올린 배관·노란 꼬리표, 새 용기 라벨
+  - `render.py`: can_low, can_capped, can_new, can_ok 장면, 원료 화면이 잔량 15 % 아래나 온도가 설정보다 5 ℃ 넘게 낮으면 주황색
+  - `export.py`: can_ 장면은 img/sim/ald/로
+- 허브: ALD 칸 세 번째 카드. 홀수 카드 넓히기 규칙을 모든 장비 칸에 적용
+- 모든 편 목록에 12편 추가, `sim-extra.js`·`pages.js` 항목 추가
+- 확인 필요: 퍼지 횟수, 누설 기준, 보호구는 [검증 필요]로 표시
+
 ## 2026-12-12 정비 시뮬레이션 11편: 냉각수 유량 알람이 뜰 때 (브랜치 `sim-pvd-cooling`)
 - 마그네트론 냉각수 4.6 → 2.1 L/min, 회수 온도 상승 → 이틀 전 팹 PCW 배관 공사 때 떨어진 녹이 공급 쪽 Y 스트레이너 거름망을 막음. 9단계(정지 확인·승인, 추이, 유량계·스위치, 밸브·공급 압력, 차단·LOTO, 거름망 확인, 세정·재조립, 유량 회복, 인계).
 - 새 렌더 6컷(`cw_disp`, `cw_panel`, `cw_open`, `cw_open_clean`, `cw_panel_ok`, `cw_disp_ok`): scene.py `cw` 상태(캐비닛 앞 냉각수 분배 패널, 볼 밸브·잠금 장치, Y 스트레이너, 로터미터, 유량 스위치, 쟁반 위 거름망), render.py `cw_disp`.
