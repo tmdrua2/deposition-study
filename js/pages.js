@@ -31,6 +31,8 @@ const PAGES = [
   // 정비 가이드 (2026-12-12)
   { section: "guide", title: "증상으로 찾기", path: "guide/index.html",
     keywords: "정비 가이드 field guide 증상 트러블슈팅 troubleshooting 점검 cs 엔지니어 파티클 아킹 균일도 두께 진공 리크" },
+  { section: "guide", title: "정비 시뮬레이션: 진공이 안 잡힐 때", path: "guide/sim-pvd-vacuum.html",
+    keywords: "시뮬레이션 simulation 진공 바닥 압력 베이스 압력 도달 압력 base pressure 펌프 다운 pumpdown 리크 leak 헬륨 누설 검사 압력 상승률 rate of rise 크라이오 cryo 재생 오링 pvd" },
   { section: "guide", title: "PM 체크리스트", path: "guide/pm.html",
     keywords: "pm preventive maintenance 예방정비 체크리스트 checklist loto 안전 정비" },
   { section: "guide", title: "서비스 리포트 작성기", path: "guide/report.html",

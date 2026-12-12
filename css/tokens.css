@@ -523,3 +523,27 @@ body[data-equip="basics"] {
 
 /* 휴대폰 머리줄 높이 (style.css .header-inner 60px와 같게) → 따라오는 줄(--sticky-top)이 머리줄 바로 아래에 붙음 */
 @media (max-width: 760px) { :root { --header-h: 60px; } }
+
+/* ---------- 정비 시뮬레이션 (2026-12-12 3차 개편, guide/sim-*.html) ----------
+   실사 렌더 장면 위에 얹는 계기판 띠·표시 점. 장면 사진이 밝아서 계기판은 짙은 유리로 */
+:root {
+  --sim-stage: #12171C;                       /* 장면 뒤 바탕 (사진이 늦게 뜰 때 보이는 색) */
+  --sim-hud: rgba(14, 19, 24, 0.80);          /* 계기판 띠 (사진 위 짙은 유리) */
+  --sim-hud-line: rgba(233, 237, 240, 0.14);  /* 계기판 칸 구분선 */
+  --sim-hud-label: #AEB8C1;                   /* 계기판 이름 글자 (짙은 유리 위 6.9) */
+  --sim-hud-value: #F2F5F7;                   /* 계기판 값 글자 */
+  --sim-ok: #5BD08A;                          /* 정상 값·점 (짙은 유리 위 8.5) */
+  --sim-warn: #F2B544;                        /* 기준 밖 값 (짙은 유리 위 9.4) */
+  --sim-alarm: #FF7A6E;                       /* 누설 확인·알람 (짙은 유리 위 6.6) */
+  --sim-spot: #FFFFFF;                        /* 표시 점 테두리 */
+  --sim-spot-ring: rgba(255, 255, 255, 0.55); /* 표시 점 파동 */
+  --sim-spot-fill: rgba(14, 19, 24, 0.35);    /* 표시 점 안쪽 (밝은 사진 위에서도 고리가 보이게) */
+  --sim-chart-base: #9AA4AD;                  /* 그래프: 평소 기준 곡선 */
+  --sim-chart-now: #D23F3A;                   /* 그래프: 지금 곡선 (= --fab-fail) */
+  --sim-chart-alt: #3A9BDC;                   /* 그래프: 비교 곡선 (= --fab-pass) */
+  --sim-rise: clamp(4rem, 9vh, 7rem);        /* 표지: 시뮬레이션 사진이 머리 띠 위로 올라오는 높이 */
+  --sim-cover-scrim: linear-gradient(90deg, rgba(14, 19, 24, 0.86) 0%, rgba(14, 19, 24, 0.55) 38%, rgba(14, 19, 24, 0) 66%);  /* 표지 사진 글 그늘 */
+  --sim-fade: 520ms;                          /* 장면 바꿈 */
+  --sim-drift: 14s;                           /* 장면 천천히 다가가기 (한 번만) */
+  --sim-hud-mobile-h: 116px; /* 휴대폰에서 장면 아래로 내려온 계기판(2×2) 높이 */
+}
