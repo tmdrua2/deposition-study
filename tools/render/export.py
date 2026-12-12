@@ -19,6 +19,7 @@ SCEN={
   'cooling': ['cw_disp','cw_panel','cw_open','cw_open_clean','cw_panel_ok','cw_disp_ok'],
   'cryo': ['overview','cr_hot','regen','cr_ror','cr_relief','cr_relief_ok','cr_ror_ok','cr_ok'],
   'target': ['overview','tg_disp','lid_open','tg_worn','tg_new','tg_burn','tg_disp_ok'],
+  'he': ['overview','he_disp','he_dirty','he_clean','he_disp_ok','hero'],
     'ald-canister': ['can_low','can_capped','can_new','can_ok'],
     'pecvd-pressure': ['pe_overview','tv_disp','tv_dirty','tv_clean','tv_disp_ok','pe_hero'],
   'slit': ['overview','sv_disp','sv_close','sv_close_ok','sv_disp_ok'],

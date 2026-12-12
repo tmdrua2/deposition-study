@@ -592,7 +592,29 @@ def build_tool(state):
             # 척 표면의 가스 홈(헬륨 그루브)
             torus('esc_groove', 0.11, 0.0012, (0, 0, top + 0.0012), mat='steel_dull')
             pins = [(0.08 * math.cos(math.radians(a)), 0.08 * math.sin(math.radians(a))) for a in (90, 210, 330)]
-            if wf in ('empty', 'clean'):
+            if wf in ('he_dirty', 'he_clean'):
+                # 16편: 후면 헬륨 누설 — 바깥 실링 띠, 헬륨 구멍, (dirty) 띠 위 파티클과 긁힌 자국
+                MATS.setdefault('esc_seal', mat_plain('esc_seal', (0.13, 0.13, 0.14), rough=0.22))
+                tube('esc_sealband', 0.150, 0.138, 0.0008, (0, 0, top + 0.0016), mat='esc_seal', bevel=0)
+                torus('esc_groove2', 0.06, 0.0010, (0, 0, top + 0.0012), mat='steel_dull')
+                for k in range(16):
+                    a = 2 * PI * k / 16
+                    cyl(f'he_hole_{k}', 0.0016, 0.0006, (0.11 * math.cos(a), 0.11 * math.sin(a), top + 0.0018), mat='screen_off', bevel=0, verts=16)
+                for i, (px, py) in enumerate(pins):
+                    cyl(f'lift_hole_{i}', 0.006, 0.0008, (px, py, top + 0.0016), mat='screen_off', bevel=0)
+                if wf == 'he_dirty':
+                    import random
+                    rnd = random.Random(16)
+                    MATS.setdefault('chip', mat_plain('chip', (0.62, 0.62, 0.64), metal=1, rough=0.3))
+                    for i in range(28):   # 실링 띠 앞쪽(-Y)에 몰린 금속 조각
+                        a = math.radians(rnd.uniform(-130, -50)); rr = rnd.uniform(0.137, 0.150)
+                        b = box(f'he_chip_{i}', (rnd.uniform(0.0015, 0.004), rnd.uniform(0.001, 0.003), 0.0008),
+                                (rr * math.cos(a), rr * math.sin(a), top + 0.0024), 'chip', bevel=0, rot=(0, 0, rnd.uniform(0, PI)))
+                    # 실링 띠를 가로지르는 긁힌 자국
+                    MATS.setdefault('scratch', mat_plain('scratch', (0.55, 0.55, 0.57), rough=0.5))
+                    a = math.radians(-92)
+                    box('he_scratch', (0.020, 0.0010, 0.0003), (0.144 * math.cos(a), 0.144 * math.sin(a), top + 0.00205), 'scratch', bevel=0, rot=(0, 0, a))
+            elif wf in ('empty', 'clean'):
                 # 웨이퍼를 꺼낸 척 표면: 가장자리 쪽에 얇은 증착물 얼룩, 핀은 내려가 있음
                 MATS.setdefault('esc_residue', mat_plain('esc_residue', (0.30, 0.27, 0.23), metal=0.4, rough=0.45))
                 if wf == 'empty':
