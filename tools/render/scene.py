@@ -477,6 +477,29 @@ def build_tool(state):
             for sz in (-1, 1):
                 lid_objs.append(cyl(f'mt_screw_{sx}{sz}', 0.005, 0.004, (sx * 0.17, -0.131, zl + 0.255 + sz * 0.08), axis_rot('Y'), mat='steel_dull', verts=12))
         lid_objs.append(cyl('rf_conn', 0.022, 0.05, (0.19, 0.06, zl + 0.30), axis_rot('X'), mat='alu', verts=32))
+        rfc = state.get('rfc')
+        if rfc:
+            # 20편: 정합기 입력 RF 케이블 커넥터. rfc = 'bad'(결합 너트 풀림, 열 변색, 피복 녹음) | 'ok'(새 커넥터, 조임 표시)
+            MATS.setdefault('burn', mat_plain('burn', (0.20, 0.14, 0.09), rough=0.9))
+            MATS.setdefault('heat_tint', mat_plain('heat_tint', (0.55, 0.38, 0.22), metal=1, rough=0.35))
+            bad = rfc == 'bad'; gx = 0.007 if bad else 0.0
+            cz = zl + 0.30; cy0 = 0.06
+            lid_objs.append(cyl('rfc_jack_ring', 0.0235, 0.006, (0.212, cy0, cz), axis_rot('X'), mat='heat_tint' if bad else 'alu', verts=48))
+            if bad:
+                # 너트가 풀려 드러난 나사산(가는 고리 여러 개)
+                for k in range(4):
+                    lid_objs.append(torus(f'rfc_thread_{k}', 0.0165, 0.0011, (0.217 + k * 0.0016, cy0, cz), axis_rot('X'), mat='brass'))
+            lid_objs.append(cyl('rfc_nut', 0.026, 0.016, (0.225 + gx, cy0, cz), axis_rot('X'), mat='heat_tint' if bad else 'steel', verts=6, bevel=0.0015))
+            lid_objs.append(cyl('rfc_body', 0.021, 0.034, (0.250 + gx, cy0, cz), axis_rot('X'), mat='steel_dull', verts=48, bevel=0.002))
+            lid_objs.append(cyl('rfc_boot', 0.017, 0.03, (0.280 + gx, cy0, cz), axis_rot('X'), mat='black_rubber', verts=48, bevel=0.004))
+            if bad:
+                b1 = sphere('rfc_melt', 0.0125, (0.293 + gx, cy0 - 0.008, cz + 0.004), 'black_rubber'); b1.scale = (1.5, 0.8, 0.9); lid_objs.append(b1)
+                lid_objs.append(cyl('rfc_soot', 0.036, 0.0012, (0.1915, cy0, cz), axis_rot('X'), mat='burn', verts=48))
+            else:
+                # 조임 표시: 너트와 몸체를 가로지르는 노란 줄
+                lid_objs.append(box('rfc_torque', (0.03, 0.002, 0.003), (0.236, cy0 - 0.0215, cz + 0.012), 'yellow', bevel=0))
+                lid_objs.append(box('rfc_tag', (0.02, 0.002, 0.012), (0.272, cy0 - 0.0175, cz), 'blue_tube', bevel=0.0003))
+            lid_objs.append(pipe('rfc_cable', [(0.29 + gx, cy0, cz), (0.36, cy0, cz - 0.01), (0.42, cy0 + 0.05, cz - 0.12), (0.45, cy0 + 0.25, cz + 0.30)], 0.0135, 'black_rubber'))
         for k in range(6):
             lid_objs.append(box(f'rf_vent_{k}', (0.004, 0.18, 0.012), (0.191, 0.02, zl + 0.20 + k * 0.02), 'dark_struct', bevel=0))
         lid_objs.append(box('rps', (0.15, 0.15, 0.24), (-0.22, 0.17, zl + 0.225), 'panel', bevel=0.008))
