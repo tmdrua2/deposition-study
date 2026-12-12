@@ -274,6 +274,13 @@ def ilk_point(r, tt, dz):
     ia = math.radians(-40)
     return (r * math.sin(ia) + tt * math.cos(ia), -r * math.cos(ia) + tt * math.sin(ia), H0 + HB + dz)
 
+def cda_point(name):
+    px, py = 0.45, -0.512
+    ly = py - 0.045; zl_ = 0.62
+    x0, x1, x2 = px - 0.065, px + 0.005, px + 0.07
+    return {'gauge': (x1, ly - 0.045, zl_), 'bowl': (x0, ly - 0.02, zl_ - 0.09), 'drain': (x0, ly, zl_ - 0.13),
+            'elem': (x0, ly - 0.02, zl_ - 0.06), 'sw': (x2, ly - 0.022, zl_ + 0.012), 'knob': (x1, ly, zl_ + 0.07)}[name]
+
 def build_tool(state):
     plasma = state.get('plasma', False)
     gate_closed = state.get('gate_closed', False)
@@ -325,6 +332,80 @@ def build_tool(state):
                 box('tc_burn', (0.044, 0.0006, 0.034), (xx, py - 0.0056, zz), 'burn', bevel=0)
             # 열전대 선: 플러그 앞에서 아래로 늘어졌다가 캐비닛 안으로
             pipe(f'tc_wire_{k}', [(xx + 0.017, yb, zz), (xx + 0.035, yb - 0.004, zz - 0.004), (xx + 0.06, yb + 0.002, zz - 0.04), (xx + 0.075, py - 0.012, zz - 0.07)], 0.0024, 'tc_yellow', res=12)
+    cda = state.get('cda')   # 21편: None | 'bad' | 'ok' — 캐비닛 앞면 오른쪽 CDA(압축 공기) 필터·레귤레이터 패널
+    if cda:
+        MATS.setdefault('cda_glass', mat_plain('cda_glass', (0.95, 0.97, 1.0), rough=0.04, trans=1.0, ior=1.08))
+        MATS.setdefault('cda_water', mat_plain('cda_water', (0.62, 0.50, 0.30) if cda == 'bad' else (0.7, 0.8, 0.9), rough=0.05, trans=0.7, ior=1.33))
+        MATS.setdefault('cda_elem_bad', mat_plain('cda_elem_bad', (0.24, 0.15, 0.07), rough=0.95))
+        MATS.setdefault('cda_elem_ok', mat_plain('cda_elem_ok', (0.93, 0.93, 0.90), rough=0.9))
+        MATS.setdefault('gauge_face', mat_plain('gauge_face', (0.94, 0.94, 0.91), rough=0.35))
+        MATS.setdefault('gauge_red', mat_plain('gauge_red', (0.80, 0.08, 0.06), rough=0.4))
+        MATS.setdefault('gauge_green', mat_plain('gauge_green', (0.10, 0.55, 0.25), rough=0.4))
+        MATS.setdefault('knob_orange', mat_plain('knob_orange', (0.85, 0.40, 0.08), rough=0.4))
+        px, py = 0.45, -0.512
+        ly = py - 0.045
+        box('cda_plate', (0.26, 0.010, 0.46), (px, py, 0.56), 'panel_grey', bevel=0.004)
+        for k, (xx, zz) in enumerate(((px - 0.11, 0.77), (px + 0.11, 0.77), (px - 0.11, 0.35), (px + 0.11, 0.35))):
+            cyl(f'cda_screw_{k}', 0.006, 0.004, (xx, py - 0.007, zz), axis_rot('Y'), mat='steel_dull', verts=16, bevel=0.0008)
+        box('cda_tag', (0.12, 0.002, 0.024), (px, py - 0.0055, 0.755), 'label', bevel=0.0004)
+        box('cda_band', (0.03, 0.002, 0.012), (px - 0.08, py - 0.0055, 0.725), 'valve_blue', bevel=0.0003)
+        zl_ = 0.62
+        x0, x1, x2 = px - 0.065, px + 0.005, px + 0.07
+        # 받침 브래킷
+        box('cda_bkt', (0.20, 0.03, 0.006), (px, py - 0.02, zl_ - 0.028), 'steel_dull', bevel=0.001)
+        # 입구 배관: 아래에서 올라와 필터 왼쪽으로
+        poly_pipe('cda_in', [(px - 0.115, ly, 0.30), (px - 0.115, ly, zl_), (x0 - 0.02, ly, zl_)], 0.006, 'steel', bend=0.02)
+        tube('cda_in_nut', 0.010, 0.006, 0.014, (x0 - 0.028, ly, zl_), axis_rot('X'), mat='brass')
+        # 필터: 머리 + 투명 보울 + 필터 요소 + 고인 물 + 배수 밸브
+        box('cda_f_head', (0.046, 0.046, 0.040), (x0, ly, zl_), 'alu', bevel=0.004)
+        cyl('cda_f_ring', 0.024, 0.010, (x0, ly, zl_ - 0.026), mat='dark_struct', verts=48, bevel=0.002)
+        cyl('cda_bowl', 0.020, 0.090, (x0, ly, zl_ - 0.076), mat='cda_glass', verts=64, bevel=0.004)
+        cyl('cda_elem', 0.010, 0.062, (x0, ly, zl_ - 0.064), mat='cda_elem_bad' if cda == 'bad' else 'cda_elem_ok', verts=32, bevel=0.002)
+        wl = 0.040 if cda == 'bad' else 0.004
+        cyl('cda_water_c', 0.0185, wl, (x0, ly, zl_ - 0.120 + wl / 2), mat='cda_water', verts=48, bevel=0.0005)
+        cyl('cda_drain', 0.006, 0.014, (x0, ly, zl_ - 0.128), mat='black_rubber', verts=24, bevel=0.001)
+        # 이음
+        cyl('cda_nip1', 0.008, 0.024, ((x0 + x1) / 2, ly, zl_), axis_rot('X'), mat='alu', verts=24)
+        # 레귤레이터: 머리 + 위 손잡이 + 앞 압력계
+        box('cda_r_head', (0.046, 0.046, 0.046), (x1, ly, zl_), 'alu', bevel=0.004)
+        cyl('cda_r_bonnet', 0.020, 0.030, (x1, ly, zl_ + 0.038), mat='dark_struct', verts=48, bevel=0.002)
+        cyl('cda_knob', 0.019, 0.022, (x1, ly, zl_ + 0.064), mat='knob_orange' if cda == 'ok' else 'dark_struct', verts=48, bevel=0.003)
+        for k in range(16):
+            a = 2 * PI * k / 16
+            box(f'cda_knob_r_{k}', (0.0025, 0.0025, 0.020), (x1 + 0.0195 * math.cos(a), ly + 0.0195 * math.sin(a), zl_ + 0.064), 'dark_struct', bevel=0.0004)
+        gy_ = ly - 0.023 - 0.012
+        cyl('cda_g_stem', 0.005, 0.016, (x1, ly - 0.029, zl_), axis_rot('Y'), mat='brass', verts=16)
+        cyl('cda_g_case', 0.026, 0.014, (x1, gy_, zl_), axis_rot('Y'), mat='steel', verts=64, bevel=0.002)
+        cyl('cda_g_face', 0.0225, 0.002, (x1, gy_ - 0.0065, zl_), axis_rot('Y'), mat='gauge_face', verts=64, bevel=0)
+        fy = gy_ - 0.0078
+        def g_ang(v):
+            return math.radians(-135 + 270 * v)
+        for k in range(11):   # 0~1 MPa 눈금
+            a = g_ang(k / 10); rr = 0.0175; ll = 0.005 if k % 5 == 0 else 0.003
+            box(f'cda_tick_{k}', (0.0009, 0.0004, ll), (x1 + rr * math.sin(a), fy, zl_ + rr * math.cos(a)), 'dark_struct', bevel=0, rot=(0, a, 0))
+        for k in range(9):   # 0.5~0.7 MPa 초록 띠
+            a = g_ang(0.5 + 0.2 * k / 8); rr = 0.0195
+            box(f'cda_band_g_{k}', (0.0028, 0.0004, 0.0018), (x1 + rr * math.sin(a), fy, zl_ + rr * math.cos(a)), 'gauge_green', bevel=0, rot=(0, a + PI / 2, 0))
+        v = 0.42 if cda == 'bad' else 0.55
+        a = g_ang(v)
+        box('cda_needle', (0.0013, 0.0005, 0.018), (x1 + 0.006 * math.sin(a), fy - 0.0008, zl_ + 0.006 * math.cos(a)), 'gauge_red', bevel=0, rot=(0, a, 0))
+        cyl('cda_hub', 0.0022, 0.002, (x1, fy - 0.0012, zl_), axis_rot('Y'), mat='dark_struct', verts=16, bevel=0)
+        cyl('cda_g_glass', 0.0228, 0.001, (x1, gy_ - 0.0092, zl_), axis_rot('Y'), mat='cda_glass', verts=64, bevel=0)
+        cyl('cda_nip2', 0.008, 0.024, ((x1 + x2) / 2, ly, zl_), axis_rot('X'), mat='alu', verts=24)
+        # 압력 스위치 + 표시등
+        box('cda_sw', (0.036, 0.040, 0.050), (x2, ly, zl_), 'panel_grey', bevel=0.004)
+        cyl('cda_sw_led', 0.0045, 0.003, (x2, ly - 0.021, zl_ + 0.012), axis_rot('Y'), mat='led_amber' if cda == 'bad' else 'led_green', verts=24, bevel=0)
+        box('cda_sw_lbl', (0.026, 0.002, 0.010), (x2, ly - 0.0205, zl_ - 0.010), 'label', bevel=0.0002)
+        pipe('cda_sw_cable', [(x2, ly + 0.01, zl_ - 0.025), (x2 + 0.01, ly + 0.02, zl_ - 0.06), (x2 + 0.03, py - 0.012, zl_ - 0.10)], 0.0025, 'cable', res=12)
+        # 출구: 파란 공기관이 위로 (밸브 구동부로)
+        poly_pipe('cda_out', [(x2 + 0.018, ly, zl_), (px + 0.115, ly, zl_), (px + 0.115, ly, 0.86)], 0.005, 'blue_tube', bend=0.02)
+        tube('cda_out_nut', 0.009, 0.005, 0.012, (x2 + 0.024, ly, zl_), axis_rot('X'), mat='brass')
+        if cda == 'bad':
+            box('cda_ytag', (0.030, 0.0015, 0.044), (x0 - 0.050, ly - 0.012, zl_ - 0.075), 'yellow', bevel=0.0004, rot=(0, math.radians(6), 0))
+            pipe('cda_ytag_wire', [(x0 - 0.050, ly - 0.012, zl_ - 0.053), (x0 - 0.050, ly - 0.008, zl_ - 0.03), (x0 - 0.050, ly - 0.004, zl_ - 0.008)], 0.0007, 'steel_dull', res=8)
+        else:
+            box('cda_btag', (0.034, 0.0015, 0.022), (x0, ly - 0.0235, zl_ + 0.003), 'valve_blue', bevel=0.0004)
+
     cw = state.get('cw')
     if cw:
         # 11편: 마그네트론 냉각수 분배 패널 (캐비닛 앞면 가운데 칸)

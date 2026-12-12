@@ -71,6 +71,8 @@ const PAGES = [
     keywords: "시뮬레이션 simulation pvd 인터록 interlock 안전 safety 리드 lid 스위치 switch 브래킷 bracket 액추에이터 actuator dc 전원 power supply 출력 output 안 켜짐 우회 bypass 점퍼 jumper 동작 시험 실드 교체" },
   { section: "guide", title: "정비 시뮬레이션: 반사 전력이 서서히 오를 때 (PECVD)", path: "guide/sim-pecvd-rfconn.html",
     keywords: "시뮬레이션 simulation pecvd rf 반사 전력 reflected power 반사파 정방향 forward 정합기 matcher match 커넥터 connector n형 hn 7/16 결합 너트 풀림 과열 overheat 탄 냄새 burn 변색 그을음 케이블 cable 13.56 mhz 증착 속도" },
+  { section: "guide", title: "정비 시뮬레이션: 압축 공기 압력이 낮아 밸브가 느릴 때 (PVD)", path: "guide/sim-pvd-cda.html",
+    keywords: "시뮬레이션 simulation pvd 압축 공기 cda compressed air 공압 pneumatic 압력 pressure mpa 레귤레이터 regulator 필터 filter 요소 element 보울 bowl 물 water 배수 drain 슬릿 밸브 slit valve 게이트 밸브 gate valve 열림 시간 timeout 느림" },
   { section: "guide", title: "PM 체크리스트", path: "guide/pm.html",
     keywords: "pm preventive maintenance 예방정비 체크리스트 checklist loto 안전 정비" },
   { section: "guide", title: "서비스 리포트 작성기", path: "guide/report.html",
