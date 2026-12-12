@@ -289,6 +289,37 @@ def build_tool(state):
     # warning label (yellow) + EMO style
     box('cab_label', (0.10, 0.003, 0.07), (-0.38, -0.507, 0.70), 'yellow', bevel=0.001)
     box('cab_label2', (0.14, 0.003, 0.05), (-0.22, -0.507, 0.70), 'label', bevel=0.001)
+    htr = state.get('htr')   # 17편: None | 'bad' | 'fixed' — 캐비닛 앞면 왼쪽 히터 접속 패널 (전원 + 열전대 2채널)
+    if htr:
+        if 'tc_yellow' not in MATS:
+            mat_plain('tc_yellow', (0.80, 0.52, 0.03), rough=0.45)
+            mat_plain('ox_pin', (0.32, 0.18, 0.08), metal=0.6, rough=0.6)
+            mat_plain('burn', (0.20, 0.14, 0.09), rough=0.9)
+            mat_plain('copper', (0.85, 0.55, 0.35), metal=1, rough=0.25)
+        hx, py = -0.30, -0.512
+        box('ht_plate', (0.26, 0.010, 0.36), (hx, py, 0.58), 'panel_grey', bevel=0.004)
+        for k, (xx, zz) in enumerate(((hx - 0.11, 0.74), (hx + 0.11, 0.74), (hx - 0.11, 0.42), (hx + 0.11, 0.42))):
+            cyl(f'ht_screw_{k}', 0.006, 0.004, (xx, py - 0.007, zz), axis_rot('Y'), mat='steel_dull', verts=16, bevel=0.0008)
+        box('ht_tag', (0.12, 0.002, 0.024), (hx, py - 0.0055, 0.725), 'label', bevel=0.0004)
+        # 히터 전원 커넥터(원형, 잠금 링) + 굵은 케이블이 위로
+        cyl('ht_pwr', 0.032, 0.04, (hx - 0.06, py - 0.025, 0.63), axis_rot('Y'), mat='dark_struct', verts=48, bevel=0.003)
+        cyl('ht_pwr_ring', 0.036, 0.012, (hx - 0.06, py - 0.035, 0.63), axis_rot('Y'), mat='steel_dull', verts=48, bevel=0.002)
+        pipe('ht_pwr_cable', [(hx - 0.06, py - 0.05, 0.63), (hx - 0.06, py - 0.08, 0.66), (hx - 0.07, py - 0.09, 0.80), (hx - 0.05, py - 0.03, 0.87)], 0.011, 'black_rubber', res=16)
+        # 열전대 소켓 2개(노란 미니 커넥터)
+        for k, zz in enumerate((0.60, 0.50)):
+            xx = hx + 0.06
+            box(f'tc_sock_{k}', (0.034, 0.016, 0.026), (xx, py - 0.012, zz), 'tc_yellow', bevel=0.002)
+            box(f'tc_lbl_{k}', (0.03, 0.002, 0.008), (xx, py - 0.0055, zz + 0.024), 'label', bevel=0.0003)
+            loose = (htr == 'bad' and k == 0)
+            gap = 0.016 if loose else 0.0
+            yb = py - 0.020 - 0.012 - gap
+            box(f'tc_plug_{k}', (0.032, 0.024, 0.024), (xx, yb, zz - (0.003 if loose else 0)), 'tc_yellow', bevel=0.002, rot=((math.radians(-7), 0, math.radians(6)) if loose else (0, 0, 0)))
+            if loose:   # 빠진 틈으로 갈색으로 산화된 핀 두 개가 보임 + 소켓 둘레 그을음
+                for j, dx in enumerate((-0.006, 0.006)):
+                    cyl(f'tc_pin_{k}_{j}', 0.0022 if j == 0 else 0.0030, gap + 0.004, (xx + dx, py - 0.020 - gap / 2, zz), axis_rot('Y'), mat='ox_pin', verts=12)
+                box('tc_burn', (0.044, 0.0006, 0.034), (xx, py - 0.0056, zz), 'burn', bevel=0)
+            # 열전대 선: 플러그 앞에서 아래로 늘어졌다가 캐비닛 안으로
+            pipe(f'tc_wire_{k}', [(xx + 0.017, yb, zz), (xx + 0.035, yb - 0.004, zz - 0.004), (xx + 0.06, yb + 0.002, zz - 0.04), (xx + 0.075, py - 0.012, zz - 0.07)], 0.0024, 'tc_yellow', res=12)
     cw = state.get('cw')
     if cw:
         # 11편: 마그네트론 냉각수 분배 패널 (캐비닛 앞면 가운데 칸)
