@@ -51,6 +51,8 @@ const PAGES = [
     keywords: "시뮬레이션 simulation 반송 이송 transfer 로봇 robot 슬릿 밸브 slit valve 열림 시간 초과 timeout 알람 alarm 공압 cda 실린더 cylinder 위치 센서 sensor reed 리드 스위치 솔레노이드 loto tm 트랜스퍼 모듈" },
   { section: "guide", title: "정비 시뮬레이션: 로드락 펌프 다운이 느릴 때 (반송 공통)", path: "guide/sim-pvd-ll.html",
     keywords: "시뮬레이션 simulation 로드락 load lock ll 펌프 다운 pump down 느림 처리량 throughput 압력 상승률 rate of rise ror 누설 leak 오링 o-ring 실링 seal 뚜껑 lid 섬유 와이퍼 벤트 vent 질소 n2 게이지 gauge" },
+  { section: "guide", title: "정비 시뮬레이션: 냉각수 유량 알람이 뜰 때 (PVD)", path: "guide/sim-pvd-cooling.html",
+    keywords: "시뮬레이션 simulation 냉각수 cooling water pcw 유량 flow 알람 alarm 유량 스위치 flow switch 유량계 로터미터 rotameter 스트레이너 strainer 거름망 막힘 녹 scale 칠러 chiller 마그네트론 magnetron 타깃 target 볼 밸브 ball valve loto" },
   { section: "guide", title: "PM 체크리스트", path: "guide/pm.html",
     keywords: "pm preventive maintenance 예방정비 체크리스트 checklist loto 안전 정비" },
   { section: "guide", title: "서비스 리포트 작성기", path: "guide/report.html",

@@ -289,6 +289,89 @@ def build_tool(state):
     # warning label (yellow) + EMO style
     box('cab_label', (0.10, 0.003, 0.07), (-0.38, -0.507, 0.70), 'yellow', bevel=0.001)
     box('cab_label2', (0.14, 0.003, 0.05), (-0.22, -0.507, 0.70), 'label', bevel=0.001)
+    cw = state.get('cw')
+    if cw:
+        # 11편: 마그네트론 냉각수 분배 패널 (캐비닛 앞면 가운데 칸)
+        # 공급(파랑, 왼쪽): 볼 밸브 → Y 스트레이너 → 유량계(로터미터) + 유량 스위치 / 회수(빨강, 오른쪽): 볼 밸브
+        if 'scale' not in MATS:
+            mat_plain('scale', (0.34, 0.17, 0.06), rough=0.92)
+            mat_plain('cw_glass', (0.95, 0.98, 1.0), rough=0.03, trans=1.0, ior=1.05)
+            mat_plain('cw_water', (0.55, 0.75, 0.9), rough=0.05, trans=0.85, ior=1.33)
+        py = -0.512; ly_ = py - 0.034           # 판 앞면, 배관 중심
+        sx_, rx_ = -0.045, 0.145
+        box('cw_plate', (0.32, 0.010, 0.50), (0.05, py, 0.56), 'panel_grey', bevel=0.004)
+        for k, (xx, zz) in enumerate(((-0.095, 0.79), (0.195, 0.79), (-0.095, 0.33), (0.195, 0.33))):
+            cyl(f'cw_screw_{k}', 0.006, 0.004, (xx, py - 0.007, zz), axis_rot('Y'), mat='steel_dull', verts=16, bevel=0.0008)
+        box('cw_tag', (0.12, 0.002, 0.026), (0.05, py - 0.0055, 0.775), 'label', bevel=0.0004)
+        for k, (xx, mm) in enumerate(((sx_, 'blue_tube'), (rx_, 'red_tube'))):
+            box(f'cw_band_{k}', (0.03, 0.002, 0.012), (xx, py - 0.0055, 0.745), mm, bevel=0.0003)
+        # 배관: 위로 올라가 캐비닛 윗판 아래로 들어감, 아래는 캐비닛 바닥 쪽으로
+        for k, xx in enumerate((sx_, rx_)):
+            pipe(f'cw_up_{k}', [(xx, ly_, 0.70), (xx, ly_, 0.84), (xx, ly_ + 0.03, 0.865)], 0.0095, 'steel', res=16)
+            for zz in (0.72, 0.335):
+                box(f'cw_clamp_{k}_{int(zz*100)}', (0.03, 0.03, 0.012), (xx, ly_ + 0.012, zz), 'dark_struct', bevel=0.002)
+        # 볼 밸브 2개 (손잡이가 배관과 나란하면 열림)
+        for k, xx in enumerate((sx_, rx_)):
+            cyl(f'cw_bv_{k}', 0.019, 0.05, (xx, ly_, 0.675), mat='brass', verts=6, bevel=0.002)
+            cyl(f'cw_bv_stem_{k}', 0.005, 0.02, (xx, ly_ - 0.025, 0.675), axis_rot('Y'), mat='steel', verts=16)
+            shut = cw in ('open_dirty', 'open_clean')
+            if shut:
+                box(f'cw_lever_{k}', (0.065, 0.008, 0.014), (xx + 0.03, ly_ - 0.037, 0.675), 'red_tube', bevel=0.003)
+                box(f'cw_loto_{k}', (0.022, 0.012, 0.03), (xx + 0.06, ly_ - 0.045, 0.648), 'yellow', bevel=0.003)
+                torus(f'cw_loto_sh_{k}', 0.007, 0.0016, (xx + 0.06, ly_ - 0.045, 0.668), axis_rot('Y'), 'steel')
+            else:
+                box(f'cw_lever_{k}', (0.014, 0.008, 0.065), (xx, ly_ - 0.037, 0.70), 'red_tube', bevel=0.003)
+        # 공급 쪽 Y 스트레이너
+        cyl('cw_ys_body', 0.017, 0.07, (sx_, ly_, 0.585), mat='brass', verts=48, bevel=0.002)
+        leg = (0, math.radians(45), 0)
+        lc = (sx_ - 0.022, ly_ - 0.004, 0.562)
+        cyl('cw_ys_leg', 0.014, 0.05, lc, leg, mat='brass', verts=48, bevel=0.002)
+        cap_c = (sx_ - 0.040, ly_ - 0.004, 0.544)
+        if cw in ('low', 'ok'):
+            cyl('cw_ys_cap', 0.016, 0.014, cap_c, leg, mat='brass', verts=6, bevel=0.0015)
+        else:
+            tube('cw_ys_mouth', 0.0145, 0.011, 0.004, (sx_ - 0.039, ly_ - 0.004, 0.545), leg, mat='brass')
+            # 꺼낸 거름망과 마개: 패널 아래 받침 쟁반 위
+            box('cw_tray', (0.20, 0.10, 0.008), (0.03, -0.60, 0.30), 'steel_dull', bevel=0.004)
+            for k, (xx, yy, ww, dd) in enumerate(((0.03, -0.649, 0.20, 0.004), (0.03, -0.551, 0.20, 0.004), (-0.069, -0.60, 0.004, 0.10), (0.129, -0.60, 0.004, 0.10))):
+                box(f'cw_tray_lip_{k}', (ww, dd, 0.018), (xx, yy, 0.31), 'steel_dull', bevel=0.001)
+            box('cw_tray_leg', (0.02, 0.06, 0.29), (0.03, -0.575, 0.15), 'dark_struct', bevel=0.003)
+            cyl('cw_ys_cap', 0.016, 0.014, (-0.03, -0.60, 0.311), mat='brass', verts=6, bevel=0.0015)
+            tube('cw_screen', 0.0105, 0.0092, 0.048, (0.05, -0.60, 0.315), axis_rot('X'), mat='steel_dull', verts=48, bevel=0.0005)
+            for i in range(8):
+                torus(f'cw_screen_r{i}', 0.0106, 0.0004, (0.05, -0.60 - 0.021 + i * 0.006, 0.315), axis_rot('X'), 'steel')
+            if cw == 'open_dirty':
+                import random
+                rnd = random.Random(11)
+                for i in range(70):
+                    a = rnd.uniform(0, 2 * math.pi); yy = rnd.uniform(-0.02, 0.02)
+                    sphere(f'cw_flake_{i}', rnd.uniform(0.0012, 0.0028), (0.05 + 0.0108 * math.cos(a), -0.60 + yy, 0.315 + 0.0108 * math.sin(a)), 'scale')
+                for i in range(9):
+                    sphere(f'cw_crumb_{i}', rnd.uniform(0.0015, 0.003), (0.05 + rnd.uniform(-0.04, 0.04), -0.60 + rnd.uniform(-0.035, 0.035), 0.305), 'scale')
+            box('cw_wipe', (0.07, 0.05, 0.002), (0.105, -0.615, 0.306), 'label', bevel=0.0005, rot=(0, 0, 0.3))
+        # 유량계(로터미터): 유리관 안 붉은 뜨개가 유량만큼 올라감
+        fz0, fh = 0.40, 0.11
+        cyl('cw_fm_top', 0.016, 0.014, (sx_, ly_, fz0 + fh / 2 + 0.007), mat='steel', verts=6, bevel=0.0015)
+        cyl('cw_fm_bot', 0.016, 0.014, (sx_, ly_, fz0 - fh / 2 - 0.007), mat='steel', verts=6, bevel=0.0015)
+        cyl('cw_fm_glass', 0.0115, fh, (sx_, ly_, fz0), mat='cw_glass', verts=48, bevel=0)
+        for t in range(6):
+            box(f'cw_fm_tick_{t}', (0.006 if t % 5 == 0 else 0.004, 0.0008, 0.0012), (sx_ + 0.016, ly_ - 0.006, fz0 - fh / 2 + 0.01 + t * 0.018), 'dark_struct', bevel=0)
+        box('cw_fm_scale', (0.003, 0.012, fh - 0.01), (sx_ + 0.0145, ly_ + 0.002, fz0), 'label', bevel=0.0005)
+        lvl = 0.30 if cw == 'low' else 0.80
+        fzz = fz0 - fh / 2 + 0.01 + lvl * (fh - 0.03)
+        cyl('cw_float', 0.008, 0.008, (sx_, ly_, fzz), mat='red_tube', verts=32, bevel=0.002, r2=0.004)
+        cyl('cw_float_lim', 0.0118, 0.0015, (sx_, ly_, fz0 - fh / 2 + 0.01 + 0.62 * (fh - 0.03)), mat='led_amber', verts=48, bevel=0)
+        # 유량 스위치(옆에 붙은 상자, 표시등)
+        box('cw_fs', (0.04, 0.03, 0.05), (sx_ + 0.055, ly_ + 0.004, fz0 + 0.02), 'dark_struct', bevel=0.004)
+        sphere('cw_fs_led', 0.0035, (sx_ + 0.055, ly_ - 0.012, fz0 + 0.03), 'led_red' if cw == 'low' else ('led_off' if cw.startswith('open') else 'led_green'))
+        box('cw_fs_label', (0.026, 0.001, 0.008), (sx_ + 0.055, ly_ - 0.0115, fz0 + 0.012), 'label', bevel=0)
+        pipe('cw_fs_cable', [(sx_ + 0.075, ly_ + 0.004, fz0 + 0.02), (sx_ + 0.10, ly_ + 0.012, fz0 - 0.03), (sx_ + 0.11, ly_ + 0.024, 0.32)], 0.0022, 'cable')
+        # 아래쪽 배관(유량계 아래 → 캐비닛 안)
+        for k, xx in enumerate((sx_, rx_)):
+            zt_ = fz0 - fh / 2 - 0.014 if k == 0 else 0.65
+            pipe(f'cw_dn_{k}', [(xx, ly_, zt_), (xx, ly_, 0.33), (xx, ly_ + 0.03, 0.30)], 0.0095, 'steel', res=16)
+        pipe('cw_mid_s', [(sx_, ly_, 0.62), (sx_, ly_, 0.65)], 0.0095, 'steel', res=8)
+        pipe('cw_mid_s2', [(sx_, ly_, 0.549), (sx_, ly_, fz0 + fh / 2 + 0.014)], 0.0095, 'steel', res=8)
     # pedestal under chamber
     cyl('pedestal', 0.30, 0.06, (0, 0, 0.92), mat='alu', bevel=0.004)
 

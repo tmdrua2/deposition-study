@@ -16,6 +16,7 @@ SCEN={
   'pecvd-particle': ['pe_overview','pe_hero','pe_sh_dirty','pp_rps','pp_wall_dirty','pp_wall_clean','pp_rps_ok'],
   'ald-purge': ['ald_overview','ald_valves_ok','ald_disp_ok','ap_mfc','ap_mfc_ok'],
   'll': ['ll_closed','ll_disp','ll_lid','ll_lid_clean','ll_disp_ok'],
+  'cooling': ['cw_disp','cw_panel','cw_open','cw_open_clean','cw_panel_ok','cw_disp_ok'],
   'slit': ['overview','sv_disp','sv_close','sv_close_ok','sv_disp_ok'],
   'ald-gpc': ['ald_overview','ald_valves','ald_disp','ald_canister','ald_valve_off','ald_valves_ok','ald_disp_ok'],
 }

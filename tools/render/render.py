@@ -85,6 +85,14 @@ SHOTS = {
     'sv_close':     dict(st={'sv': 'fault', 'cda': 0.55}, cam=((-0.33, -1.12, 1.26), (-0.72, -0.34, 1.12), 36, 9.0)),
     'sv_close_ok':  dict(st={'sv': 'ok', 'cda': 0.55}, cam=((-0.33, -1.12, 1.26), (-0.72, -0.34, 1.12), 36, 9.0)),
     # ---- 10편: 로드락 펌프 다운이 느릴 때 ----
+    'cw_disp':      dict(st={'cw': 'low'}, room={'psu': True}, cw_disp=('2.1', '3.5', '38'),
+                         cam=((-1.66, -1.22, 1.27), (-1.53, -0.37, 1.09), 38, 4.0)),
+    'cw_disp_ok':   dict(st={'cw': 'ok'}, room={'psu': True}, cw_disp=('4.6', '3.5', '24'),
+                         cam=((-1.66, -1.22, 1.27), (-1.53, -0.37, 1.09), 38, 4.0)),
+    'cw_panel':     dict(st={'cw': 'low'}, cam=((0.15, -1.62, 0.64), (0.05, -0.53, 0.55), 46, 8.0)),
+    'cw_panel_ok':  dict(st={'cw': 'ok'}, cam=((0.15, -1.62, 0.64), (0.05, -0.53, 0.55), 46, 8.0)),
+    'cw_open':      dict(st={'cw': 'open_dirty'}, cam=((0.26, -1.12, 0.80), (0.0, -0.57, 0.47), 38, 7.0)),
+    'cw_open_clean': dict(st={'cw': 'open_clean'}, cam=((0.26, -1.12, 0.80), (0.0, -0.57, 0.47), 38, 7.0)),
     'll_closed':    dict(st={'ll': 'closed'}, ll_g=('9.8E-2', True), cam=((-0.55, -1.55, 1.52), (-0.95, -0.74, 1.15), 42, 6.0)),
     'll_disp':      dict(st={'ll': 'closed'}, room={'psu': True}, ll_disp=('95', '45', '2.1'),
                          cam=((-1.66, -1.22, 1.27), (-1.53, -0.37, 1.09), 38, 4.0)),
@@ -117,7 +125,15 @@ def run(name, res=(1600, 900), samples=128):
     gv, ghot = cfg.get('ll_g', ('5.0E-2', False))
     screen_tex('/tmp/llg.png', 480, 260, [(gv, 110, (255, 180, 60) if ghot else (120, 255, 170), True), ('Torr', 50, (170, 200, 190), False)], bg=(6, 10, 9))
     S.mat_image('screen_ll', '/tmp/llg.png', estr=1.6)
-    if cfg.get('ll_disp'):
+    if cfg.get('cw_disp'):
+        # 11편: 마그네트론 냉각수 유량, 하한, 타깃 뒤 온도
+        fl, lim, tt = cfg['cw_disp']; hot = float(fl) < float(lim)
+        screen_tex('/tmp/psu.png', 900, 450, [
+            ('PM1  MAGNETRON COOLING', 34, (170, 200, 190), False),
+            (f'FLOW {fl} L/min', 84, (255, 180, 60) if hot else (120, 255, 170), True),
+            (f'LOW LIMIT {lim} L/min', 40, (170, 200, 190), False),
+            (f'RETURN {tt} C', 60, (255, 180, 60) if int(tt) > 30 else (120, 255, 170), True)], bg=(6, 10, 9))
+    elif cfg.get('ll_disp'):
         # 10편: 반송 모듈 제어기의 로드락 펌프 다운 화면
         t, spec, ror = cfg['ll_disp']; hot = int(t) > int(spec) * 1.2
         screen_tex('/tmp/psu.png', 900, 450, [
@@ -228,6 +244,12 @@ def run(name, res=(1600, 900), samples=128):
         'ald_jacket': (-0.30, 0.0, S.H0 + S.HB + 0.30),
         'canister': (-1.60, 0.285, 0.30),
         'can_disp': (-1.40, 0.0145, 0.78),
+        'cw_flow': (-0.045, -0.546, 0.42),
+        'cw_switch': (-0.045 + 0.055, -0.558, 0.43),
+        'cw_strainer': (-0.085, -0.55, 0.544),
+        'cw_valve': (-0.045, -0.58, 0.69),
+        'cw_loto': (0.015, -0.596, 0.648),
+        'cw_screen': (0.05, -0.60, 0.315),
         'll_lid': (-0.95, -0.74 - 0.17, S.H0 + 0.35),
         'll_oring': (-0.95 - 0.035, -0.74 - 0.148, S.H0 + 0.324),
         'll_gauge': (-0.95 + 0.27, -0.74 - 0.086, S.H0 + 0.235),
