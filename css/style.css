@@ -2899,7 +2899,7 @@ main.cover { max-width: none; padding: 0; }
    짙은 스틸 바탕 · 왼쪽 = 검색과 칩(가장 먼저 할 일) · 오른쪽 = 처음 5분 1차 대응 카드 · 아래 = 막 단면 띠(정지 장식)
    색 비율: 짙은 스틸 60 · 흰 카드 30 · 하늘색 포인트 10 (하늘색은 버튼·초점·점에만) */
 .sc-hero {
-  --strip-h: clamp(3.5rem, 8vh, 5rem);
+  --strip-h: var(--sim-rise);   /* 아래 시뮬레이션 사진이 올라와 걸치는 높이 */
   position: relative; isolation: isolate; overflow: hidden;
   padding: clamp(var(--sp-7), 9vh, var(--sp-9)) var(--edge-x) calc(var(--strip-h) + var(--sp-7));
   background-color: var(--fab-steel-deep);
@@ -3040,6 +3040,35 @@ main.cover { max-width: none; padding: 0; }
   .sc-first { padding: var(--sp-5); }
   .sc-safety { margin-bottom: var(--sp-7); }
 }
+/* ---------- 정비 시뮬레이션 사진 (2026-12-12 3차 개편) ----------
+   머리 띠 아래 경계에 걸쳐 올라오는 넓은 사진 한 장. 글은 왼쪽 아래 짙은 그늘 위 */
+.sc-sim { position: relative; z-index: 1; margin-top: calc(-1 * var(--sim-rise)); padding: 0 var(--edge-x); }
+.sc-sim-card {
+  position: relative; display: block; max-width: var(--cover-max); aspect-ratio: 21 / 9; overflow: hidden;
+  border-radius: var(--r-2xl); background: var(--sim-stage); box-shadow: var(--fab-shadow-3); color: var(--fab-white); text-decoration: none;
+}
+.sc-sim-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 55%;
+  transition: transform var(--dur-slowmo) var(--ease-standard); }
+.sc-sim-card:hover img { transform: scale(1.02); }
+.sc-sim-card::after { content: ""; position: absolute; inset: 0; background: var(--sim-cover-scrim); }
+.sc-sim-text { position: absolute; z-index: 1; left: clamp(var(--sp-5), 4vw, var(--sp-8)); bottom: clamp(var(--sp-5), 4vw, var(--sp-8)); display: grid; gap: var(--sp-2); max-width: 30rem; }
+.sc-sim-k { color: var(--fab-on-steel-muted); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+.sc-sim-h { font-size: var(--fs-3xl); font-weight: var(--fw-heavy); letter-spacing: var(--ls-tight); line-height: var(--lh-tight); }
+.sc-sim-p { color: var(--fab-on-steel); font-size: var(--fs-md); line-height: var(--lh-relaxed); }
+.sc-sim-go { display: inline-flex; align-items: center; gap: var(--sp-2); justify-self: start; min-height: var(--tap); margin-top: var(--sp-2); padding: 0 var(--sp-5);
+  border-radius: var(--r-pill); background: var(--fab-white); color: var(--fab-ink); font-size: var(--fs-sm); font-weight: var(--fw-bold); }
+.sc-sim-go svg { width: var(--sp-4); height: var(--sp-4); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  transition: transform var(--dur-fast) var(--ease-standard); }
+.sc-sim-card:hover .sc-sim-go svg { transform: translateX(3px); }
+.sc-sim-card:focus-visible { outline: 3px solid var(--fab-pass); outline-offset: 3px; }
+@media (max-width: 760px) {
+  .sc-sim-card { aspect-ratio: auto; display: grid; }
+  .sc-sim-card img { position: static; aspect-ratio: 16 / 9; height: auto; }
+  .sc-sim-card::after { display: none; }
+  .sc-sim-text { position: static; max-width: none; padding: var(--sp-5); }
+  .sc-sim-h { font-size: var(--fs-2xl); }
+}
+@media (prefers-reduced-motion: reduce) { .sc-sim-card img, .sc-sim-go svg { transition: none; } .sc-sim-card:hover img { transform: none; } }
 @media (forced-colors: active) {
   .sc-chip, .sc-search, .sc-tile { border: 1px solid CanvasText; }
   .sc-chip.is-eq i, .sc-first li::before { forced-color-adjust: none; }

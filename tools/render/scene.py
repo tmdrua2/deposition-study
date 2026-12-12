@@ -1,0 +1,548 @@
+# PVD sputter process module, procedural, for photoreal Cycles renders.
+# Units: meters. Chamber axis = Z at origin. Front of tool faces -Y.
+import bpy, math, bmesh
+from mathutils import Vector, Euler, Matrix
+
+PI = math.pi
+
+# ------------------------------------------------------------------ reset
+def reset():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    s = bpy.context.scene
+    s.render.engine = 'CYCLES'
+    s.cycles.device = 'CPU'
+    s.cycles.use_denoising = True
+    s.cycles.denoiser = 'OPENIMAGEDENOISE'
+    s.view_settings.view_transform = 'AgX'
+    s.view_settings.look = 'AgX - Medium High Contrast'
+    s.view_settings.exposure = -0.9
+    s.render.image_settings.file_format = 'PNG'
+    s.cycles.max_bounces = 8
+    s.cycles.glossy_bounces = 6
+    s.cycles.transmission_bounces = 6
+    return s
+
+# ------------------------------------------------------------------ materials
+MATS = {}
+def node_mat(name):
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree; b = nt.nodes['Principled BSDF']
+    return m, nt, b
+
+def mat_steel(name='steel', rough=0.16, aniso=0.3, tint=(0.78, 0.78, 0.77)):
+    m, nt, b = node_mat(name)
+    b.inputs['Base Color'].default_value = (*tint, 1)
+    b.inputs['Metallic'].default_value = 1.0
+    b.inputs['Anisotropic'].default_value = aniso
+    # roughness variation (fingerprints / grain) so it never reads as CG-perfect
+    n = nt.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 5; n.inputs['Detail'].default_value = 8
+    mr = nt.nodes.new('ShaderNodeMapRange')
+    mr.inputs['To Min'].default_value = rough * 0.92; mr.inputs['To Max'].default_value = rough * 1.12
+    nt.links.new(n.outputs['Fac'], mr.inputs['Value']); nt.links.new(mr.outputs['Result'], b.inputs['Roughness'])
+    # fine brushed bump
+    w = nt.nodes.new('ShaderNodeTexWave'); w.inputs['Scale'].default_value = 400; w.inputs['Distortion'].default_value = 6
+    w.inputs['Detail'].default_value = 4
+    bm = nt.nodes.new('ShaderNodeBump'); bm.inputs['Strength'].default_value = 0.02
+    nt.links.new(w.outputs['Fac'], bm.inputs['Height']); nt.links.new(bm.outputs['Normal'], b.inputs['Normal'])
+    MATS[name] = m; return m
+
+def mat_plain(name, color, rough=0.5, metal=0.0, coat=0.0, emis=None, estr=0.0, trans=0.0, ior=1.45, alpha=1.0, spec=0.5):
+    m, nt, b = node_mat(name)
+    b.inputs['Base Color'].default_value = (*color, 1)
+    b.inputs['Roughness'].default_value = rough
+    b.inputs['Metallic'].default_value = metal
+    b.inputs['Coat Weight'].default_value = coat
+    b.inputs['Transmission Weight'].default_value = trans
+    b.inputs['IOR'].default_value = ior
+    b.inputs['Specular IOR Level'].default_value = spec
+    if emis:
+        b.inputs['Emission Color'].default_value = (*emis, 1); b.inputs['Emission Strength'].default_value = estr
+    if alpha < 1:
+        b.inputs['Alpha'].default_value = alpha
+    MATS[name] = m; return m
+
+def mat_image(name, path, rough=0.25, estr=1.0):
+    m, nt, b = node_mat(name)
+    tex = nt.nodes.new('ShaderNodeTexImage'); tex.image = bpy.data.images.load(path)
+    nt.links.new(tex.outputs['Color'], b.inputs['Base Color'])
+    nt.links.new(tex.outputs['Color'], b.inputs['Emission Color'])
+    b.inputs['Emission Strength'].default_value = estr
+    b.inputs['Roughness'].default_value = rough
+    b.inputs['Coat Weight'].default_value = 1.0
+    MATS[name] = m; return m
+
+def mat_floor():
+    # perforated raised-floor tiles, 600 mm grid
+    m, nt, b = node_mat('floor')
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Object'], sep.inputs[0])
+    def mathn(op, a=None, b_=None, v=None):
+        n = nt.nodes.new('ShaderNodeMath'); n.operation = op
+        if a is not None: nt.links.new(a, n.inputs[0])
+        if b_ is not None:
+            if isinstance(b_, float) or isinstance(b_, int): n.inputs[1].default_value = b_
+            else: nt.links.new(b_, n.inputs[1])
+        return n.outputs[0]
+    k = 1 / 0.6
+    fx = mathn('FRACT', mathn('MULTIPLY', sep.outputs['X'], k)); fy = mathn('FRACT', mathn('MULTIPLY', sep.outputs['Y'], k))
+    ex = mathn('MINIMUM', fx, mathn('SUBTRACT', 1.0, fx)) if False else None
+    # seam: distance to tile edge
+    sx = mathn('ABSOLUTE', mathn('SUBTRACT', fx, 0.5)); sy = mathn('ABSOLUTE', mathn('SUBTRACT', fy, 0.5))
+    edge = mathn('MAXIMUM', sx, sy)
+    seam = mathn('GREATER_THAN', edge, 0.493)
+    # perforation dots
+    kd = 1 / 0.02
+    dx = mathn('SUBTRACT', mathn('FRACT', mathn('MULTIPLY', sep.outputs['X'], kd)), 0.5)
+    dy = mathn('SUBTRACT', mathn('FRACT', mathn('MULTIPLY', sep.outputs['Y'], kd)), 0.5)
+    r = mathn('SQRT', mathn('ADD', mathn('MULTIPLY', dx, dx), mathn('MULTIPLY', dy, dy)))
+    hole = mathn('LESS_THAN', r, 0.2)
+    inner = mathn('LESS_THAN', edge, 0.46)
+    hole = mathn('MULTIPLY', hole, inner)
+    dark = mathn('MAXIMUM', seam, hole)
+    mix = nt.nodes.new('ShaderNodeMix'); mix.data_type = 'RGBA'
+    mix.inputs[6].default_value = (0.62, 0.63, 0.64, 1); mix.inputs[7].default_value = (0.08, 0.085, 0.09, 1)
+    nt.links.new(dark, mix.inputs[0]); nt.links.new(mix.outputs[2], b.inputs['Base Color'])
+    rr = nt.nodes.new('ShaderNodeMapRange'); rr.inputs['To Min'].default_value = 0.32; rr.inputs['To Max'].default_value = 0.9
+    nt.links.new(dark, rr.inputs['Value']); nt.links.new(rr.outputs['Result'], b.inputs['Roughness'])
+    b.inputs['Metallic'].default_value = 0.6
+    bump = nt.nodes.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.5; bump.inputs['Distance'].default_value = 0.002
+    nt.links.new(dark, bump.inputs['Height']); nt.links.new(bump.outputs['Normal'], b.inputs['Normal'])
+    # invert bump so holes go in
+    bump.invert = True
+    MATS['floor'] = m; return m
+
+def mat_braid(name='braid'):
+    m, nt, b = node_mat(name)
+    b.inputs['Base Color'].default_value = (0.7, 0.7, 0.7, 1); b.inputs['Metallic'].default_value = 1; b.inputs['Roughness'].default_value = 0.35
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    w1 = nt.nodes.new('ShaderNodeTexWave'); w1.wave_type = 'BANDS'; w1.inputs['Scale'].default_value = 60
+    w2 = nt.nodes.new('ShaderNodeTexWave'); w2.wave_type = 'BANDS'; w2.inputs['Scale'].default_value = 60; w2.bands_direction = 'Y'
+    nt.links.new(tc.outputs['Object'], w1.inputs['Vector']); nt.links.new(tc.outputs['Object'], w2.inputs['Vector'])
+    mm = nt.nodes.new('ShaderNodeMath'); mm.operation = 'MULTIPLY'
+    nt.links.new(w1.outputs['Fac'], mm.inputs[0]); nt.links.new(w2.outputs['Fac'], mm.inputs[1])
+    bm = nt.nodes.new('ShaderNodeBump'); bm.inputs['Strength'].default_value = 0.6
+    nt.links.new(mm.outputs[0], bm.inputs['Height']); nt.links.new(bm.outputs['Normal'], b.inputs['Normal'])
+    MATS[name] = m; return m
+
+def make_materials():
+    mat_steel('steel')
+    mat_steel('steel_dull', rough=0.30, aniso=0.1, tint=(0.70, 0.70, 0.70))
+    mat_steel('alu', rough=0.42, aniso=0.0, tint=(0.83, 0.84, 0.86))
+    mat_plain('panel', (0.86, 0.87, 0.87), rough=0.42, coat=0.15)
+    mat_plain('panel_grey', (0.42, 0.44, 0.46), rough=0.5)
+    mat_plain('wall', (0.90, 0.91, 0.92), rough=0.55)
+    mat_plain('ceil', (0.18, 0.19, 0.2), rough=0.6)
+    mat_plain('dark_struct', (0.06, 0.065, 0.07), rough=0.45, metal=0.3)
+    mat_plain('black_rubber', (0.02, 0.02, 0.02), rough=0.6)
+    mat_plain('cable', (0.03, 0.03, 0.035), rough=0.45, coat=0.3)
+    mat_plain('blue_tube', (0.02, 0.18, 0.62), rough=0.3, coat=0.5)
+    mat_plain('red_tube', (0.62, 0.03, 0.03), rough=0.3, coat=0.5)
+    mat_plain('yellow', (0.85, 0.62, 0.02), rough=0.4, coat=0.3)
+    mat_plain('valve_blue', (0.05, 0.22, 0.55), rough=0.35, coat=0.4)
+    mat_plain('glass', (0.95, 0.97, 0.98), rough=0.02, trans=1.0, ior=1.47)
+    mat_plain('screen_off', (0.01, 0.012, 0.015), rough=0.08, coat=1.0)
+    mat_plain('led_green', (0.1, 1.0, 0.3), emis=(0.1, 1.0, 0.3), estr=6)
+    mat_plain('led_red', (1.0, 0.08, 0.05), emis=(1.0, 0.08, 0.05), estr=8)
+    mat_plain('led_amber', (1.0, 0.55, 0.05), emis=(1.0, 0.55, 0.05), estr=6)
+    mat_plain('led_off', (0.08, 0.08, 0.08), rough=0.2)
+    mat_plain('chamber_dark', (0.0, 0.0, 0.0), rough=0.9)
+    mat_plain('plasma', (0.62, 0.42, 1.0), emis=(0.70, 0.48, 1.0), estr=140)
+    mat_plain('orange_ring', (0.85, 0.30, 0.04), rough=0.5)
+    mat_plain('oring', (0.05, 0.05, 0.05), rough=0.55, coat=0.2)
+    mat_plain('ffu', (1, 1, 1), emis=(1.0, 0.98, 0.95), estr=4)
+    mat_plain('brass', (0.78, 0.6, 0.3), metal=1, rough=0.3)
+    mat_plain('nitrile', (0.18, 0.32, 0.75), rough=0.55)
+    mat_plain('label', (0.95, 0.95, 0.93), rough=0.6)
+    mat_floor(); mat_braid()
+
+# ------------------------------------------------------------------ geometry helpers
+def finish(o, mat, bevel=0.002, seg=3, smooth=True):
+    if mat: o.data.materials.append(MATS[mat] if isinstance(mat, str) else mat)
+    if bevel:
+        bv = o.modifiers.new('bv', 'BEVEL'); bv.width = bevel; bv.segments = seg
+        bv.limit_method = 'ANGLE'; bv.angle_limit = math.radians(35); bv.harden_normals = True
+    if smooth and o.type == 'MESH':
+        for p in o.data.polygons: p.use_smooth = True
+    return o
+
+def cyl(name, r, depth, loc, rot=(0, 0, 0), mat='steel', verts=96, bevel=0.002, r2=None):
+    if r2 is None:
+        bpy.ops.mesh.primitive_cylinder_add(vertices=verts, radius=r, depth=depth, location=loc, rotation=rot)
+    else:
+        bpy.ops.mesh.primitive_cone_add(vertices=verts, radius1=r, radius2=r2, depth=depth, location=loc, rotation=rot)
+    o = bpy.context.object; o.name = name
+    return finish(o, mat, bevel)
+
+def tube(name, r_out, r_in, depth, loc, rot=(0, 0, 0), mat='steel', verts=96, bevel=0.0015):
+    o = cyl(name, r_out, depth, loc, rot, mat, verts, bevel=0)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=verts, radius=r_in, depth=depth * 1.2, location=loc, rotation=rot)
+    cut = bpy.context.object
+    bo = o.modifiers.new('cut', 'BOOLEAN'); bo.object = cut; bo.operation = 'DIFFERENCE'; bo.solver = 'EXACT'
+    bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier='cut')
+    bpy.data.objects.remove(cut)
+    return finish(o, None, bevel)
+
+def box(name, size, loc, mat='panel', bevel=0.003, rot=(0, 0, 0)):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=rot)
+    o = bpy.context.object; o.name = name; o.scale = size
+    bpy.ops.object.transform_apply(scale=True)
+    return finish(o, mat, bevel, smooth=True)
+
+def screen(name, w, h, loc, rot, mat):
+    # 화면 글자용 평면: UV가 0~1 전체라서 그림이 한 장 그대로 붙음
+    bpy.ops.mesh.primitive_plane_add(size=1, location=loc, rotation=rot)
+    o = bpy.context.object; o.name = name; o.scale = (w, h, 1)
+    bpy.ops.object.transform_apply(scale=True)
+    return finish(o, mat, bevel=0)
+
+def torus(name, R, r, loc, rot=(0, 0, 0), mat='oring'):
+    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, location=loc, rotation=rot, major_segments=128, minor_segments=24)
+    o = bpy.context.object; o.name = name
+    return finish(o, mat, bevel=0)
+
+def sphere(name, r, loc, mat):
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=loc, segments=32, ring_count=16)
+    o = bpy.context.object; o.name = name; return finish(o, mat, bevel=0)
+
+def axis_rot(axis):
+    return {'Z': (0, 0, 0), 'X': (0, PI / 2, 0), 'Y': (PI / 2, 0, 0)}[axis]
+
+def bolt_ring(prefix, center, axis, R, n, mat='steel_dull', head=0.0085, h=0.007, phase=0.0, out=1):
+    c = Vector(center)
+    for i in range(n):
+        a = phase + 2 * PI * i / n
+        if axis == 'Z': p = c + Vector((R * math.cos(a), R * math.sin(a), out * h / 2))
+        elif axis == 'Y': p = c + Vector((R * math.cos(a), out * h / 2, R * math.sin(a)))
+        else: p = c + Vector((out * h / 2, R * math.cos(a), R * math.sin(a)))
+        cyl(f'{prefix}_{i}', head, h, p, axis_rot(axis), mat, verts=6, bevel=0.0008)
+
+def pipe(name, pts, r, mat='steel', res=12):
+    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'
+    sp = cu.splines.new('BEZIER'); sp.bezier_points.add(len(pts) - 1)
+    for bp, p in zip(sp.bezier_points, pts):
+        bp.co = p; bp.handle_left_type = bp.handle_right_type = 'AUTO'
+    cu.bevel_depth = r; cu.bevel_resolution = 6; cu.resolution_u = res; cu.use_fill_caps = True
+    o = bpy.data.objects.new(name, cu); bpy.context.collection.objects.link(o)
+    o.data.materials.append(MATS[mat])
+    return o
+
+def poly_pipe(name, pts, r, mat='steel', bend=0.03):
+    # rigid tubing: straight runs with rounded bends
+    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'
+    sp = cu.splines.new('POLY')
+    out = []
+    P = [Vector(p) for p in pts]
+    for i, p in enumerate(P):
+        if 0 < i < len(P) - 1:
+            a = (P[i - 1] - p).normalized(); b = (P[i + 1] - p).normalized()
+            for t in range(0, 7):
+                u = t / 6
+                q0 = p + a * bend; q2 = p + b * bend
+                out.append((1 - u) ** 2 * q0 + 2 * (1 - u) * u * p + u * u * q2)
+        else:
+            out.append(p)
+    sp.points.add(len(out) - 1)
+    for sp_pt, q in zip(sp.points, out): sp_pt.co = (*q, 1)
+    cu.bevel_depth = r; cu.bevel_resolution = 6; cu.use_fill_caps = True
+    o = bpy.data.objects.new(name, cu); bpy.context.collection.objects.link(o)
+    o.data.materials.append(MATS[mat]); return o
+
+# ------------------------------------------------------------------ the tool
+H0 = 0.95          # chamber bottom
+HB = 0.36          # chamber body height
+R_CH = 0.40
+
+def build_tool(state):
+    plasma = state.get('plasma', False)
+    gate_closed = state.get('gate_closed', False)
+    lid = state.get('lid_open', 0.0)      # degrees
+    regen = state.get('regen', False)
+
+    # ---- lower cabinet / frame
+    box('cab_body', (1.30, 1.05, 0.86), (0.05, 0.02, 0.43), 'panel', bevel=0.006)
+    for i, x in enumerate((-0.36, 0.05, 0.46)):
+        box(f'cab_seam_{i}', (0.004, 1.06, 0.80), (x + 0.2, 0.02, 0.43), 'panel_grey', bevel=0)
+    box('cab_top', (1.34, 1.09, 0.03), (0.05, 0.02, 0.875), 'alu', bevel=0.004)
+    box('cab_kick', (1.28, 1.03, 0.07), (0.05, 0.02, 0.035), 'panel_grey', bevel=0.003)
+    # louvres on front panel
+    for i in range(8):
+        box(f'louvre_{i}', (0.32, 0.006, 0.012), (0.44, -0.508, 0.20 + i * 0.03), 'panel_grey', bevel=0.002)
+    # warning label (yellow) + EMO style
+    box('cab_label', (0.10, 0.003, 0.07), (-0.38, -0.507, 0.70), 'yellow', bevel=0.001)
+    box('cab_label2', (0.14, 0.003, 0.05), (-0.22, -0.507, 0.70), 'label', bevel=0.001)
+    # pedestal under chamber
+    cyl('pedestal', 0.30, 0.06, (0, 0, 0.92), mat='alu', bevel=0.004)
+
+    # ---- chamber body
+    tube('ch_body', R_CH, R_CH - 0.02, HB, (0, 0, H0 + HB / 2), mat='steel', bevel=0.0015)
+    cyl('ch_floor', R_CH, 0.03, (0, 0, H0 + 0.015), mat='steel', bevel=0.002)
+    cyl('ch_bot_flange', R_CH + 0.045, 0.035, (0, 0, H0 + 0.0175), mat='steel', bevel=0.003)
+    tube('ch_top_flange', R_CH + 0.055, R_CH - 0.02, 0.04, (0, 0, H0 + HB - 0.02), mat='steel', bevel=0.003)
+    bolt_ring('b_top', (0, 0, H0 + HB), 'Z', R_CH + 0.035, 24, phase=0.13)
+    bolt_ring('b_bot', (0, 0, H0 + 0.035), 'Z', R_CH + 0.03, 24, phase=0.05)
+    # asset tag and chamber label
+    box('pm_tag', (0.09, 0.002, 0.035), (0.03, -(R_CH + 0.002), H0 + 0.30), 'label', bevel=0.0005)
+    # ground strap (braided copper)
+    MATS.setdefault('copper', mat_plain('copper', (0.85, 0.45, 0.28), metal=1, rough=0.35))
+
+
+    # ---- lid + cathode, hinged at back (+Y). lid group pivots about hinge axis X at y=R+0.05
+    lid_objs = []
+    zl = H0 + HB
+    lid_objs.append(cyl('lid_plate', R_CH + 0.055, 0.045, (0, 0, zl + 0.0225), mat='steel', bevel=0.003))
+    lid_objs.append(cyl('cath_ins', 0.31, 0.03, (0, 0, zl + 0.06), mat='steel_dull', bevel=0.002))
+    lid_objs.append(cyl('cath_body', 0.29, 0.20, (0, 0, zl + 0.175), mat='steel', bevel=0.004))
+    lid_objs.append(cyl('cath_cap', 0.30, 0.025, (0, 0, zl + 0.2875), mat='steel_dull', bevel=0.003))
+    lid_objs.append(cyl('mag_motor', 0.10, 0.13, (0, 0, zl + 0.365), mat='panel_grey', bevel=0.005))
+    lid_objs.append(cyl('mag_motor_cap', 0.104, 0.02, (0, 0, zl + 0.44), mat='alu', bevel=0.003))
+    lid_objs.append(box('mag_conn', (0.06, 0.04, 0.05), (0.10, -0.02, zl + 0.37), 'black_rubber', bevel=0.004))
+    # power connector block + cable
+    lid_objs.append(box('hv_box', (0.16, 0.12, 0.09), (-0.18, 0.12, zl + 0.335), 'panel_grey', bevel=0.006))
+    lid_objs.append(box('hv_warn', (0.06, 0.002, 0.04), (-0.18, 0.059, zl + 0.335), 'yellow', bevel=0.0005))
+    # water fittings on cathode side
+    for i, (zz, mm) in enumerate(((zl + 0.13, 'blue_tube'), (zl + 0.21, 'red_tube'))):
+        lid_objs.append(cyl(f'wfit_{i}', 0.014, 0.05, (0.31, -0.06, zz), axis_rot('X'), mat='brass', verts=6, bevel=0.001))
+    bolt_ring('b_lid', (0, 0, zl + 0.045), 'Z', 0.27, 16, phase=0.2)
+    for o in bpy.data.objects:
+        if o.name.startswith('b_lid_'): lid_objs.append(o)
+    # lid lift handles
+    for sx in (-1, 1):
+        lid_objs.append(box(f'lid_handle_{sx}', (0.03, 0.12, 0.02), (sx * 0.40, -0.12, zl + 0.06), 'alu', bevel=0.006))
+    # hoses from lid (flexible)
+    lid_objs.append(pipe('hose_blue', [(0.335, -0.06, zl + 0.13), (0.45, -0.02, zl + 0.15), (0.52, 0.25, zl + 0.45), (0.45, 0.55, zl + 0.95)], 0.009, 'blue_tube'))
+    lid_objs.append(pipe('hose_red', [(0.335, -0.06, zl + 0.21), (0.43, 0.0, zl + 0.26), (0.48, 0.25, zl + 0.52), (0.40, 0.55, zl + 0.98)], 0.009, 'red_tube'))
+    lid_objs.append(pipe('hv_cable', [(-0.18, 0.18, zl + 0.335), (-0.20, 0.35, zl + 0.42), (-0.25, 0.55, zl + 0.85), (-0.25, 0.62, zl + 1.4)], 0.018, 'cable'))
+
+    # 타깃 면(리드 아랫면): 리드와 함께 돌도록 lid_objs에 넣음
+    lid_objs.append(cyl('target', 0.24, 0.012, (0, 0, zl - 0.004), mat='alu', bevel=0.001))
+    rt = torus('racetrack', 0.15, 0.025, (0, 0, zl - 0.011), mat='steel_dull')
+    rt.scale = (1, 1, 0.12); lid_objs.append(rt)
+    hinge_y, hinge_z = R_CH + 0.07, zl + 0.02
+    cyl('hinge', 0.022, 0.24, (0, hinge_y, hinge_z), axis_rot('X'), mat='steel_dull')
+    if lid:
+        piv = bpy.data.objects.new('lid_pivot', None); bpy.context.collection.objects.link(piv)
+        piv.location = (0, hinge_y, hinge_z)
+        for o in lid_objs:
+            if o.name.startswith('hose') or o.name == 'hv_cable': continue
+            mw = o.matrix_world.copy(); o.parent = piv; o.matrix_world = mw
+        piv.rotation_euler = (math.radians(lid), 0, 0)
+        # chamber interior visible: shield + oring + platen
+        torus('lid_oring', R_CH + 0.012, 0.0045, (0, 0, zl + 0.001), mat='oring')
+        tube('shield', R_CH - 0.035, R_CH - 0.04, HB - 0.06, (0, 0, H0 + HB / 2 + 0.02), mat='steel_dull')
+        cyl('platen', 0.17, 0.05, (0, 0, H0 + 0.10), mat='steel_dull')
+        cyl('platen_wafer', 0.15, 0.002, (0, 0, H0 + 0.126), mat='screen_off', bevel=0)
+        cyl('ch_inner_floor', R_CH - 0.02, 0.005, (0, 0, H0 + 0.032), mat='steel_dull', bevel=0)
+
+    # ---- viewport on front (-Y), slightly to the left
+    vp_ang = math.radians(-112)  # angle around Z, 0 = +X
+    vx, vy, vz = math.cos(vp_ang), math.sin(vp_ang), H0 + 0.17
+    vp_rot = (PI / 2, 0, vp_ang + PI / 2)
+    def at(d):
+        return (vx * d, vy * d, vz)
+    tube('vp_neck', 0.075, 0.06, 0.12, at(R_CH + 0.04), vp_rot, mat='steel')
+    tube('vp_flange', 0.105, 0.064, 0.025, at(R_CH + 0.105), vp_rot, mat='steel')
+    tube('vp_clamp', 0.105, 0.064, 0.016, at(R_CH + 0.130), vp_rot, mat='steel_dull')
+    cyl('vp_glass', 0.062, 0.012, at(R_CH + 0.128), vp_rot, mat='glass', bevel=0.001)
+    cyl('vp_inside', 0.059, 0.01, at(R_CH + 0.07), vp_rot, mat='plasma' if plasma else 'chamber_dark', bevel=0)
+    if plasma:
+        bpy.ops.object.light_add(type='POINT', location=at(R_CH + 0.10)); pl = bpy.context.object
+        pl.data.energy = 25; pl.data.color = (0.66, 0.45, 1.0); pl.data.shadow_soft_size = 0.06
+    # shutter cover hinge plate (viewports usually have a shutter)
+    for i in range(8):
+        a = 2 * PI * i / 8 + 0.2
+        loc = Vector(at(R_CH + 0.142)) + Matrix.Rotation(vp_ang + PI / 2, 3, 'Z') @ Vector((0.085 * math.cos(a), 0, 0.085 * math.sin(a)))
+        cyl(f'vp_bolt_{i}', 0.0075, 0.01, loc, vp_rot, mat='steel_dull', verts=6, bevel=0.0007)
+
+    # ---- gauges on front-right
+    g_ang = math.radians(-60)
+    gx, gy = math.cos(g_ang), math.sin(g_ang)
+    g_rot = (PI / 2, 0, g_ang + PI / 2)
+    z1 = H0 + 0.24
+    tube('ig_neck', 0.022, 0.017, 0.10, (gx * (R_CH + 0.05), gy * (R_CH + 0.05), z1), g_rot, mat='steel')
+    cyl('ig_kf', 0.030, 0.012, (gx * (R_CH + 0.10), gy * (R_CH + 0.10), z1), g_rot, mat='alu')
+    cyl('ig_body', 0.035, 0.11, (gx * (R_CH + 0.16), gy * (R_CH + 0.16), z1), g_rot, mat='panel_grey', bevel=0.004)
+    cyl('ig_conn', 0.016, 0.03, (gx * (R_CH + 0.23), gy * (R_CH + 0.23), z1), g_rot, mat='black_rubber')
+    # gauge controller small display on cabinet top front-right (lit readout)
+    z2 = H0 + 0.10
+    tube('cm_neck', 0.02, 0.015, 0.08, (gx * (R_CH + 0.04), gy * (R_CH + 0.04), z2), g_rot, mat='steel')
+    cyl('cm_body', 0.048, 0.13, (gx * (R_CH + 0.14), gy * (R_CH + 0.14), z2), g_rot, mat='alu', bevel=0.004)
+    cyl('cm_band', 0.0485, 0.02, (gx * (R_CH + 0.10), gy * (R_CH + 0.10), z2), g_rot, mat='valve_blue', bevel=0.001)
+    pipe('ig_cable', [(gx * (R_CH + 0.245), gy * (R_CH + 0.245), z1), (gx * 0.70, gy * 0.70, z1 - 0.10), (gx * 0.72, gy * 0.72, 0.95), (0.62, -0.30, 0.895), (0.62, 0.10, 0.895)], 0.006, 'cable')
+
+    # ---- leak-check port (KF25 with blank) on front-left lower
+    lp_ang = math.radians(-150)
+    lx, ly = math.cos(lp_ang), math.sin(lp_ang)
+    lp_rot = (PI / 2, 0, lp_ang + PI / 2)
+    tube('lp_neck', 0.016, 0.012, 0.09, (lx * (R_CH + 0.04), ly * (R_CH + 0.04), H0 + 0.08), lp_rot, mat='steel')
+    cyl('lp_kf', 0.024, 0.01, (lx * (R_CH + 0.09), ly * (R_CH + 0.09), H0 + 0.08), lp_rot, mat='alu')
+    cyl('lp_valve', 0.022, 0.05, (lx * (R_CH + 0.125), ly * (R_CH + 0.125), H0 + 0.08), lp_rot, mat='steel')
+    cyl('lp_knob', 0.018, 0.03, (lx * (R_CH + 0.125), ly * (R_CH + 0.125), H0 + 0.115), mat='black_rubber', verts=12)
+
+    # ---- transfer port / slit valve on -X
+    box('slit_neck', (0.14, 0.42, 0.11), (-(R_CH + 0.05), 0, H0 + 0.15), 'steel', bevel=0.006)
+    box('slit_valve', (0.12, 0.56, 0.22), (-(R_CH + 0.17), 0, H0 + 0.15), 'steel_dull', bevel=0.008)
+    cyl('slit_act', 0.04, 0.12, (-(R_CH + 0.17), 0, H0 - 0.02), mat='alu')
+    box('tm_wall', (0.6, 1.2, 0.55), (-(R_CH + 0.53), 0.05, H0 + 0.18), 'steel_dull', bevel=0.012)
+    cyl('tm_lid', 0.42, 0.05, (-(R_CH + 0.53), 0.05, H0 + 0.48), mat='steel', bevel=0.005)
+
+    # ---- gate valve + cryo pump on +X (side mount)
+    gz = H0 + 0.15
+    tube('gv_neck', 0.11, 0.095, 0.10, (R_CH + 0.03, 0, gz), axis_rot('X'), mat='steel')
+    cyl('gv_neck_fl', 0.14, 0.022, (R_CH + 0.085, 0, gz), axis_rot('X'), mat='steel', bevel=0.003)
+    box('gv_body', (0.10, 0.36, 0.34), (R_CH + 0.145, 0, gz), 'steel', bevel=0.012)
+    box('gv_bonnet', (0.11, 0.30, 0.05), (R_CH + 0.145, 0, gz + 0.195), 'steel_dull', bevel=0.008)
+    # pneumatic actuator: rod position shows state
+    act_h = 0.16
+    cyl('gv_act', 0.055, act_h, (R_CH + 0.145, 0, gz + 0.22 + act_h / 2), mat='alu', bevel=0.004)
+    cyl('gv_act_cap', 0.058, 0.02, (R_CH + 0.145, 0, gz + 0.22 + act_h + 0.01), mat='panel_grey')
+    rod_len = 0.02 if gate_closed else 0.09
+    cyl('gv_rod', 0.012, rod_len, (R_CH + 0.145, 0, gz + 0.22 + act_h + 0.02 + rod_len / 2), mat='steel', verts=24)
+    cyl('gv_ind', 0.03, 0.025, (R_CH + 0.145, 0, gz + 0.22 + act_h + 0.02 + rod_len + 0.0125), mat='red_tube' if gate_closed else 'valve_blue', verts=24)
+    # position sensors (LEDs) on the actuator, facing -Y
+    sphere('gv_led_open', 0.0065, (R_CH + 0.125, -0.071, gz + 0.33), 'led_off' if gate_closed else 'led_green')
+    sphere('gv_led_close', 0.0065, (R_CH + 0.165, -0.071, gz + 0.33), 'led_red' if gate_closed else 'led_off')
+    box('gv_sensor_blk', (0.08, 0.02, 0.035), (R_CH + 0.145, -0.058, gz + 0.33), 'black_rubber', bevel=0.003)
+    # air lines (blue polyurethane) to actuator
+    pipe('gv_air1', [(R_CH + 0.20, 0.03, gz + 0.30), (R_CH + 0.32, 0.10, gz + 0.38), (R_CH + 0.40, 0.40, gz + 0.1), (R_CH + 0.40, 0.45, 0.88)], 0.0045, 'valve_blue')
+    pipe('gv_air2', [(R_CH + 0.20, -0.03, gz + 0.27), (R_CH + 0.30, 0.06, gz + 0.32), (R_CH + 0.36, 0.40, gz + 0.05), (R_CH + 0.36, 0.45, 0.88)], 0.0045, 'black_rubber')
+    bolt_ring('b_gv1', (R_CH + 0.096, 0, gz), 'X', 0.125, 12, out=1)
+    # cryo pump
+    cx0 = R_CH + 0.195
+    cyl('cp_fl', 0.155, 0.025, (cx0 + 0.0125, 0, gz), axis_rot('X'), mat='steel', bevel=0.003)
+    bolt_ring('b_gv2', (cx0 + 0.025, 0, gz), 'X', 0.135, 12, out=1)
+    cyl('cp_body', 0.135, 0.36, (cx0 + 0.205, 0, gz), axis_rot('X'), mat='steel', bevel=0.004)
+    cyl('cp_ring', 0.138, 0.03, (cx0 + 0.11, 0, gz), axis_rot('X'), mat='steel_dull', bevel=0.003)
+    # cold head
+    cyl('ch_head', 0.075, 0.16, (cx0 + 0.465, 0, gz), axis_rot('X'), mat='steel_dull', bevel=0.005)
+    box('ch_motor', (0.14, 0.15, 0.17), (cx0 + 0.60, 0, gz), 'panel_grey', bevel=0.012)
+    box('ch_motor_lbl', (0.002, 0.09, 0.05), (cx0 + 0.671, 0, gz + 0.03), 'label', bevel=0.0005)
+    # temp readout module on motor (display)
+    box('ch_disp_frame', (0.002, 0.104, 0.05), (cx0 + 0.672, 0.0, gz - 0.045), 'black_rubber', bevel=0.0005)
+    screen('ch_disp', 0.094, 0.038, (cx0 + 0.6746, 0.0, gz - 0.045), (math.radians(90), 0, math.radians(90)), 'screen_cryo')
+    # he flex lines (braided) down to compressor out of frame
+    for i, yy in enumerate((-0.04, 0.04)):
+        cyl(f'he_fit_{i}', 0.016, 0.04, (cx0 + 0.60, yy, gz - 0.105), mat='brass', verts=6)
+        pipe(f'he_line_{i}', [(cx0 + 0.60, yy, gz - 0.12), (cx0 + 0.62, yy, gz - 0.35), (cx0 + 0.55, yy + 0.25, 0.25), (cx0 + 0.30, yy + 0.7, 0.03)], 0.016, 'braid')
+    # regen purge / relief valve on body
+    cyl('cp_relief', 0.018, 0.05, (cx0 + 0.24, 0, gz + 0.155), mat='steel', verts=24)
+    cyl('cp_relief_cap', 0.022, 0.02, (cx0 + 0.24, 0, gz + 0.19), mat='orange_ring' if regen else 'panel_grey', verts=24)
+    # support bracket
+    box('cp_bracket', (0.30, 0.20, 0.03), (cx0 + 0.25, 0, gz - 0.21), 'alu', bevel=0.004)
+    box('cp_leg', (0.04, 0.04, gz - 0.21 - 0.875), (cx0 + 0.25, 0, (gz - 0.21 + 0.89) / 2), 'alu', bevel=0.003)
+
+    # ---- gas line from back-left, over to a gas inlet on the chamber wall
+    gang = math.radians(150)
+    gix, giy = math.cos(gang) * (R_CH + 0.02), math.sin(gang) * (R_CH + 0.02)
+    gz2 = H0 + 0.28
+    pts = [(gix, giy, gz2), (gix * 1.35, giy * 1.35, gz2), (gix * 1.35, giy * 1.35 + 0.02, gz2 + 0.35), (gix * 1.35, 0.75, gz2 + 0.35), (gix * 1.35, 0.75, 2.2)]
+    poly_pipe('gas_tube', pts, 0.0064, 'steel', bend=0.04)
+    # pneumatic valves + VCR nuts along the vertical run
+    vx_ = gix * 1.35
+    for i, zz in enumerate((gz2 + 0.55, gz2 + 0.75)):
+        box(f'gas_vbody_{i}', (0.04, 0.04, 0.04), (vx_, 0.75, zz), 'steel', bevel=0.004)
+        cyl(f'gas_vact_{i}', 0.022, 0.05, (vx_ + 0.045, 0.75, zz), axis_rot('X'), mat='valve_blue', verts=48)
+        for d in (-0.035, 0.035):
+            cyl(f'gas_vcr_{i}_{d}', 0.013, 0.02, (vx_, 0.75, zz + d), mat='steel', verts=6, bevel=0.0008)
+    for d in (0.06, 0.15):
+        cyl(f'gas_vcr_h_{d}', 0.013, 0.02, (gix * (1.0 + d * 2.2), giy * (1.0 + d * 2.2), gz2), (0, PI / 2, gang), mat='steel', verts=6, bevel=0.0008)
+
+    # ---- facility: exhaust duct + utility stand behind
+    cyl('exh_duct', 0.075, 1.8, (0.55, 0.70, 2.0), mat='steel_dull', verts=64)
+    box('util_panel', (1.6, 0.08, 1.9), (0.0, 0.92, 0.95), 'panel_grey', bevel=0.006)
+    for i in range(4):
+        box(f'util_breaker_{i}', (0.18, 0.02, 0.24), (-0.55 + i * 0.24, 0.875, 1.55), 'panel_grey', bevel=0.004)
+
+# ------------------------------------------------------------------ room
+def build_room(leak_detector=False, spray=False, plasma=False):
+    bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, 0)); fl = bpy.context.object; fl.name = 'floor'
+    fl.data.materials.append(MATS['floor'])
+    # back wall with panel seams
+    box('wall_back', (14, 0.05, 3.2), (0, 2.4, 1.6), 'wall', bevel=0)
+    for i in range(-6, 7):
+        box(f'wall_seam_{i}', (0.006, 0.01, 3.2), (i * 1.2, 2.37, 1.6), 'panel_grey', bevel=0)
+    box('wall_side', (0.05, 14, 3.2), (-4.5, 0, 1.6), 'wall', bevel=0)
+    # ceiling with FFUs
+    box('ceiling', (16, 16, 0.05), (0, 0, 3.2), 'ceil', bevel=0)
+    for ix in range(-3, 4):
+        for iy in range(-3, 3):
+            box(f'ffu_{ix}_{iy}', (1.0, 0.5, 0.01), (ix * 1.2, iy * 1.2 + 0.3, 3.17), 'ffu', bevel=0)
+    # dark structure for reflections: cable trays and columns
+    for x in (-3.0, -1.6, 1.6, 4.2):
+        box(f'col_{x}', (0.25, 0.25, 3.2), (x, 2.2, 1.6), 'dark_struct', bevel=0.01)
+    box('tray', (12, 0.35, 0.08), (0, 1.9, 2.75), 'dark_struct', bevel=0.01)
+    # neighbour tools (soft background)
+    box('nb_tool1', (1.6, 1.2, 1.9), (3.3, 1.0, 0.95), 'panel', bevel=0.02)
+    box('nb_tool1_win', (0.6, 0.01, 0.4), (3.3, 0.395, 1.3), 'screen_off', bevel=0.004)
+    box('nb_tool2', (1.4, 1.2, 1.7), (-2.6, 1.4, 0.85), 'panel', bevel=0.02)
+    # light tower on cabinet (status lamp)
+    for i, m in enumerate(('led_red' if plasma is None else 'led_off', 'led_amber' if False else 'led_off', 'led_green')):
+        cyl(f'tower_{i}', 0.03, 0.05, (-0.55, 0.45, 2.25 + i * 0.052), mat=m, verts=32, bevel=0.002)
+    cyl('tower_pole', 0.012, 1.0, (-0.55, 0.45, 1.75), mat='alu', verts=24)
+
+    if leak_detector:
+        # helium leak detector cart on the floor, front-left
+        bx, by = -0.95, -0.85
+        box('ld_body', (0.46, 0.62, 0.56), (bx, by, 0.36), 'panel', bevel=0.02)
+        box('ld_base', (0.50, 0.66, 0.06), (bx, by, 0.06), 'panel_grey', bevel=0.01)
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                cyl(f'ld_wheel_{sx}{sy}', 0.035, 0.025, (bx + sx * 0.2, by + sy * 0.27, 0.035), axis_rot('X'), mat='black_rubber', verts=32)
+        box('ld_top', (0.48, 0.64, 0.02), (bx, by, 0.65), 'panel_grey', bevel=0.006)
+        # angled display panel facing camera (-Y, slightly +X)
+        box('ld_screen_bezel', (0.30, 0.02, 0.19), (bx + 0.02, by - 0.33, 0.52), 'black_rubber', bevel=0.006, rot=(math.radians(-12), 0, 0))
+        screen('ld_screen', 0.27, 0.16, (bx + 0.02, by - 0.342, 0.522), (math.radians(78), 0, 0), 'screen_ld')
+        box('ld_handle', (0.40, 0.02, 0.02), (bx, by + 0.33, 0.78), 'alu', bevel=0.008)
+        for sx in (-1, 1):
+            box(f'ld_handle_post_{sx}', (0.02, 0.02, 0.14), (bx + sx * 0.19, by + 0.33, 0.71), 'alu', bevel=0.006)
+        cyl('ld_inlet', 0.03, 0.05, (bx + 0.15, by - 0.1, 0.685), mat='alu', verts=48)
+        # hose to the leak-check port
+        lp_ang = math.radians(-150)
+        px, py = math.cos(lp_ang) * (R_CH + 0.135), math.sin(lp_ang) * (R_CH + 0.135)
+        pipe('ld_hose', [(bx + 0.15, by - 0.1, 0.70), (bx + 0.25, by - 0.05, 0.90), (px - 0.10, py - 0.06, H0 + 0.02), (px, py, H0 + 0.08)], 0.016, 'braid')
+        # helium bottle with regulator
+        cyl('he_bottle', 0.09, 0.9, (-1.45, -0.55, 0.45), mat='nitrile' if False else 'panel_grey', verts=64, bevel=0.02)
+        sphere('he_bottle_top', 0.09, (-1.45, -0.55, 0.9), 'panel_grey')
+        cyl('he_reg', 0.03, 0.08, (-1.45, -0.55, 1.03), mat='brass', verts=32)
+    if spray:
+        # spray gun pointed at the viewport clamp
+        # aimed at the lid / top-flange seam (lid O-ring), front of chamber
+        tgt = Vector((0.06, -(R_CH + 0.062), H0 + HB + 0.002))
+        d = Vector((-0.62, -0.55, 0.40)).normalized()
+        tip = tgt + d * 0.035
+        grip = tgt + d * 0.26
+        # nozzle (thin tube)
+        poly_pipe('spray_nozzle', [tip, tgt + d * 0.16], 0.003, 'brass', bend=0.01)
+        body_c = tgt + d * 0.20
+        # box()가 위치까지 메시에 굳히므로 회전은 만들 때 같이 넘긴다
+        box('spray_body', (0.04, 0.11, 0.04), body_c, 'black_rubber', bevel=0.008, rot=tuple(d.to_track_quat('Y', 'Z').to_euler()))
+        box('spray_grip', (0.032, 0.032, 0.11), grip + Vector((0, 0, -0.06)), 'black_rubber', bevel=0.008, rot=(math.radians(-15), 0, math.radians(-25)))
+        pipe('spray_hose', [grip + Vector((0, 0, -0.11)), grip + Vector((-0.15, -0.1, -0.4)), Vector((-1.45, -0.55, 1.05))], 0.005, 'blue_tube')
+
+# ------------------------------------------------------------------ lights / camera
+def lights(key=1.0):
+    w = bpy.data.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True
+    bg = w.node_tree.nodes['Background']; bg.inputs['Color'].default_value = (0.75, 0.77, 0.80, 1); bg.inputs['Strength'].default_value = 0.22
+    bpy.ops.object.light_add(type='AREA', location=(-1.2, -2.4, 2.9)); l = bpy.context.object
+    l.data.size = 2.4; l.data.energy = 900 * key; l.rotation_euler = (math.radians(45), 0, math.radians(-25))
+    bpy.ops.object.light_add(type='AREA', location=(2.2, -1.0, 2.6)); l2 = bpy.context.object
+    l2.data.size = 1.6; l2.data.energy = 300 * key; l2.rotation_euler = (math.radians(55), 0, math.radians(60))
+    l2.data.color = (0.92, 0.96, 1.0)
+
+def camera(loc, target, lens=50, fstop=None, focus=None, shift=(0, 0)):
+    bpy.ops.object.camera_add(location=loc); cam = bpy.context.object
+    d = Vector(target) - Vector(loc); cam.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    cam.data.lens = lens; cam.data.sensor_width = 36
+    cam.data.shift_x, cam.data.shift_y = shift
+    if fstop:
+        cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = fstop
+        cam.data.dof.focus_distance = focus if focus else d.length
+    bpy.context.scene.camera = cam
+    return cam
+
+def project(cam, pts):
+    from bpy_extras.object_utils import world_to_camera_view
+    s = bpy.context.scene; out = {}
+    for k, p in pts.items():
+        v = world_to_camera_view(s, cam, Vector(p))
+        out[k] = (round(v.x, 4), round(1 - v.y, 4), round(v.z, 3))
+    return out

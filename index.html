@@ -64,17 +64,21 @@
           <a class="sc-more" href="guide/index.html#rt-title">자세한 설명 보기<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
         </aside>
       </div>
-      <!-- 아래 띠: 막이 한 층씩 쌓인 단면 (움직이지 않는 장식) -->
-      <svg class="sc-strip" viewBox="0 0 1440 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-        <g fill="none" stroke-linejoin="miter">
-          <path class="st-layer st-5" stroke-width="80" d="M-40 150 H260 V205 H320 V150 H620 V205 H660 V150 H980 V205 H1060 V150 H1480"/>
-          <path class="st-layer st-4" stroke-width="64" d="M-40 150 H260 V205 H320 V150 H620 V205 H660 V150 H980 V205 H1060 V150 H1480"/>
-          <path class="st-layer st-3" stroke-width="48" d="M-40 150 H260 V205 H320 V150 H620 V205 H660 V150 H980 V205 H1060 V150 H1480"/>
-          <path class="st-layer st-2" stroke-width="32" d="M-40 150 H260 V205 H320 V150 H620 V205 H660 V150 H980 V205 H1060 V150 H1480"/>
-          <path class="st-layer st-1" stroke-width="16" d="M-40 150 H260 V205 H320 V150 H620 V205 H660 V150 H980 V205 H1060 V150 H1480"/>
-        </g>
-        <path class="st-sub" d="M-40 150 H260 V205 H320 V150 H620 V205 H660 V150 H980 V205 H1060 V150 H1480 V640 H-40 Z"/>
-      </svg>
+    </section>
+
+    <!-- ===== 정비 시뮬레이션 (2026-12-12 3차 개편): 실사 장면 한 장이 머리 띠 경계에 걸쳐 올라옴 =====
+         사진: img/sim/pvd/hero-*.webp (블렌더 CG 재현). 표지에서 눈길을 끄는 곳은 이 한 장뿐 -->
+    <section class="sc-sim" aria-labelledby="sim-h">
+      <a class="sc-sim-card" href="guide/sim-pvd-vacuum.html">
+        <img src="img/sim/pvd/hero-1600.webp" srcset="img/sim/pvd/hero-960.webp 960w, img/sim/pvd/hero-1600.webp 1600w" sizes="(max-width: 1360px) 100vw, 1360px"
+             alt="공정 중인 PVD 스퍼터 챔버. 뷰포트 안으로 플라즈마 빛이 보인다." width="1600" height="900" decoding="async">
+        <span class="sc-sim-text">
+          <span class="sc-sim-k">정비 시뮬레이션 · PVD</span>
+          <span class="sc-sim-h" id="sim-h">진공이 안 잡힐 때</span>
+          <span class="sc-sim-p">압력 상승률 측정부터 헬륨 누설 검사, 오링 교체와 인계까지 9단계를 장비 화면과 계기 값으로 따라갑니다.</span>
+          <span class="sc-sim-go">시뮬레이션 시작<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+        </span>
+      </a>
     </section>
 
     <!-- ===== 현장 도구: 세 칸 + 이 기기에 남은 작업 이어 하기 (js/guide/cover.js) ===== -->

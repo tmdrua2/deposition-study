@@ -1,0 +1,11 @@
+# 정비 시뮬레이션 장면 만들기 (선택 도우미)
+
+사이트를 보는 데는 필요 없습니다. `img/sim/` 장면 사진을 다시 만들 때만 씁니다.
+
+- 무엇: Blender(파이썬 모듈 `bpy` 4.2)로 일반적인 PVD 스퍼터 챔버와 클린룸을 만들고, Cycles로 실사형 CG 장면을 렌더합니다. 특정 회사 장비가 아닙니다.
+- 준비: `pip install bpy==4.2.0 pillow` (파이썬 3.11)
+- 렌더: `python render.py 장면이름 1600x900 96` → `out/장면이름.png`와 표시점 좌표 `out/장면이름.json`
+  - 장면 이름: hero, overview, gate, cryo, leak, leak_tip, lid_open, regen
+  - 1장에 CPU로 몇 분 걸립니다. 확인용은 `640x360 16`
+- 사이트에 넣기: `python export.py` → `img/sim/pvd/*-1600.webp`, `*-960.webp`를 만들고 `js/guide/sim-pvd-vacuum-data.js`의 `points`를 채웁니다.
+- 파일: `scene.py`(장비·방 모델), `render.py`(카메라·장면 목록·화면 글자), `export.py`(변환)

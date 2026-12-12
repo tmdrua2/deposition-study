@@ -1,0 +1,205 @@
+/* =============================================================
+   정비 시뮬레이션 (guide/sim-*.html) — 2026-12-12 3차 개편
+   짙은 스틸 머리 띠가 그대로 내려와 장면 무대가 되고, 오른쪽 흰 카드에 단계 설명.
+   눈길을 끄는 곳은 한 군데: 실사 장면. 나머지(계기판·카드)는 조용하게.
+   움직임: 장면 바꿈(겹쳐 보이기) + 새 장면이 한 번 천천히 다가오기 + 표시 점 파동 3번. 움직임 줄이기면 모두 끔
+   색·간격은 css/tokens.css 토큰만 씀 (--sim-* 는 이 페이지 전용)
+   ============================================================= */
+
+.sim-hero { padding-bottom: var(--sp-5); }
+.sim-hero-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--sp-6); align-items: end; }
+@media (max-width: 900px) { .sim-hero-row { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); } }
+.sim-facts { display: grid; gap: var(--sp-2); margin: 0; }
+.sim-facts div { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: var(--sp-3); padding-top: var(--sp-2); border-top: 1px solid var(--fab-line-on-steel); }
+.sim-facts dt { color: var(--fab-on-steel-muted); font-size: var(--fs-sm); }
+.sim-facts dd { margin: 0; color: var(--fab-on-steel); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+
+/* ---------- 재생기: 머리 띠의 짙은 스틸이 무대 절반까지 이어짐 ---------- */
+.sim {
+  position: relative;
+  padding: 0 var(--gutter) var(--sp-7);
+  background: linear-gradient(var(--fab-steel-deep) 0, var(--fab-steel-deep) 46%, var(--fab-mist) 46%);
+}
+.sim-grid {
+  display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(320px, 1fr); gap: var(--sp-5);
+  max-width: 1440px; margin: 0 auto; align-items: start;
+}
+.sim-view { position: sticky; top: calc(var(--header-h) + var(--sp-3)); }
+
+.sim-stage {
+  position: relative; margin: 0; aspect-ratio: 16 / 9; overflow: hidden;
+  border-radius: var(--r-xl); background: var(--sim-stage); box-shadow: var(--fab-shadow-3);
+}
+.sim-layers, .sim-layer, .sim-layer img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sim-layer { opacity: 0; transition: opacity var(--sim-fade) var(--ease-standard); }
+.sim-layer.is-on { opacity: 1; }
+.sim-layer img { object-fit: cover; transform-origin: 55% 50%; }
+.sim-layer.is-drift img { animation: sim-drift var(--sim-drift) var(--ease-linear) forwards; }
+@keyframes sim-drift { from { transform: scale(1); } to { transform: scale(1.045); } }
+
+/* 장비 상태 · 장면 선택 (위쪽 양 끝) */
+.sim-mode, .sim-frames { position: absolute; top: var(--sp-3); z-index: 3; display: flex; gap: var(--sp-1); margin: 0; }
+.sim-mode { left: var(--sp-3); align-items: center; gap: var(--sp-2); padding: var(--sp-1) var(--sp-3) var(--sp-1) var(--sp-2); border-radius: var(--r-pill); background: var(--sim-hud); color: var(--sim-hud-label); font-size: var(--fs-xs); }
+.sim-mode::before { content: ""; width: 7px; height: 7px; border-radius: var(--r-round); background: var(--sim-warn); }
+.sim-mode b { color: var(--sim-hud-value); font-weight: var(--fw-semibold); }
+.sim-frames { right: var(--sp-3); }
+.sim-frames button {
+  min-height: var(--tap); padding: 0 var(--sp-3); border: 1px solid var(--sim-hud-line); border-radius: var(--r-pill);
+  background: var(--sim-hud); color: var(--sim-hud-label); font: inherit; font-size: var(--fs-xs); cursor: pointer;
+}
+.sim-frames button[aria-pressed="true"] { background: var(--sim-hud-value); color: var(--fab-ink); border-color: transparent; font-weight: var(--fw-semibold); }
+.sim-frames button:focus-visible { outline: 2px solid var(--sim-spot); outline-offset: 2px; }
+
+/* 표시 점: 흰 고리 + 이름표. 파동은 세 번만 */
+.sim-spots { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.sim-spot { position: absolute; display: flex; align-items: center; gap: var(--sp-2); transform: translate(-9px, -50%); }
+.sim-spot.is-left { flex-direction: row-reverse; transform: translate(calc(-100% + 9px), -50%); }
+.sim-spot i {
+  position: relative; flex: none; width: 18px; height: 18px; border: 2px solid var(--sim-spot); border-radius: var(--r-round);
+  background: var(--sim-spot-fill); box-shadow: 0 0 0 1px var(--sim-spot-fill);
+}
+.sim-spot i::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid var(--sim-spot-ring); animation: sim-ping 1.6s var(--ease-exit) 3; }
+@keyframes sim-ping { from { transform: scale(1); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
+.sim-spot span { padding: 3px var(--sp-2); border-radius: var(--r-sm); background: var(--sim-hud); color: var(--sim-hud-value); font-size: var(--fs-xs); font-weight: var(--fw-semibold); white-space: nowrap; }
+
+/* 계기판 띠 (장면 아래쪽에 얹힘) */
+.sim-hud {
+  position: absolute; left: var(--sp-3); right: var(--sp-3); bottom: var(--sp-3); z-index: 3;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-radius: var(--r-lg); background: var(--sim-hud); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.sim-gauge { display: grid; gap: 2px; padding: var(--sp-2) var(--sp-3); }
+.sim-gauge + .sim-gauge { border-left: 1px solid var(--sim-hud-line); }
+.sim-gauge-n { color: var(--sim-hud-label); font-size: var(--fs-2xs); letter-spacing: 0.02em; }
+.sim-gauge-v { display: flex; align-items: center; gap: 6px; color: var(--sim-hud-value); font-family: var(--font-mono); font-size: var(--fs-sm); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sim-gauge-v::before { content: ""; width: 6px; height: 6px; flex: none; border-radius: var(--r-round); background: var(--sim-hud-line); }
+.sim-gauge[data-state="ok"] .sim-gauge-v::before { background: var(--sim-ok); }
+.sim-gauge[data-state="warn"] .sim-gauge-v { color: var(--sim-warn); }
+.sim-gauge[data-state="warn"] .sim-gauge-v::before { background: var(--sim-warn); }
+.sim-gauge[data-state="alarm"] .sim-gauge-v { color: var(--sim-alarm); }
+.sim-gauge[data-state="alarm"] .sim-gauge-v::before { background: var(--sim-alarm); }
+.sim-gauge.is-changed .sim-gauge-v { animation: sim-tick 700ms var(--ease-exit); }
+@keyframes sim-tick { from { opacity: 0.2; } to { opacity: 1; } }
+
+.sim-credit { margin: var(--sp-3) 0 0; color: var(--fab-steel-ink); font-size: var(--fs-xs); line-height: var(--lh-relaxed); }
+
+/* ---------- 오른쪽: 단계 카드 ---------- */
+.sim-side { display: grid; gap: var(--sp-3); }
+.sim-progress { height: 3px; border-radius: var(--r-pill); background: var(--fab-fill-on-steel-hover); overflow: hidden; }
+.sim-progress i { display: block; height: 100%; width: 0; background: var(--fab-pass); transition: width var(--dur-base) var(--ease-standard); }
+.sim-panel {
+  padding: var(--sp-5); border-radius: var(--r-xl); background: var(--fab-white); box-shadow: var(--fab-shadow-2); color: var(--fab-ink);
+  min-height: 420px;
+}
+.sim-count { margin: 0 0 var(--sp-2); color: var(--fab-steel-ink); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.sim-count span { color: var(--fab-ink); font-weight: var(--fw-bold); }
+.sim-step-t { margin: 0; font-size: var(--fs-2xl); font-weight: var(--fw-heavy); letter-spacing: -0.03em; line-height: var(--lh-tight); }
+.sim-step-t:focus { outline: none; }
+.sim-step-t:focus-visible { outline: 2px solid var(--fab-pass); outline-offset: 4px; border-radius: var(--r-xs); }
+.sim-hands { display: inline-flex; align-items: center; gap: var(--sp-2); margin: var(--sp-3) 0 0; padding: 4px var(--sp-3); border-radius: var(--r-pill); background: var(--fab-mist); color: var(--fab-fail-ink); font-size: var(--fs-xs); font-weight: var(--fw-semibold); }
+.sim-hands .gd-dot { --dot: var(--fab-fail); width: 7px; height: 7px; }
+.sim-do { margin: var(--sp-4) 0 0; font-size: var(--fs-md); line-height: var(--lh-relaxed); }
+.sim-h { margin: var(--sp-5) 0 var(--sp-2); font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--fab-steel-ink); }
+.sim-judge { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.sim-judge li { position: relative; padding-left: var(--sp-4); font-size: var(--fs-sm); line-height: var(--lh-relaxed); }
+.sim-judge li::before { content: ""; position: absolute; left: 2px; top: 0.7em; width: 6px; height: 2px; background: var(--fab-steel); }
+.sim-judge b { font-weight: var(--fw-bold); }
+.sim-note { display: grid; gap: 2px; margin: var(--sp-4) 0 0; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); background: var(--fab-pass-tint); font-size: var(--fs-sm); line-height: var(--lh-relaxed); }
+.sim-note b { color: var(--fab-pass-ink); font-size: var(--fs-xs); }
+
+.sim-log { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: var(--sp-4) 0 0; border-radius: var(--r-md); overflow: hidden; background: var(--fab-haze); }
+.sim-log div { padding: var(--sp-2) var(--sp-3); background: var(--fab-mist); }
+.sim-log dt { color: var(--fab-steel-ink); font-size: var(--fs-2xs); }
+.sim-log dd { margin: 2px 0 0; font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+
+.sim-chart { margin: var(--sp-4) 0 0; padding: var(--sp-3) var(--sp-3) var(--sp-2); border-radius: var(--r-md); background: var(--fab-mist); }
+.sim-chart svg { display: block; width: 100%; height: auto; font-family: var(--font-mono); font-size: 11px; fill: var(--fab-steel-ink); }
+.sim-chart .sim-chart-grid { stroke: var(--fab-haze); stroke-width: 1; }
+.sim-line { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.sim-line.base { stroke: var(--sim-chart-base); stroke-dasharray: 5 4; stroke-width: 2; }
+.sim-line.now { stroke: var(--sim-chart-now); }
+.sim-line.alt { stroke: var(--sim-chart-alt); }
+.sim-chart .sim-axis-t { font-family: var(--font-sans); font-size: 10.5px; }
+.sim-chart .sim-tag { font-family: var(--font-sans); font-size: 11px; font-weight: 600; }
+.sim-chart .sim-tag.now { fill: var(--fab-fail-ink); }
+.sim-chart .sim-tag.alt { fill: var(--fab-pass-ink); }
+.sim-chart figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); margin-top: var(--sp-1); font-size: var(--fs-xs); color: var(--fab-steel-ink); }
+.sim-key { display: inline-flex; align-items: center; gap: 6px; color: var(--fab-ink); }
+.sim-key::before { content: ""; width: 14px; height: 2px; background: currentColor; }
+.sim-key.base::before { background: var(--sim-chart-base); }
+.sim-key.now::before { background: var(--sim-chart-now); }
+.sim-key.alt::before { background: var(--sim-chart-alt); }
+.sim-chart-cap { margin-left: auto; }
+
+.sim-nav { display: grid; grid-template-columns: 1fr 1.4fr; gap: var(--sp-2); }
+.sim-btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); padding: 0 var(--sp-4);
+  border: 1px solid var(--fab-haze); border-radius: var(--r-md); background: var(--fab-white); color: var(--fab-ink);
+  font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-semibold); text-decoration: none; cursor: pointer;
+}
+.sim-btn:hover { border-color: var(--fab-steel); }
+.sim-btn.is-primary { border-color: var(--fab-steel-deep); background: var(--fab-steel-deep); color: var(--fab-on-steel); }
+.sim-btn.is-primary:hover { background: var(--fab-ink); }
+.sim-btn:disabled { opacity: 0.45; cursor: default; }
+.sim-btn:focus-visible { outline: 2px solid var(--fab-pass); outline-offset: 2px; }
+.sim-cta { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-5) 0 0; }
+.sim-keys { margin: 0; color: var(--fab-steel-ink); font-size: var(--fs-xs); text-align: right; }
+
+/* ---------- 아래: 전체 단계 · 자주 하는 실수 ---------- */
+.sim-more-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-7); }
+.sim-more h2 { margin: 0 0 var(--sp-3); font-size: var(--fs-xl); font-weight: var(--fw-heavy); letter-spacing: -0.02em; }
+.sim-rail { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; counter-reset: none; }
+.sim-rail button {
+  display: grid; grid-template-columns: 2em minmax(0, 1fr) auto; align-items: center; gap: var(--sp-2); width: 100%; min-height: var(--tap);
+  padding: 0 var(--sp-3); border: 0; border-radius: var(--r-md); background: transparent; color: var(--fab-ink); font: inherit; font-size: var(--fs-sm); text-align: left; cursor: pointer;
+}
+.sim-rail button:hover { background: var(--fab-white); }
+.sim-rail button[aria-current="step"] { background: var(--fab-white); box-shadow: var(--fab-shadow-1); font-weight: var(--fw-semibold); }
+.sim-rail button:focus-visible { outline: 2px solid var(--fab-pass); outline-offset: -2px; }
+.sim-rail-no { color: var(--fab-steel-ink); font-family: var(--font-mono); font-size: var(--fs-xs); }
+.sim-rail button.is-done .sim-rail-no { color: var(--fab-pass-ink); }
+.sim-rail-hand { padding: 2px var(--sp-2); border-radius: var(--r-pill); background: var(--fab-mist); color: var(--fab-fail-ink); font-size: var(--fs-2xs); font-weight: var(--fw-semibold); }
+.sim-mistakes { display: grid; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
+.sim-mistakes li { display: grid; gap: 4px; padding: var(--sp-3) var(--sp-4); border-left: 3px solid var(--fab-fail); border-radius: 0 var(--r-md) var(--r-md) 0; background: var(--fab-white); }
+.sim-mistakes b { font-size: var(--fs-sm); }
+.sim-mistakes span { color: var(--fab-steel-ink); font-size: var(--fs-sm); line-height: var(--lh-relaxed); }
+.sim-source { margin: var(--sp-5) 0 0; color: var(--fab-steel-ink); font-size: var(--fs-xs); line-height: var(--lh-relaxed); }
+
+/* ---------- 좁은 화면: 장면 위, 계기판은 장면 아래 2×2, 카드 아래 ---------- */
+@media (max-width: 1100px) {
+  .sim { background: linear-gradient(var(--fab-steel-deep) 0, var(--fab-steel-deep) 30%, var(--fab-mist) 30%); }
+  .sim-grid { grid-template-columns: minmax(0, 1fr); }
+  .sim-view { position: static; }
+  .sim-panel { min-height: 0; }
+  /* 짙은 띠가 어디서 끝나든 읽히도록 설명 줄을 장면 아래 띠로 */
+  .sim-credit { margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--sim-stage); color: var(--fab-on-steel-muted); }
+}
+@media (max-width: 640px) {
+  .sim { padding-left: 0; padding-right: 0; }
+  .sim-stage { border-radius: 0; overflow: visible; }
+  .sim-layers { overflow: hidden; }
+  .sim-stage { margin-bottom: var(--sim-hud-mobile-h); }
+  .sim-hud { top: 100%; bottom: auto; left: 0; right: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 0; background: var(--sim-stage); backdrop-filter: none; }
+  .sim-gauge:nth-child(3) { border-left: 0; }
+  .sim-gauge:nth-child(n + 3) { border-top: 1px solid var(--sim-hud-line); }
+  .sim-spot span { display: none; }
+  .sim-side { padding: 0 var(--gutter); }
+  .sim-credit { padding: var(--sp-2) var(--gutter); }
+  .sim-keys { display: none; }
+  .sim-more-grid { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sim-layer { transition: none; }
+}
+/* ?still=1·데이터 절약·저사양도 같은 정지 화면 (sim-player.js가 .sim에 is-calm을 붙임) */
+.sim.is-calm .sim-layer { transition: none; }
+.sim.is-calm .sim-layer.is-drift img, .sim.is-calm .sim-spot i::after { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sim-layer.is-drift img, .sim-spot i::after, .sim-gauge.is-changed .sim-gauge-v { animation: none; }
+  .sim-progress i { transition: none; }
+}
+@media print {
+  .sim-view, .sim-nav, .sim-keys, .sim-progress { display: none !important; }
+  .sim { background: none; }
+}

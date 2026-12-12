@@ -1,0 +1,83 @@
+import sys, json, math, os
+sys.path.insert(0, os.path.dirname(__file__))
+import bpy
+from PIL import Image, ImageDraw, ImageFont
+import scene as S
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out')
+os.makedirs(OUT, exist_ok=True)
+MONO = '/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf'
+MONOB = '/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf'
+
+def screen_tex(path, w, h, lines, bg=(8, 14, 12), fg=(120, 255, 170), bar=None):
+    im = Image.new('RGB', (w, h), bg); d = ImageDraw.Draw(im)
+    y = int(h * 0.08)
+    for txt, size, col, bold in lines:
+        f = ImageFont.truetype(MONOB if bold else MONO, size)
+        d.text((int(w * 0.06), y), txt, font=f, fill=col or fg); y += int(size * 1.35)
+    if bar is not None:
+        bw = int(w * 0.88); x0 = int(w * 0.06); y0 = h - int(h * 0.16)
+        d.rectangle([x0, y0, x0 + bw, y0 + int(h * 0.07)], outline=(60, 90, 80), width=2)
+        d.rectangle([x0 + 3, y0 + 3, x0 + 3 + int((bw - 6) * bar), y0 + int(h * 0.07) - 3], fill=(255, 170, 40) if bar > 0.5 else fg)
+    im.save(path)
+
+SHOTS = {
+    # name: state, camera(loc,target,lens,fstop), extras
+    'hero':      dict(st={'plasma': True}, cam=((0.55, -3.0, 1.50), (-0.05, 0.0, 1.20), 38, 5.6)),
+    'overview':  dict(st={}, cam=((0.55, -3.0, 1.50), (-0.05, 0.0, 1.20), 38, 8.0)),
+    'gate':      dict(st={'gate_closed': True}, cam=((0.80, -0.95, 1.50), (0.52, 0.0, 1.32), 50, 4.0)),
+    'cryo':      dict(st={'cryo_disp': ('65 K', '13 K', False)}, cam=((1.85, -0.70, 1.22), (1.10, 0.0, 1.07), 55, 5.0)),
+    'leak':      dict(st={'gate_closed': True}, room={'leak_detector': True, 'spray': True}, ld=('5.0E-08', 0.78, True),
+                      cam=((0.05, -2.45, 1.18), (-0.55, -0.45, 0.66), 30, 8.0)),
+    'leak_tip':  dict(st={'gate_closed': True}, room={'leak_detector': True, 'spray': True}, ld=('5.0E-08', 0.78, True),
+                      cam=((0.38, -1.30, 1.42), (-0.06, -0.52, 1.36), 42, 5.6)),
+    'lid_open':  dict(st={'lid_open': -72}, cam=((-0.65, -1.45, 1.95), (0.0, 0.0, 1.25), 40, 6.0)),
+    'regen':     dict(st={'regen': True, 'gate_closed': True, 'cryo_disp': ('REGEN', '142 K', False)}, cam=((1.85, -0.70, 1.22), (1.10, 0.0, 1.07), 55, 5.0)),
+}
+
+def run(name, res=(1600, 900), samples=128):
+    cfg = SHOTS[name]; st = cfg['st']
+    s = S.reset(); s.cycles.samples = samples
+    s.render.resolution_x, s.render.resolution_y = res
+    S.make_materials()
+    a, b, warn = st.get('cryo_disp', ('65 K', '14 K', False))
+    screen_tex('/tmp/cryo_disp.png', 640, 260, [
+        (('MODE ' if a == 'REGEN' else '1ST  ') + a, 72, (120, 255, 170), True),
+        ('2ND  ' + b, 72, (255, 190, 60) if warn else (120, 255, 170), True)], bg=(6, 10, 9))
+    S.mat_image('screen_cryo', '/tmp/cryo_disp.png', estr=1.6)
+    val, bar, hot = cfg.get('ld', ('1.0E-10', 0.05, False))
+    screen_tex('/tmp/ld.png', 900, 540, [
+        ('He LEAK RATE', 40, (170, 200, 190), False),
+        (val, 120, (255, 180, 60) if hot else (120, 255, 170), True),
+        ('mbar l/s       SNIFF OFF  VAC', 34, (170, 200, 190), False)], bar=bar)
+    S.mat_image('screen_ld', '/tmp/ld.png', estr=1.4)
+    S.build_tool(st)
+    S.build_room(plasma=st.get('plasma', False), **cfg.get('room', {}))
+    S.lights()
+    loc, tgt, lens, fs = cfg['cam']
+    cam = S.camera(loc, tgt, lens, fs)
+    s.render.filepath = f'{OUT}/{name}.png'
+    bpy.ops.render.render(write_still=True)
+    # hotspot coordinates for the web player
+    pts = {
+        'viewport': (math.cos(math.radians(-112)) * (S.R_CH + 0.14), math.sin(math.radians(-112)) * (S.R_CH + 0.14), S.H0 + 0.17),
+        'gate': (S.R_CH + 0.145, -0.18, S.H0 + 0.15),
+        'gate_led': (S.R_CH + 0.145, -0.06, S.H0 + 0.48),
+        'cryo': (S.R_CH + 0.40, -0.135, S.H0 + 0.15),
+        'cryo_disp': (S.R_CH + 0.195 + 0.674, 0, S.H0 + 0.105),
+        'ion_gauge': (math.cos(math.radians(-60)) * (S.R_CH + 0.16), math.sin(math.radians(-60)) * (S.R_CH + 0.16), S.H0 + 0.24),
+        'leak_port': (math.cos(math.radians(-150)) * (S.R_CH + 0.125), math.sin(math.radians(-150)) * (S.R_CH + 0.125), S.H0 + 0.08),
+        'lid_oring': (0, -(S.R_CH + 0.012), S.H0 + S.HB),
+        'lid_seam': (0.06, -(S.R_CH + 0.06), S.H0 + S.HB),
+        'spray_gun': (-0.02, -0.73, S.H0 + S.HB + 0.12),
+        'cathode': (0, -0.29, S.H0 + S.HB + 0.18),
+        'ld_screen': (-0.93, -1.16, 0.52),
+    }
+    with open(f'{OUT}/{name}.json', 'w') as f:
+        json.dump(S.project(cam, pts), f, indent=1)
+
+if __name__ == '__main__':
+    name = sys.argv[1]
+    res = tuple(int(x) for x in sys.argv[2].split('x')) if len(sys.argv) > 2 else (1600, 900)
+    smp = int(sys.argv[3]) if len(sys.argv) > 3 else 128
+    run(name, res, smp)
