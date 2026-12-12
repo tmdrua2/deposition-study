@@ -858,6 +858,15 @@
 - 새 렌더 5컷(`ll_closed`, `ll_disp`, `ll_lid`, `ll_lid_clean`, `ll_disp_ok`): scene.py `ll` 상태(반송 모듈 앞 로드락 몸체·뚜껑·오링·게이지 표시창·벤트 밸브·거친 배기 배관), render.py `ll_disp`, `ll_g`.
 - 표지 "반송 · 장비 공통" 칸 카드 2장. [검증 필요] 상승률 기준, 그리스 사용, 시간 한계는 예시.
 
+## 2026-12-12 정비 시뮬레이션 13편: 크라이오 펌프 온도가 오를 때 (브랜치 `sim-13-pvd-cryo`)
+- 새 편: `guide/sim-pvd-cryo.html` + `js/guide/sim-pvd-cryo-data.js` (9단계)
+  - 줄거리: 2단 13 → 19 K → 재생 → 상승률 시험 28 µm/분 실패 → 다시 퍼지해도 그대로(누설) → 헬륨으로 릴리프 밸브 둘레 확인 → 분해하니 시트·오링에 부스러기 → 세정·오링 교체 → 재생 다시, 4 µm/분 통과, 2단 12 K
+  - 그래프: tempTrend, ror(이번 시험과 기준 기울기), rorAfter
+- 렌더: `scene.py` 크라이오 몸통 위 릴리프 밸브에 `relief` 상태(open_dirty | open_clean) 추가 — 떼어 낸 시트, 와이퍼 위 뚜껑·몸체·오링, 부스러기
+  - `render.py`: cr_hot, cr_ror, cr_relief, cr_relief_ok, cr_ror_ok, cr_ok. 냉동기 화면 글자를 `cryo_lines`로 통째로 바꿀 수 있게 함
+- 허브: PVD 칸 여섯 번째 카드. 모든 편 목록에 13편, `sim-extra.js`·`pages.js` 항목 추가
+- 확인 필요: 2단 온도 기준, 상승률 기준, 오링 그리스는 [검증 필요]
+
 ## 2026-12-12 정비 시뮬레이션 12편: 전구체 잔량 알람이 뜰 때 (브랜치 `sim-12-ald-canister`)
 - 새 편: `guide/sim-ald-canister.html` + `js/guide/sim-ald-canister-data.js` (9단계, TEMAHf 용기 교체)
   - 줄거리: 잔량 8 % LOW 알람 → 기록 확인 → 안전 준비·용기 식히기 → 사이클 퍼지 → VCR 분리·마개·잠금 꼬리표 → 새 용기 → 헬륨 누설 1차 실패(재사용 개스킷) → 개스킷 교체 후 통과 → 가열·안정화 → 회복 확인

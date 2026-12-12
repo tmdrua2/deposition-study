@@ -85,6 +85,12 @@ SHOTS = {
     'sv_close':     dict(st={'sv': 'fault', 'cda': 0.55}, cam=((-0.33, -1.12, 1.26), (-0.72, -0.34, 1.12), 36, 9.0)),
     'sv_close_ok':  dict(st={'sv': 'ok', 'cda': 0.55}, cam=((-0.33, -1.12, 1.26), (-0.72, -0.34, 1.12), 36, 9.0)),
     # ---- 10편: 로드락 펌프 다운이 느릴 때 ----
+    'cr_hot':       dict(st={'cryo_disp': ('78 K', '19 K', True)}, cam=((1.85, -0.70, 1.22), (1.10, 0.0, 1.07), 55, 5.0)),
+    'cr_ror':       dict(st={'regen': True, 'gate_closed': True}, cryo_lines=[('ROR  FAIL', 72, (255, 190, 60), True), ('28 um/min', 72, (255, 190, 60), True)], cam=((1.85, -0.70, 1.22), (1.10, 0.0, 1.07), 55, 5.0)),
+    'cr_relief':    dict(st={'gate_closed': True, 'relief': 'open_dirty'}, cam=((0.74, -0.38, 1.55), (0.80, 0.0, 1.245), 50, 6.0)),
+    'cr_relief_ok': dict(st={'gate_closed': True, 'relief': 'open_clean'}, cam=((0.74, -0.38, 1.55), (0.80, 0.0, 1.245), 50, 6.0)),
+    'cr_ror_ok':    dict(st={'regen': True, 'gate_closed': True}, cryo_lines=[('ROR  PASS', 72, (120, 255, 170), True), ('4 um/min', 72, (120, 255, 170), True)], cam=((1.85, -0.70, 1.22), (1.10, 0.0, 1.07), 55, 5.0)),
+    'cr_ok':        dict(st={'cryo_disp': ('62 K', '12 K', False)}, cam=((1.85, -0.70, 1.22), (1.10, 0.0, 1.07), 55, 5.0)),
     'can_low':      dict(st={'ald': True}, room={'psu': 'ald'}, can_disp=('75.0', '75', '8'), cam=((-1.36, -1.30, 0.82), (-1.55, 0.0, 0.48), 38, 5.0)),
     'can_capped':   dict(st={'ald': True}, room={'psu': 'ald', 'can': 'capped'}, can_disp=('31.0', '75', '8'), cam=((-1.47, -0.62, 0.76), (-1.60, 0.27, 0.53), 36, 5.6)),
     'can_new':      dict(st={'ald': True}, room={'psu': 'ald', 'can': 'new'}, can_disp=('74.8', '75', '98'), cam=((-1.47, -0.62, 0.76), (-1.60, 0.27, 0.53), 36, 5.6)),
@@ -114,9 +120,10 @@ def run(name, res=(1600, 900), samples=128):
     s.view_settings.exposure = cfg.get('exposure', s.view_settings.exposure)
     S.make_materials()
     a, b, warn = st.get('cryo_disp', ('65 K', '14 K', False))
-    screen_tex('/tmp/cryo_disp.png', 640, 260, [
+    lines = cfg.get('cryo_lines') or [
         (('MODE ' if a == 'REGEN' else '1ST  ') + a, 72, (120, 255, 170), True),
-        ('2ND  ' + b, 72, (255, 190, 60) if warn else (120, 255, 170), True)], bg=(6, 10, 9))
+        ('2ND  ' + b, 72, (255, 190, 60) if warn else (120, 255, 170), True)]
+    screen_tex('/tmp/cryo_disp.png', 640, 260, lines, bg=(6, 10, 9))
     S.mat_image('screen_cryo', '/tmp/cryo_disp.png', estr=1.6)
     val, bar, hot = cfg.get('ld', ('1.0E-10', 0.05, False))
     screen_tex('/tmp/ld.png', 900, 540, [
@@ -249,6 +256,9 @@ def run(name, res=(1600, 900), samples=128):
         'ald_jacket': (-0.30, 0.0, S.H0 + S.HB + 0.30),
         'canister': (-1.60, 0.285, 0.30),
         'can_disp': (-1.40, 0.0145, 0.78),
+        'cr_seat': (S.R_CH + 0.195 + 0.24, 0, S.H0 + 0.15 + 0.152),
+        'cr_parts': (S.R_CH + 0.195 + 0.165, -0.01, S.H0 + 0.15 + 0.145),
+        'cr_relief': (S.R_CH + 0.195 + 0.24, -0.02, S.H0 + 0.15 + 0.19),
         'can_vcr': (-1.60 - 0.045, 0.285 - 0.03, 0.51),
         'can_lcap': (-1.60 - 0.09, 0.285 - 0.07, 0.596),
         'can_valves': (-1.60, 0.285, 0.548),

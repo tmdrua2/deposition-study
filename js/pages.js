@@ -55,6 +55,8 @@ const PAGES = [
     keywords: "시뮬레이션 simulation 냉각수 cooling water pcw 유량 flow 알람 alarm 유량 스위치 flow switch 유량계 로터미터 rotameter 스트레이너 strainer 거름망 막힘 녹 scale 칠러 chiller 마그네트론 magnetron 타깃 target 볼 밸브 ball valve loto" },
   { section: "guide", title: "정비 시뮬레이션: 전구체 잔량 알람이 뜰 때 (ALD)", path: "guide/sim-ald-canister.html",
     keywords: "시뮬레이션 simulation ald 전구체 precursor 원료 source 용기 canister ampoule 앰플 잔량 level low 알람 교체 replacement temahf 하프늄 vcr 개스킷 gasket 이음 fitting 사이클 퍼지 cycle purge 헬륨 누설 leak test msds 보호구 히터 heater 증기압" },
+  { section: "guide", title: "정비 시뮬레이션: 크라이오 펌프 온도가 오를 때 (PVD)", path: "guide/sim-pvd-cryo.html",
+    keywords: "시뮬레이션 simulation pvd 크라이오 cryo cryopump 펌프 2단 온도 2nd stage 포화 saturation 재생 regeneration regen 상승률 rate of rise ror 릴리프 밸브 relief valve 오링 o-ring 누설 leak 베이스 압력 base pressure 압축기 compressor 헬륨" },
   { section: "guide", title: "PM 체크리스트", path: "guide/pm.html",
     keywords: "pm preventive maintenance 예방정비 체크리스트 checklist loto 안전 정비" },
   { section: "guide", title: "서비스 리포트 작성기", path: "guide/report.html",

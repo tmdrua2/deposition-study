@@ -794,8 +794,33 @@ def build_tool(state):
             cyl(f'he_fit_{i}', 0.016, 0.04, (cx0 + 0.60, yy, gz - 0.105), mat='brass', verts=6)
             pipe(f'he_line_{i}', [(cx0 + 0.60, yy, gz - 0.12), (cx0 + 0.62, yy, gz - 0.35), (cx0 + 0.55, yy + 0.25, 0.25), (cx0 + 0.30, yy + 0.7, 0.03)], 0.016, 'braid')
         # regen purge / relief valve on body
-        cyl('cp_relief', 0.018, 0.05, (cx0 + 0.24, 0, gz + 0.155), mat='steel', verts=24)
-        cyl('cp_relief_cap', 0.022, 0.02, (cx0 + 0.24, 0, gz + 0.19), mat='orange_ring' if regen else 'panel_grey', verts=24)
+        # 13편: relief = None | 'open_dirty' | 'open_clean' (릴리프 밸브를 떼어 낸 상태)
+        relief = state.get('relief')
+        if not relief:
+            cyl('cp_relief', 0.018, 0.05, (cx0 + 0.24, 0, gz + 0.155), mat='steel', verts=24)
+            cyl('cp_relief_cap', 0.022, 0.02, (cx0 + 0.24, 0, gz + 0.19), mat='orange_ring' if regen else 'panel_grey', verts=24)
+        else:
+            if 'debris' not in MATS:
+                mat_plain('debris', (0.62, 0.60, 0.55), rough=0.6)
+            rx_ = cx0 + 0.24
+            # 남은 밸브 자리(시트): 짧은 관 + 안쪽 구멍
+            cyl('cp_relief_seat', 0.018, 0.022, (rx_, 0, gz + 0.141), mat='steel', verts=32, bevel=0.0015)
+            cyl('cp_relief_hole', 0.0105, 0.002, (rx_, 0, gz + 0.1515), mat='black_rubber', verts=32)
+            # 떼어 낸 부품: 몸통 위 무진 와이퍼에 놓음
+            wx_ = cx0 + 0.165
+            box('cp_wipe', (0.075, 0.06, 0.0015), (wx_, 0, gz + 0.1358), 'label', bevel=0.0004)
+            cyl('cp_rel_cap_off', 0.022, 0.02, (wx_ - 0.02, -0.012, gz + 0.147), mat='orange_ring', verts=24)
+            cyl('cp_rel_body_off', 0.018, 0.03, (wx_ + 0.022, 0.012, gz + 0.152), mat='steel', verts=24)
+            torus('cp_rel_oring', 0.012, 0.0018, (wx_ + 0.012, -0.018, gz + 0.1385), mat='oring')
+            if relief == 'open_dirty':
+                import random
+                rnd = random.Random(13)
+                for i in range(9):
+                    a = rnd.uniform(0, 6.283); rr = rnd.uniform(0.0115, 0.016)
+                    sphere(f'cp_deb_{i}', rnd.uniform(0.0008, 0.0016), (rx_ + rr * math.cos(a), rr * math.sin(a), gz + 0.152), 'debris')
+                for i in range(4):
+                    a = rnd.uniform(0, 6.283)
+                    sphere(f'cp_deb_o{i}', rnd.uniform(0.0007, 0.0012), (wx_ + 0.012 + 0.012 * math.cos(a), -0.018 + 0.012 * math.sin(a), gz + 0.1405), 'debris')
         # support bracket
         box('cp_bracket', (0.30, 0.20, 0.03), (cx0 + 0.25, 0, gz - 0.21), 'alu', bevel=0.004)
         box('cp_leg', (0.04, 0.04, gz - 0.21 - 0.875), (cx0 + 0.25, 0, (gz - 0.21 + 0.89) / 2), 'alu', bevel=0.003)
