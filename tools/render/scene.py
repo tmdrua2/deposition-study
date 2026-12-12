@@ -325,6 +325,14 @@ def gs_point(name):
     return {'old': (mx - 0.005, my + 0.002, base + 0.003), 'fray': (mx - 0.046, my + 0.002, base + 0.003), 'lug': (mx + 0.072, my + 0.004, base + 0.004),
             'new': (mx - 0.005, my - 0.060, base + 0.003), 'burn': (mx - 0.040, my + 0.002, base + 0.003)}[name]
 
+OZ_POS = (0.40, -0.40)
+
+def oz_point(name):
+    # 30편 오존 발생기 냉각수 스트레이너 망 장면의 표시 점
+    mx, my = OZ_POS; base = 0.89 + 0.0012
+    return {'screen': (mx - 0.010, my + 0.004, base + 0.022), 'scale': (mx - 0.030, my + 0.002, base + 0.024), 'cap': (mx + 0.060, my + 0.010, base + 0.030),
+            'new': (mx - 0.010, my - 0.066, base + 0.022), 'gasket': (mx + 0.062, my - 0.050, base + 0.003)}[name]
+
 GV_PLATE = (0.41, -0.405, 0.89 + 0.0012 + 0.008)
 
 def gv_point(name):
@@ -1221,6 +1229,49 @@ def build_tool(state):
             box('mf_ytag', (0.040, 0.0012, 0.020), (mx + 0.005, my - 0.0156, base + 0.022 + 0.018), 'yellow', bevel=0.0003)
         else:
             gasket('mf_gk_new', mx - 0.016, my - 0.058, False)
+    ozs = state.get('oz')   # 30편: None | 'bad' | 'new' — 오존 발생기 냉각수 Y 스트레이너에서 뺀 망과 뚜껑을 검은 매트 위에 놓음
+    if ozs:
+        MATS.setdefault('oz_scale', mat_plain('oz_scale', (0.050, 0.022, 0.008), metal=0.0, rough=0.95))
+        MATS.setdefault('oz_mesh_old', mat_plain('oz_mesh_old', (0.30, 0.22, 0.16), metal=0.5, rough=0.75))
+        MATS.setdefault('oz_scale2', mat_plain('oz_scale2', (0.028, 0.018, 0.010), metal=0.0, rough=0.95))
+        MATS.setdefault('oz_cu', mat_plain('oz_cu', (0.80, 0.45, 0.26), metal=1, rough=0.35))
+        mx, my = OZ_POS; base = 0.89 + 0.0012
+        box('oz_mat', (0.20, 0.16, 0.0010), (mx + 0.005, my - 0.032, base + 0.0005), 'black_rubber', bevel=0.0003, rot=(0, 0, math.radians(-4)))
+        def screen(tag, yy, dirty):
+            r = 0.0105; L = 0.070; zc = base + 0.0010 + r
+            R = (0, PI / 2, 0)
+            m = 'oz_mesh_old' if dirty else 'steel'
+            nr = 44   # 가는 고리를 촘촘히 쌓아 철망처럼 보이게 함
+            for i in range(nr):
+                x = mx - 0.010 - L / 2 + 0.003 + i * (L - 0.006) / (nr - 1)
+                torus(f'oz_{tag}_r{i}', r, 0.00034, (x, yy, zc), rot=R, mat=m)
+            for k in range(12):   # 세로 살
+                a = k * 2 * PI / 12
+                pipe(f'oz_{tag}_s{k}', [(mx - 0.010 - L / 2, yy + r * math.cos(a), zc + r * math.sin(a)), (mx - 0.010 + L / 2, yy + r * math.cos(a), zc + r * math.sin(a))], 0.00040, m, res=2)
+            tube(f'oz_{tag}_end1', r + 0.0012, r - 0.0012, 0.004, (mx - 0.010 - L / 2, yy, zc), R, mat='steel', verts=48, bevel=0.0004)
+            tube(f'oz_{tag}_end2', r + 0.0012, r - 0.0012, 0.004, (mx - 0.010 + L / 2, yy, zc), R, mat='steel', verts=48, bevel=0.0004)
+            if dirty:
+                import random
+                rnd = random.Random(30)
+                cyl(f'oz_{tag}_core', r - 0.0006, L - 0.010, (mx - 0.010, yy, zc), R, mat='oz_scale2', verts=48, bevel=0.0005)   # 안쪽까지 앙금으로 막힘
+                for k in range(420):   # 망 겉면을 덮은 녹 앙금 조각
+                    a = rnd.uniform(-0.4, PI + 0.4); x = mx - 0.010 + rnd.uniform(-L / 2 + 0.005, L / 2 - 0.005)
+                    if x > mx + 0.012 and rnd.random() < 0.55:
+                        continue
+                    rr = r + rnd.uniform(-0.0002, 0.0004)
+                    sphere(f'oz_{tag}_sc{k}', rnd.uniform(0.0005, 0.0011), (x, yy + rr * math.cos(a), zc + rr * math.sin(a)), 'oz_scale' if k % 3 else 'oz_scale2')
+        screen('old', my + 0.004, True)
+        # 스트레이너 뚜껑(육각 머리와 나사)
+        cx, cy = mx + 0.060, my + 0.010
+        cyl('oz_cap_hex', 0.012, 0.010, (cx, cy, base + 0.006), mat='steel', verts=6, bevel=0.0006)
+        cyl('oz_cap_thr', 0.0085, 0.012, (cx, cy, base + 0.017), mat='steel_dull', verts=48, bevel=0.0004)
+        for k in range(6):
+            torus(f'oz_cap_th{k}', 0.0085, 0.00045, (cx, cy, base + 0.0125 + k * 0.0017), mat='steel_dull')
+        if ozs == 'bad':
+            box('oz_ytag', (0.022, 0.014, 0.0012), (mx + 0.030, my + 0.042, base + 0.0012), 'yellow', bevel=0.0003, rot=(0, 0, math.radians(8)))
+        else:
+            screen('new', my - 0.066, False)
+            torus('oz_gasket', 0.0095, 0.0014, (mx + 0.062, my - 0.050, base + 0.0015), mat='oz_cu')
     gss = state.get('gs')   # 29편: None | 'bad' | 'new' — 히터 아래에서 떼어 낸 구리 편조 접지 스트랩을 검은 매트 위에 놓음
     if gss:
         MATS.setdefault('gs_cu', mat_plain('gs_cu', (0.80, 0.42, 0.24), metal=1, rough=0.38))
