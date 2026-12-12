@@ -91,6 +91,8 @@ const PAGES = [
     keywords: "시뮬레이션 simulation pecvd 접지 스트랩 ground strap 편조 braid 구리 copper 히터 heater susceptor 반사 전력 reflected power rf 불안정 unstable 정합기 match 깜빡임 flicker 접지 저항 ground resistance 두께 편차 uniformity" },
   { section: "guide", title: "정비 시뮬레이션: 오존 농도가 떨어져 성장이 줄 때 (ALD)", path: "guide/sim-ald-ozone.html",
     keywords: "시뮬레이션 simulation ald 오존 ozone o3 오존 발생기 ozone generator 농도 concentration 냉각수 cooling water pcw 유량 flow 스트레이너 strainer y strainer 망 screen 녹 rust 앙금 scale 사이클당 성장 gpc al2o3 tma 가스켓 gasket" },
+  { section: "guide", title: "정비 시뮬레이션: 디개스 램프가 나가 막 저항이 오를 때 (PVD)", path: "guide/sim-pvd-degas.html",
+    keywords: "시뮬레이션 simulation pvd 디개스 degas 램프 lamp 할로겐 halogen 필라멘트 filament 석영관 quartz 웨이퍼 온도 wafer temperature 수분 moisture outgassing 면저항 sheet resistance rs 압력 튐 pressure spike 퓨즈 fuse" },
   { section: "guide", title: "PM 체크리스트", path: "guide/pm.html",
     keywords: "pm preventive maintenance 예방정비 체크리스트 checklist loto 안전 정비" },
   { section: "guide", title: "서비스 리포트 작성기", path: "guide/report.html",

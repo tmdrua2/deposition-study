@@ -24,6 +24,7 @@ SCEN={
     'pecvd-pressure': ['pe_overview','tv_disp','tv_dirty','tv_clean','tv_disp_ok','pe_hero'],
     'pecvd-heater': ['pe_overview','ht_disp','ht_bad','ht_fixed','ht_disp_ok','pe_hero'],
     'pecvd-rfconn': ['pe_overview','rc_disp','rc_bad','rc_ok','rc_disp_ok','pe_hero'],
+    'degas': ['overview','dg_disp','dg_bad','dg_new','dg_disp_ok','hero'],
     'ald-ozone': ['ald_overview','oz_disp','oz_bad','oz_new','oz_disp_ok'],
     'pecvd-gndstrap': ['pe_overview','gs_disp','gs_bad','gs_new','gs_disp_ok','pe_hero'],
     'vent': ['overview','vd_disp','vd_bad','vd_new','vd_disp_ok','hero'],
