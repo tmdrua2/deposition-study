@@ -349,6 +349,14 @@ def vc_point(name):
     return {'cap': (mx - 0.024, my + 0.004, base + 0.020), 'shaft': (mx + 0.010, my + 0.004, base + 0.016), 'crack': (mx + 0.052, my + 0.006, base + 0.012),
             'old': (mx + 0.046, my + 0.006, base + 0.012), 'new': (mx + 0.016, my - 0.058, base + 0.012), 'screw': (mx + 0.040, my + 0.006, base + 0.0175)}[name]
 
+GP_POS = (0.40, -0.40)
+
+def gp_point(name):
+    # 33편 퍼지 N2 정제기 카트리지 장면의 표시 점
+    mx, my = GP_POS; base = 0.89 + 0.0012
+    return {'old': (mx - 0.030, my + 0.004, base + 0.026), 'ind': (mx - 0.008, my + 0.004 - 0.0151 * 0.755, base + 0.0150 + 0.0151 * 0.656), 'vcr': (mx + 0.052, my + 0.004, base + 0.016),
+            'new': (mx - 0.020, my - 0.062, base + 0.026), 'gasket': (mx + 0.070, my - 0.070, base + 0.003)}[name]
+
 GV_PLATE = (0.41, -0.405, 0.89 + 0.0012 + 0.008)
 
 def gv_point(name):
@@ -1245,6 +1253,39 @@ def build_tool(state):
             box('mf_ytag', (0.040, 0.0012, 0.020), (mx + 0.005, my - 0.0156, base + 0.022 + 0.018), 'yellow', bevel=0.0003)
         else:
             gasket('mf_gk_new', mx - 0.016, my - 0.058, False)
+    gps = state.get('gp')   # 33편: None | 'bad' | 'new' — 퍼지 N2 줄에서 뺀 정제기 카트리지를 검은 매트 위에 놓음
+    if gps:
+        MATS.setdefault('gp_lbl', mat_plain('gp_lbl', (0.90, 0.90, 0.88), rough=0.7))
+        MATS.setdefault('gp_ind_old', mat_plain('gp_ind_old', (0.16, 0.07, 0.02), rough=0.35, coat=0.6))
+        MATS.setdefault('gp_ind_new', mat_plain('gp_ind_new', (0.85, 0.78, 0.30), rough=0.30, coat=0.6))
+        MATS.setdefault('gp_lbl_old', mat_plain('gp_lbl_old', (0.62, 0.58, 0.48), rough=0.8))
+        MATS.setdefault('gp_band', mat_plain('gp_band', (0.05, 0.20, 0.45), rough=0.6))
+        mx, my = GP_POS; base = 0.89 + 0.0012; R = (0, PI / 2, 0)
+        box('gp_mat', (0.20, 0.16, 0.0010), (mx + 0.005, my - 0.030, base + 0.0005), 'black_rubber', bevel=0.0003, rot=(0, 0, math.radians(-4)))
+        def cart(tag, cx, yy, old):
+            r = 0.0140; L = 0.070; zc = base + 0.0010 + r
+            cyl(f'gp_{tag}_body', r, L, (cx, yy, zc), R, mat='steel' if not old else 'steel_dull', verts=64, bevel=0.0012)
+            tube(f'gp_{tag}_lbl', r + 0.0002, r - 0.0010, 0.034, (cx - 0.006, yy, zc), R, mat='gp_lbl_old' if old else 'gp_lbl', verts=64, bevel=0)
+            tube(f'gp_{tag}_band', r + 0.0003, r - 0.0010, 0.004, (cx - 0.019, yy, zc), R, mat='gp_band', verts=64, bevel=0)
+            # 수명 표시창: 라벨 가운데 앞쪽(카메라 쪽)
+            ca, sa = math.cos(math.radians(49)), math.sin(math.radians(49))
+            cyl(f'gp_{tag}_ind', 0.0060, 0.0016, (cx + 0.002, yy - (r + 0.0003) * sa, zc + (r + 0.0003) * ca), (math.radians(49), 0, 0), mat='gp_ind_old' if old else 'gp_ind_new', verts=48, bevel=0.0004)
+            tube(f'gp_{tag}_indr', 0.0070, 0.0060, 0.0018, (cx + 0.002, yy - (r + 0.0002) * sa, zc + (r + 0.0002) * ca), (math.radians(49), 0, 0), mat='steel', verts=48, bevel=0.0002)
+            for side in (-1, 1):   # 끝 원뿔, 관, VCR 너트
+                x = cx + side * (L / 2)
+                cyl(f'gp_{tag}_cone{side}', r * 0.85, 0.006, (x + side * 0.003, yy, zc), R, mat='steel', verts=48, bevel=0.0006, r2=0.0035) if side > 0 else cyl(f'gp_{tag}_cone{side}', 0.0035, 0.006, (x + side * 0.003, yy, zc), R, mat='steel', verts=48, bevel=0.0006, r2=r * 0.85)
+                cyl(f'gp_{tag}_tub{side}', 0.0032, 0.010, (x + side * 0.011, yy, zc), R, mat='steel', verts=32, bevel=0.0002)
+                cyl(f'gp_{tag}_nut{side}', 0.0068, 0.0080, (x + side * 0.019, yy, zc), R, mat='steel' if not old else 'steel_dull', verts=6, bevel=0.0006)
+                cyl(f'gp_{tag}_cap{side}', 0.0052, 0.0020, (x + side * 0.024, yy, zc), R, mat='red_cap' if 'red_cap' in MATS else 'yellow', verts=32, bevel=0.0004) if not old else None
+        if 'red_cap' not in MATS:
+            MATS.setdefault('red_cap', mat_plain('red_cap', (0.55, 0.04, 0.03), rough=0.5))
+        cart('old', mx - 0.010, my + 0.004, True)
+        if gps == 'bad':
+            box('gp_ytag', (0.022, 0.014, 0.0012), (mx + 0.020, my + 0.040, base + 0.0012), 'yellow', bevel=0.0003, rot=(0, 0, math.radians(8)))
+        else:
+            cart('new', mx - 0.010, my - 0.062, False)
+            for k in range(2):   # 새 VCR 가스켓
+                tube(f'gp_gk{k}', 0.0048, 0.0026, 0.0012, (mx + 0.066 + k * 0.012, my - 0.072, base + 0.0008), mat='steel', verts=48, bevel=0.0002)
     vcs = state.get('vc')   # 32편: None | 'bad' | 'new' — 정합기에서 뺀 진공 가변 커패시터와 모터 축 커플링을 검은 매트 위에 놓음
     if vcs:
         MATS.setdefault('vc_cu', mat_plain('vc_cu', (0.80, 0.45, 0.28), metal=1, rough=0.32))

@@ -95,6 +95,8 @@ const PAGES = [
     keywords: "시뮬레이션 simulation pvd 디개스 degas 램프 lamp 할로겐 halogen 필라멘트 filament 석영관 quartz 웨이퍼 온도 wafer temperature 수분 moisture outgassing 면저항 sheet resistance rs 압력 튐 pressure spike 퓨즈 fuse" },
   { section: "guide", title: "정비 시뮬레이션: 정합기 커플링이 헛돌아 튜닝이 안 될 때 (PECVD)", path: "guide/sim-pecvd-tunecap.html",
     keywords: "시뮬레이션 simulation pecvd 정합기 match matcher 튜닝 tune 로드 load 진공 가변 커패시터 vacuum variable capacitor 커플링 coupling 모터 motor 고정 나사 set screw 반사 전력 reflected power 정합 실패 match fail 위치 position" },
+  { section: "guide", title: "정비 시뮬레이션: 퍼지 N₂ 정제기 수명이 다해 막이 무를 때 (ALD)", path: "guide/sim-ald-purifier.html",
+    keywords: "시뮬레이션 simulation ald 정제기 purifier getter 게터 퍼지 purge n2 질소 nitrogen 수분 moisture 산소 oxygen 불순물 impurity 식각 속도 wet etch rate wer 굴절률 refractive index 막질 film quality vcr 가스켓 gasket 누설 leak" },
   { section: "guide", title: "PM 체크리스트", path: "guide/pm.html",
     keywords: "pm preventive maintenance 예방정비 체크리스트 checklist loto 안전 정비" },
   { section: "guide", title: "서비스 리포트 작성기", path: "guide/report.html",
