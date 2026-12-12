@@ -45,6 +45,16 @@ SHOTS = {
     'dechuck_ok': dict(st={'lid_open': -72, 'wafer': 'lifted'}, cam=((-0.33, -0.17, 1.17), (0.0, 0.03, 1.085), 34, 5.6), exposure=-1.7),
     'dechuck_esc': dict(st={'lid_open': -72, 'wafer': 'empty'}, cam=((-0.20, -0.36, 1.30), (0.0, 0.03, 1.08), 34, 5.6), exposure=-1.7),
     'dechuck_esc_clean': dict(st={'lid_open': -72, 'wafer': 'clean'}, cam=((-0.20, -0.36, 1.30), (0.0, 0.03, 1.08), 34, 5.6), exposure=-1.7),
+    # ---- 5편: PECVD 증착 속도 저하 ----
+    'pe_overview': dict(st={'pecvd': True}, cam=((0.55, -3.0, 1.50), (-0.05, 0.0, 1.20), 38, 8.0)),
+    'pe_hero':     dict(st={'pecvd': True, 'plasma': True}, cam=((0.55, -3.0, 1.50), (-0.05, 0.0, 1.20), 38, 5.6)),
+    'pe_match':    dict(st={'pecvd': True, 'match_limit': True}, cam=((0.42, -0.95, 1.72), (0.0, 0.0, 1.50), 42, 4.5)),
+    'pe_rf':       dict(st={'pecvd': True, 'plasma': True}, room={'psu': 'rf'}, rf_disp=('1000', '85', '62', '18'),
+                        cam=((-1.66, -1.22, 1.27), (-1.53, -0.37, 1.09), 38, 4.0)),
+    'pe_rf_ok':    dict(st={'pecvd': True, 'plasma': True}, room={'psu': 'rf'}, rf_disp=('1000', '4', '47', '35'),
+                        cam=((-1.66, -1.22, 1.27), (-1.53, -0.37, 1.09), 38, 4.0)),
+    'pe_sh_dirty': dict(st={'pecvd': True, 'lid_open': -72, 'sh_dirty': True}, cam=((0.12, -0.72, 1.52), (0.0, 0.30, 1.74), 38, 5.6)),
+    'pe_sh_clean': dict(st={'pecvd': True, 'lid_open': -72}, cam=((0.12, -0.72, 1.52), (0.0, 0.30, 1.74), 38, 5.6)),
     'regen':     dict(st={'regen': True, 'gate_closed': True, 'cryo_disp': ('REGEN', '142 K', False)}, cam=((1.85, -0.70, 1.22), (1.10, 0.0, 1.07), 55, 5.0)),
 }
 
@@ -67,7 +77,16 @@ def run(name, res=(1600, 900), samples=128):
     S.mat_image('screen_ld', '/tmp/ld.png', estr=1.4)
     pv = cfg.get('psu_disp', ('12.0', '486', '24.7', '0'))
     hotp = int(pv[3].replace(',', '')) > 100
-    screen_tex('/tmp/psu.png', 900, 450, [
+    if cfg.get('rf_disp'):
+        # 5편: RF 발생기 화면 (정방향/반사 전력, 정합기 위치)
+        fw, rf, c1, c2 = cfg['rf_disp']; hot = int(rf) > 30
+        screen_tex('/tmp/psu.png', 900, 450, [
+            ('RF 13.56 MHz  OUTPUT ON', 36, (170, 200, 190), False),
+            (f'FWD {fw} W', 84, (120, 255, 170), True),
+            (f'REF {rf} W', 84, (255, 180, 60) if hot else (120, 255, 170), True),
+            (f'MATCH  C1 {c1}%  C2 {c2}%', 44, (170, 200, 190), False)], bg=(6, 10, 9))
+    else:
+      screen_tex('/tmp/psu.png', 900, 450, [
         ('DC SPUTTER  OUTPUT ON', 36, (170, 200, 190), False),
         (f'{pv[0]} kW   {pv[1]} V', 92, (120, 255, 170), True),
         (f'{pv[2]} A', 60, (120, 255, 170), True),
@@ -110,6 +129,13 @@ def run(name, res=(1600, 900), samples=128):
         'wafer_front': (0, -0.14, S.H0 + 0.126),
         'lift_pin': (0.08 * math.cos(math.radians(210)), 0.08 * math.sin(math.radians(210)), S.H0 + 0.128),
         'esc_surface': (0.06, -0.06, S.H0 + 0.126),
+        'rf_match': (0.0, -0.13, S.H0 + S.HB + 0.27),
+        'match_led': (-0.10, -0.131, S.H0 + S.HB + 0.215),
+        'rps': (-0.22, 0.094, S.H0 + S.HB + 0.27),
+        'throttle': (S.R_CH + 0.28, -0.19, S.H0 + 0.17),
+        'foreline': (S.R_CH + 0.495, 0, S.H0 - 0.25),
+        'sh_face': S.lid_point((0.0, -0.05, S.H0 + S.HB - 0.011), st.get('lid_open', 0)),
+        'sh_edge': S.lid_point((0.10, -0.19, S.H0 + S.HB - 0.011), st.get('lid_open', 0)),
         'shield_flake': (-(S.R_CH - 0.045) * 0.3, -(S.R_CH - 0.045) * 0.95, S.H0 + S.HB - 0.10),
     }
     with open(f'{OUT}/{name}.json', 'w') as f:
