@@ -23,14 +23,15 @@ SCEN={
     'ald-canister': ['can_low','can_capped','can_new','can_ok'],
     'pecvd-pressure': ['pe_overview','tv_disp','tv_dirty','tv_clean','tv_disp_ok','pe_hero'],
     'pecvd-heater': ['pe_overview','ht_disp','ht_bad','ht_fixed','ht_disp_ok','pe_hero'],
+    'ald-lineheater': ['ald_overview','lh_disp','lh_gap','lh_fixed','lh_disp_ok'],
   'slit': ['overview','sv_disp','sv_close','sv_close_ok','sv_disp_ok'],
   'ald-gpc': ['ald_overview','ald_valves','ald_disp','ald_canister','ald_valve_off','ald_valves_ok','ald_disp_ok'],
 }
 # 데이터 파일 이름이 sim-pvd-<편>-data.js 꼴이 아닌 편 (PECVD 편부터)
-FILE={'pecvd-rate': 'sim-pecvd-rate-data.js', 'ald-gpc': 'sim-ald-gpc-data.js', 'pecvd-particle': 'sim-pecvd-particle-data.js', 'ald-purge': 'sim-ald-purge-data.js', 'ald-canister': 'sim-ald-canister-data.js', 'pecvd-pressure': 'sim-pecvd-pressure-data.js', 'pecvd-heater': 'sim-pecvd-heater-data.js'}
+FILE={'pecvd-rate': 'sim-pecvd-rate-data.js', 'ald-gpc': 'sim-ald-gpc-data.js', 'pecvd-particle': 'sim-pecvd-particle-data.js', 'ald-purge': 'sim-ald-purge-data.js', 'ald-canister': 'sim-ald-canister-data.js', 'pecvd-pressure': 'sim-pecvd-pressure-data.js', 'pecvd-heater': 'sim-pecvd-heater-data.js', 'ald-lineheater': 'sim-ald-lineheater-data.js'}
 # 그림 폴더(7편 pp_ 장면도 pecvd 폴더): 재생기가 시나리오 id 앞부분(pvd, pecvd, ald)으로 폴더를 고르므로 pe_ 장면은 img/sim/pecvd, ald_ 장면은 img/sim/ald 로
 def dir_of(n):
-    d=f'{REPO}/img/sim/pecvd' if n.startswith(('pe_', 'pp_', 'tv_', 'ht_')) else f'{REPO}/img/sim/ald' if n.startswith(('ald_', 'ap_', 'can_')) else dst
+    d=f'{REPO}/img/sim/pecvd' if n.startswith(('pe_', 'pp_', 'tv_', 'ht_')) else f'{REPO}/img/sim/ald' if n.startswith(('ald_', 'ap_', 'can_', 'lh_')) else dst
     os.makedirs(d, exist_ok=True); return d
 names=sorted({n for v in SCEN.values() for n in v if os.path.exists(f'{OUT}/{n}.png')})
 pts={}
