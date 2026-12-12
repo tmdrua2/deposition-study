@@ -47,6 +47,8 @@ const PAGES = [
     keywords: "시뮬레이션 simulation pecvd 파티클 particle adder 이물 오염 flake 플레이크 막 벗겨짐 실드 shield 챔버 벽 rps 원격 플라즈마 remote plasma nf3 세정 clean 습식 세정 wet clean 점화 시즈닝 seasoning" },
   { section: "guide", title: "정비 시뮬레이션: 두께가 두꺼워지고 쏠릴 때 (ALD)", path: "guide/sim-ald-purge.html",
     keywords: "시뮬레이션 simulation ald 원자층 증착 사이클당 성장 gpc 두께 두꺼움 증가 쏠림 균일도 uniformity 퍼지 purge n2 질소 mfc 유량계 유량 flow 필터 filter 가스 박스 cvd 자기 제한 self-limiting" },
+  { section: "guide", title: "정비 시뮬레이션: 웨이퍼 반송이 멈출 때 (반송 공통)", path: "guide/sim-pvd-slit.html",
+    keywords: "시뮬레이션 simulation 반송 이송 transfer 로봇 robot 슬릿 밸브 slit valve 열림 시간 초과 timeout 알람 alarm 공압 cda 실린더 cylinder 위치 센서 sensor reed 리드 스위치 솔레노이드 loto tm 트랜스퍼 모듈" },
   { section: "guide", title: "PM 체크리스트", path: "guide/pm.html",
     keywords: "pm preventive maintenance 예방정비 체크리스트 checklist loto 안전 정비" },
   { section: "guide", title: "서비스 리포트 작성기", path: "guide/report.html",

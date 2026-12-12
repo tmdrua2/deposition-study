@@ -77,6 +77,13 @@ SHOTS = {
                          cam=((-1.66, -1.22, 1.27), (-1.53, -0.37, 1.09), 38, 4.0)),
     'ap_mfc_ok':    dict(st={'ald': True}, room={'psu': 'ald'}, mfc_disp=('499', '500', '1.02'),
                          cam=((-1.66, -1.22, 1.27), (-1.53, -0.37, 1.09), 38, 4.0)),
+    # ---- 9편: 슬릿 밸브 열림 시간 초과 ----
+    'sv_disp':      dict(st={'sv': 'fault'}, room={'psu': True}, sv_disp=('3.0', '2.0', 'OFF', 'ALARM'),
+                         cam=((-1.66, -1.22, 1.27), (-1.53, -0.37, 1.09), 38, 4.0)),
+    'sv_disp_ok':   dict(st={'sv': 'ok'}, room={'psu': True}, sv_disp=('0.9', '2.0', 'ON', 'READY'),
+                         cam=((-1.66, -1.22, 1.27), (-1.53, -0.37, 1.09), 38, 4.0)),
+    'sv_close':     dict(st={'sv': 'fault', 'cda': 0.55}, cam=((-0.33, -1.12, 1.26), (-0.72, -0.34, 1.12), 36, 9.0)),
+    'sv_close_ok':  dict(st={'sv': 'ok', 'cda': 0.55}, cam=((-0.33, -1.12, 1.26), (-0.72, -0.34, 1.12), 36, 9.0)),
     'regen':     dict(st={'regen': True, 'gate_closed': True, 'cryo_disp': ('REGEN', '142 K', False)}, cam=((1.85, -0.70, 1.22), (1.10, 0.0, 1.07), 55, 5.0)),
 }
 
@@ -99,7 +106,15 @@ def run(name, res=(1600, 900), samples=128):
     S.mat_image('screen_ld', '/tmp/ld.png', estr=1.4)
     pv = cfg.get('psu_disp', ('12.0', '486', '24.7', '0'))
     hotp = int(pv[3].replace(',', '')) > 100
-    if cfg.get('mfc_disp'):
+    if cfg.get('sv_disp'):
+        # 9편: 반송 모듈 제어기 화면 (슬릿 밸브 열림 시간, 열림 센서)
+        t, lim, sen, stt = cfg['sv_disp']; hot = float(t) > float(lim)
+        screen_tex('/tmp/psu.png', 900, 450, [
+            ('TM CTRL  PM1 SLIT VALVE', 34, (170, 200, 190), False),
+            (stt if stt != 'ALARM' else 'OPEN TIMEOUT', 76, (255, 180, 60) if hot else (120, 255, 170), True),
+            (f'OPEN {t} s  LIMIT {lim} s', 44, (170, 200, 190), False),
+            (f'OPEN SENSOR {sen}', 60, (255, 180, 60) if sen == 'OFF' else (120, 255, 170), True)], bg=(6, 10, 9))
+    elif cfg.get('mfc_disp'):
         # 8편: ALD 제어기의 퍼지 N2 유량계(MFC) 화면
         act, setp, gpc = cfg['mfc_disp']; hot = float(act) < float(setp) * 0.9
         screen_tex('/tmp/psu.png', 900, 450, [
@@ -194,6 +209,10 @@ def run(name, res=(1600, 900), samples=128):
         'ald_jacket': (-0.30, 0.0, S.H0 + S.HB + 0.30),
         'canister': (-1.60, 0.285, 0.30),
         'can_disp': (-1.40, 0.0145, 0.78),
+        'sv_cyl': (-(S.R_CH + 0.17), -0.317, S.H0 + 0.15),
+        'sv_sensor': (-(S.R_CH + 0.17) + 0.010, -0.326, S.H0 + (0.245 if st.get('sv') == 'ok' else 0.205)),
+        'sv_door': (-(S.R_CH + 0.17), -0.28, S.H0 + 0.24),
+        'cda_gauge': (-(S.R_CH + 0.40), -0.572, S.H0 + 0.22),
         'shield_flake': (-(S.R_CH - 0.045) * 0.3, -(S.R_CH - 0.045) * 0.95, S.H0 + S.HB - 0.10),
     }
     with open(f'{OUT}/{name}.json', 'w') as f:

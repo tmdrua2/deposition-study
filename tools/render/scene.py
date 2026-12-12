@@ -566,6 +566,36 @@ def build_tool(state):
     box('slit_neck', (0.14, 0.42, 0.11), (-(R_CH + 0.05), 0, H0 + 0.15), 'steel', bevel=0.006)
     box('slit_valve', (0.12, 0.56, 0.22), (-(R_CH + 0.17), 0, H0 + 0.15), 'steel_dull', bevel=0.008)
     cyl('slit_act', 0.04, 0.12, (-(R_CH + 0.17), 0, H0 - 0.02), mat='alu')
+    sv = state.get('sv')
+    if sv:
+        # 9편: 슬릿 밸브 문 구동 공압 실린더(앞면) + 위치 센서 2개 + CDA 조절기 압력계
+        sx_ = -(R_CH + 0.17); fy = -0.30
+        box('sv_cyl', (0.034, 0.034, 0.22), (sx_, fy, H0 + 0.15), 'alu', bevel=0.004)
+        box('sv_track', (0.006, 0.004, 0.20), (sx_ + 0.010, fy - 0.0185, H0 + 0.15), 'steel_dull', bevel=0.0008)
+        box('sv_cap_t', (0.04, 0.04, 0.02), (sx_, fy, H0 + 0.27), 'steel_dull', bevel=0.003)
+        box('sv_cap_b', (0.04, 0.04, 0.02), (sx_, fy, H0 + 0.03), 'steel_dull', bevel=0.003)
+        box('sv_bracket', (0.05, 0.03, 0.06), (sx_, fy + 0.03, H0 + 0.15), 'steel', bevel=0.003)
+        for k, (zz, tub) in enumerate(((H0 + 0.27, 'valve_blue'), (H0 + 0.03, 'black_rubber'))):
+            cyl(f'sv_fit_{k}', 0.007, 0.016, (sx_ - 0.024, fy, zz), axis_rot('X'), mat='steel', verts=6, bevel=0.0006)
+            pipe(f'sv_air_{k}', [(sx_ - 0.032, fy, zz), (sx_ - 0.07, fy - 0.01, zz + (0.02 if k == 0 else -0.03)), (sx_ - 0.10, fy + 0.15, H0 - 0.05)], 0.0028, tub)
+        open_z = H0 + 0.245 if sv == 'ok' else H0 + 0.205
+        for k, (zz, lit) in enumerate(((open_z, sv == 'ok'), (H0 + 0.055, False))):
+            box(f'sv_sensor_{k}', (0.008, 0.007, 0.026), (sx_ + 0.010, fy - 0.0225, zz), 'black_rubber', bevel=0.0012)
+            sphere(f'sv_led_{k}', 0.0022, (sx_ + 0.010, fy - 0.0262, zz + 0.009), 'led_red' if lit else 'led_off')
+            pipe(f'sv_wire_{k}', [(sx_ + 0.010, fy - 0.022, zz - 0.013), (sx_ + 0.03, fy - 0.03, zz - 0.04), (sx_ + 0.05, fy + 0.05, H0 - 0.05)], 0.0012, 'black_rubber')
+        box('sv_tag', (0.045, 0.002, 0.016), (sx_ - 0.004, fy - 0.0175, H0 + 0.105), 'label', bevel=0.0003)
+        # CDA 조절기와 압력계 (반송 모듈 앞벽)
+        gx, gy, gzz = -(R_CH + 0.40), -0.556, H0 + 0.22
+        box('cda_reg', (0.045, 0.04, 0.07), (gx, gy + 0.02, gzz - 0.06), 'panel_grey', bevel=0.004)
+        cyl('cda_knob', 0.016, 0.03, (gx, gy + 0.02, gzz - 0.11), mat='black_rubber', verts=24)
+        cyl('cda_gauge', 0.032, 0.018, (gx, gy - 0.005, gzz), axis_rot('Y'), mat='steel', verts=48, bevel=0.002)
+        cyl('cda_face', 0.028, 0.002, (gx, gy - 0.0145, gzz), axis_rot('Y'), mat='label', verts=48, bevel=0)
+        ang = math.radians(225 - 270 * state.get('cda', 0.55) / 1.0)
+        for t in range(11):
+            a = math.radians(225 - 27 * t)
+            box(f'cda_tick_{t}', (0.0012, 0.0006, 0.005), (gx + math.cos(a) * 0.023, gy - 0.016, gzz + math.sin(a) * 0.023), 'dark_struct', bevel=0, rot=(0, -(a - math.pi / 2), 0))
+        nd = box('cda_needle', (0.0016, 0.0008, 0.02), (gx + math.cos(ang) * 0.009, gy - 0.017, gzz + math.sin(ang) * 0.009), 'led_red', bevel=0, rot=(0, -(ang - math.pi / 2), 0))
+        pipe('cda_line', [(gx, gy + 0.02, gzz - 0.095), (gx + 0.02, gy + 0.03, gzz - 0.20), (gx + 0.15, gy + 0.2, H0 - 0.05)], 0.004, 'valve_blue')
     box('tm_wall', (0.6, 1.2, 0.55), (-(R_CH + 0.53), 0.05, H0 + 0.18), 'steel_dull', bevel=0.012)
     cyl('tm_lid', 0.42, 0.05, (-(R_CH + 0.53), 0.05, H0 + 0.48), mat='steel', bevel=0.005)
 
