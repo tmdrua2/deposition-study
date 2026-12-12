@@ -24,6 +24,7 @@ SCEN={
     'pecvd-pressure': ['pe_overview','tv_disp','tv_dirty','tv_clean','tv_disp_ok','pe_hero'],
     'pecvd-heater': ['pe_overview','ht_disp','ht_bad','ht_fixed','ht_disp_ok','pe_hero'],
     'pecvd-rfconn': ['pe_overview','rc_disp','rc_bad','rc_ok','rc_disp_ok','pe_hero'],
+    'iongauge': ['overview','ig_disp','ig_bad','ig_new','ig_disp_ok','hero'],
     'pecvd-liftpin': ['pe_overview','lp_disp','lp_tilt','lp_pin','lp_ok','lp_disp_ok'],
     'ald-trap': ['ald_overview','tp_disp','tp_trap','tp_dirty','tp_clean','tp_disp_ok'],
     'cda': ['overview','cd_disp','cd_bad','cd_ok','cd_disp_ok','hero'],

@@ -77,6 +77,8 @@ const PAGES = [
     keywords: "시뮬레이션 simulation ald 배기 exhaust 트랩 trap 막힘 clog 가루 powder 부산물 byproduct 기본 압력 base pressure 펌프 다운 pump down 느림 tma h2o al2o3 퍼지 purge 배기관 foreline 세척 clean 원판 baffle" },
   { section: "guide", title: "정비 시뮬레이션: 리프트 핀이 걸려 웨이퍼가 기울 때 (PECVD)", path: "guide/sim-pecvd-liftpin.html",
     keywords: "시뮬레이션 simulation pecvd 리프트 핀 lift pin 웨이퍼 wafer 기울어짐 tilt 반송 transfer 로봇 robot 재시도 retry 중심 차이 offset awc 히터 heater 세라믹 ceramic 증착물 deposit 걸림 sticking 핀 구멍 높이 게이지" },
+  { section: "guide", title: "정비 시뮬레이션: 이온 게이지 값만 나쁘게 나올 때 (PVD)", path: "guide/sim-pvd-iongauge.html",
+    keywords: "시뮬레이션 simulation pvd 이온 게이지 ion gauge 진공 게이지 vacuum gauge 기본 압력 base pressure 오염 contamination 금속막 coating 그리드 grid 필라멘트 filament 디가스 degas 교체 replace torr 크라이오 cryo 누설 leak" },
   { section: "guide", title: "PM 체크리스트", path: "guide/pm.html",
     keywords: "pm preventive maintenance 예방정비 체크리스트 checklist loto 안전 정비" },
   { section: "guide", title: "서비스 리포트 작성기", path: "guide/report.html",
