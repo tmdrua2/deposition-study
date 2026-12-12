@@ -7,10 +7,15 @@
 // =============================================================
 (function () {
   "use strict";
-  const S = window.SIM_SCENARIO;
   const root = document.querySelector("[data-sim]");
-  if (!S || !root) return;
+  if (!root) return;
   const ROOT_ = document.body.dataset.root || "";
+  let ctl = null;   // 지금 띄운 시나리오의 조작 함수 (표지에서 문제를 바꾸면 새로 만듦)
+
+  // 시나리오 하나를 재생기에 올림. 표지(index.html)에서는 문제를 고를 때마다 다시 부름
+  function mount(S0, startStep) {
+  // 부품·도구·원리·변수는 sim-extra.js(SIM_EXTRA)에 편별로 따로 둠
+  const S = Object.assign({}, S0, (window.SIM_EXTRA || {})[S0.id] || {});
   const IMG = ROOT_ + "img/sim/" + S.id.split("-")[0] + "/";
   // 정지 화면: 움직임 줄이기 + ?still=1·데이터 절약·저사양(motion-pref.js가 있으면 함께 봄)
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches || !!(window.MotionPref && window.MotionPref.reason());
@@ -27,6 +32,7 @@
   const btnPrev = $("[data-sim-prev]"), btnNext = $("[data-sim-next]");
 
   // ---------- 사진 층: 장면마다 <picture> 하나, 보이는 것만 is-on ----------
+  layers.innerHTML = ""; spotsEl.innerHTML = "";
   const layer = {};
   Object.keys(S.frames).forEach((key, i) => {
     const f = S.frames[key];
@@ -200,7 +206,7 @@
       <h3 class="sim-h">판단 기준</h3>
       <ul class="sim-judge">${st.judge.map((j) => `<li>${rich(j)}</li>`).join("")}</ul>
       ${st.note ? `<p class="sim-note"><b>이번 상황</b>${rich(st.note)}</p>` : ""}
-      ${st.report ? `<p class="sim-cta"><a class="sim-btn is-primary" href="report.html">서비스 리포트 작성</a><a class="sim-btn" href="index.html?q=${encodeURIComponent(S.searchQ || "바닥 압력")}">관련 증상 카드</a></p>` : ""}`;
+      ${st.report ? `<p class="sim-cta"><a class="sim-btn is-primary" href="${ROOT_}guide/report.html">서비스 리포트 작성</a><a class="sim-btn" href="${ROOT_}guide/index.html?q=${encodeURIComponent(S.searchQ || "바닥 압력")}">관련 증상 카드</a></p>` : ""}`;
     // 화면 읽기: 카드 전체 대신 상태 한 줄만 알림
     const status = $(".sim-status");
     if (status) status.textContent = `${i + 1}/${S.steps.length}단계 ${st.title}`;
@@ -215,24 +221,70 @@
     btnNext.disabled = i === S.steps.length - 1;
     btnNext.textContent = i === S.steps.length - 2 ? "마지막 단계로" : "다음 단계";
     $(".sim-progress i").style.width = ((i + 1) / S.steps.length * 100).toFixed(1) + "%";
-    history.replaceState(null, "", "#step-" + (i + 1));
+    try { history.replaceState(null, "", location.search + "#step-" + (i + 1)); } catch (e) { /* 일부 보기 화면(file://·미리보기 틀)은 주소 바꾸기를 막음 */ }
   }
-
-  // ---------- 조작 ----------
-  btnPrev.addEventListener("click", () => go(cur - 1, true));
-  btnNext.addEventListener("click", () => go(cur + 1, true));
-  rail.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) go(Number(b.dataset.go), true); });
-  dotsEl.addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (b) showFrame(b.dataset.f, S.steps[cur]); });
-  document.addEventListener("keydown", (e) => {
-    if (e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || ""))) return;
-    if (e.key === "ArrowRight") { e.preventDefault(); go(cur + 1); }
-    if (e.key === "ArrowLeft") { e.preventDefault(); go(cur - 1); }
-  });
 
   // 실수 3가지
   const mEl = document.querySelector("[data-sim-mistakes]");
   if (mEl) mEl.innerHTML = S.mistakes.map((m) => `<li><b>${esc(m.t)}</b><span>${esc(m.d)}</span></li>`).join("");
 
+  // ---------- 부품과 도구: 누르면 그 부품이 나오는 단계로 가서 표시 점을 깜빡임 ----------
+  const partsEl = document.querySelector("[data-sim-parts]");
+  if (partsEl) {
+    const P_ = S.parts || [], T_ = S.tools || [];
+    partsEl.hidden = !P_.length && !T_.length;
+    partsEl.innerHTML = (P_.length ? `<div class="sp-group"><h3 class="sp-h">이 정비에 나오는 부품</h3><ul class="sp-list">${P_.map((p, n) =>
+      `<li><button type="button" class="sp-part" data-part="${n}"><b>${esc(p.name)}</b><span>${esc(p.role)}</span><em>${p.step}단계</em></button></li>`).join("")}</ul></div>` : "") +
+      (T_.length ? `<div class="sp-group"><h3 class="sp-h">쓰는 도구와 방법</h3><ul class="sp-tools">${T_.map((t) =>
+      `<li><b>${esc(t.name)}</b><span>${rich(t.use)}</span></li>`).join("")}</ul></div>` : "");
+  }
+
+  // ---------- 원리와 변수 ----------
+  const prEl = document.querySelector("[data-sim-principle]");
+  if (prEl) {
+    const R = S.principle;
+    prEl.hidden = !R;
+    if (R) prEl.innerHTML = `
+      <div class="pr-text"><h2 class="pr-h" id="pr-h">${esc(R.title)}</h2>${R.body.map((b) => `<p>${rich(b)}</p>`).join("")}
+        ${R.links ? `<p class="pr-links">${R.links.map(([t, href]) => `<a href="${ROOT_}${href}">${esc(t)}</a>`).join("")}</p>` : ""}</div>
+      <div class="pr-vars"><h3 class="pr-vh">이 문제와 얽힌 변수</h3>
+        <table class="pr-table"><thead><tr><th scope="col">변수</th><th scope="col">평소</th><th scope="col">이번 상황</th><th scope="col">왜 중요한가</th></tr></thead>
+        <tbody>${R.vars.map(([v, a, b, why, bad]) => `<tr${bad ? ' class="is-off"' : ""}><th scope="row">${esc(v)}</th><td>${esc(a)}</td><td>${esc(b)}</td><td>${rich(why)}</td></tr>`).join("")}</tbody></table>
+        <p class="pr-note">값은 모두 예시입니다. 붉게 표시한 줄이 이번 상황에서 평소와 달라진 변수입니다.</p></div>`;
+  }
+
+  ctl = {
+    go, cur: () => cur, S,
+    frame: (k) => showFrame(k, S.steps[cur]),
+    part(n) {
+      const p = (S.parts || [])[n]; if (!p) return;
+      go(p.step - 1, false);
+      if (p.frame && S.steps[cur].frames.includes(p.frame)) showFrame(p.frame, S.steps[cur]);
+      root.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+      const lbl = [...spotsEl.querySelectorAll(".sim-spot span")].find((x) => x.textContent === p.label);
+      if (lbl) { const sp = lbl.parentElement; sp.classList.remove("is-ping"); void sp.offsetWidth; sp.classList.add("is-ping"); }
+    }
+  };
   const m = /^#step-(\d+)$/.exec(location.hash);
-  go(m ? Number(m[1]) - 1 : 0, false);
+  go(startStep != null ? startStep : m ? Number(m[1]) - 1 : 0, false);
+  }
+
+  // ---------- 조작: 한 번만 붙이고, 지금 시나리오(ctl)를 부름 ----------
+  const q = (sel) => root.querySelector(sel);
+  q("[data-sim-prev]").addEventListener("click", () => ctl && ctl.go(ctl.cur() - 1, true));
+  q("[data-sim-next]").addEventListener("click", () => ctl && ctl.go(ctl.cur() + 1, true));
+  document.addEventListener("click", (e) => {
+    if (!ctl) return;
+    const g = e.target.closest(".sim-rail [data-go]"); if (g) ctl.go(Number(g.dataset.go), true);
+    const f = e.target.closest(".sim-frames [data-f]"); if (f) ctl.frame(f.dataset.f);
+    const pt = e.target.closest("[data-part]"); if (pt) ctl.part(Number(pt.dataset.part));
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!ctl || e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || ""))) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); ctl.go(ctl.cur() + 1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); ctl.go(ctl.cur() - 1); }
+  });
+
+  window.SimPlayer = { mount };
+  if (window.SIM_SCENARIO) mount(window.SIM_SCENARIO);
 })();
