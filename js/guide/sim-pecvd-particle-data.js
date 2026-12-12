@@ -115,7 +115,7 @@ window.SIM_SCENARIO = {
       frames: ["wallDirty", "shDirty"],
       mode: "정비 모드",
       hud: { pa: ["—", "idle"], rps: ["정지 (LOTO)", "idle"], ign: ["—", "idle"], wall: ["들뜸", "alarm"] },
-      spots: [{ at: "shield_flake", label: "들뜬 막 조각" }],
+      spots: [{ at: "shield_flake", label: "들뜬 막 조각", frame: "wallDirty" }, { at: "sh_edge", label: "샤워헤드 가장자리 분말", frame: "shDirty" }],
       do: "비스듬한 조명으로 실드 벽, 히터 가장자리, 샤워헤드 아랫면을 차례로 봅니다. 막이 들뜬 곳과 가루가 떨어진 곳을 사진으로 남기고, 웨이퍼 파티클 지도의 위치와 맞춰 봅니다.",
       judge: [
         "<b>실드 위쪽에 막이 들뜸:</b> 쌓인 막이 두꺼워져 온도가 오르내릴 때 갈라져 떨어진 것입니다. 웨이퍼 가장자리 파티클과 위치가 맞습니다 [검증 필요].",
