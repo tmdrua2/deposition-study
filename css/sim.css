@@ -251,8 +251,9 @@
 .hub-eq ul { display: grid; gap: var(--sp-4); margin: 0; padding: 0; list-style: none; }
 .hub-eq[data-eq="pvd"] ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* PVD 카드가 홀수면 마지막 한 장은 두 칸을 가로로 넓게 씀 (사진은 낮게 잘라 줄 높이를 맞춤) */
-.hub-eq[data-eq="pvd"] li:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.hub-eq[data-eq="pvd"] li:last-child:nth-child(odd) .hub-card img { aspect-ratio: 32 / 9; }
+/* 장비 묶음에 카드가 홀수면 마지막 카드를 넓게 */
+.hub-eq li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.hub-eq li:last-child:nth-child(odd) .hub-card img { aspect-ratio: 32 / 9; }
 .hub-card { display: grid; gap: 4px; color: inherit; text-decoration: none; border-radius: var(--r-lg); }
 .hub-card img {
   width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin-bottom: var(--sp-2);
@@ -286,7 +287,7 @@
   .hub-eq[data-eq="pvd"] { grid-column: 1 / -1; }
   .hub-eq[data-eq="pvd"] ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   /* 4열에서 5장째는 한 줄을 다 쓰면 너무 길어지므로 두 칸만 씀 */
-  .hub-eq[data-eq="pvd"] li:last-child:nth-child(odd) { grid-column: span 2; }
+  .hub-eq li:last-child:nth-child(odd) { grid-column: span 2; }
 }
 @media (max-width: 760px) {
   .hub-title { font-size: var(--fs-3xl); }

@@ -85,6 +85,10 @@ SHOTS = {
     'sv_close':     dict(st={'sv': 'fault', 'cda': 0.55}, cam=((-0.33, -1.12, 1.26), (-0.72, -0.34, 1.12), 36, 9.0)),
     'sv_close_ok':  dict(st={'sv': 'ok', 'cda': 0.55}, cam=((-0.33, -1.12, 1.26), (-0.72, -0.34, 1.12), 36, 9.0)),
     # ---- 10편: 로드락 펌프 다운이 느릴 때 ----
+    'can_low':      dict(st={'ald': True}, room={'psu': 'ald'}, can_disp=('75.0', '75', '8'), cam=((-1.36, -1.30, 0.82), (-1.55, 0.0, 0.48), 38, 5.0)),
+    'can_capped':   dict(st={'ald': True}, room={'psu': 'ald', 'can': 'capped'}, can_disp=('31.0', '75', '8'), cam=((-1.47, -0.62, 0.76), (-1.60, 0.27, 0.53), 36, 5.6)),
+    'can_new':      dict(st={'ald': True}, room={'psu': 'ald', 'can': 'new'}, can_disp=('74.8', '75', '98'), cam=((-1.47, -0.62, 0.76), (-1.60, 0.27, 0.53), 36, 5.6)),
+    'can_ok':       dict(st={'ald': True}, room={'psu': 'ald', 'can': 'new'}, can_disp=('75.0', '75', '98'), cam=((-1.36, -1.30, 0.82), (-1.55, 0.0, 0.48), 38, 5.0)),
     'cw_disp':      dict(st={'cw': 'low'}, room={'psu': True}, cw_disp=('2.1', '3.5', '38'),
                          cam=((-1.66, -1.22, 1.27), (-1.53, -0.37, 1.09), 38, 4.0)),
     'cw_disp_ok':   dict(st={'cw': 'ok'}, room={'psu': True}, cw_disp=('4.6', '3.5', '24'),
@@ -189,10 +193,11 @@ def run(name, res=(1600, 900), samples=128):
         (f'ARC COUNT  {pv[3]}', 56, (255, 180, 60) if hotp else (120, 255, 170), True)], bg=(6, 10, 9))
     S.mat_image('screen_psu', '/tmp/psu.png', estr=1.5)
     ct, cs, lv = cfg.get('can_disp', ('75.0', '75', '61'))
+    low = int(lv) < 15; cold = float(ct) < float(cs) - 5
     screen_tex('/tmp/can.png', 640, 320, [
-        ('TEMAHf SOURCE', 38, (170, 200, 190), False),
-        (f'{ct} C', 104, (120, 255, 170), True),
-        (f'SET {cs}   LEVEL {lv}%', 40, (170, 200, 190), False)], bg=(6, 10, 9))
+        ('TEMAHf SOURCE' + ('   LOW' if low else ''), 38, (255, 180, 60) if low else (170, 200, 190), False),
+        (f'{ct} C', 104, (255, 180, 60) if cold else (120, 255, 170), True),
+        (f'SET {cs}   LEVEL {lv}%', 40, (255, 180, 60) if low else (170, 200, 190), False)], bg=(6, 10, 9))
     S.mat_image('screen_can', '/tmp/can.png', estr=1.5)
     mg = cfg.get('mag_disp', ('60', '60'))
     slow = int(mg[0]) < int(mg[1]) * 0.9
@@ -244,6 +249,9 @@ def run(name, res=(1600, 900), samples=128):
         'ald_jacket': (-0.30, 0.0, S.H0 + S.HB + 0.30),
         'canister': (-1.60, 0.285, 0.30),
         'can_disp': (-1.40, 0.0145, 0.78),
+        'can_vcr': (-1.60 - 0.045, 0.285 - 0.03, 0.51),
+        'can_lcap': (-1.60 - 0.09, 0.285 - 0.07, 0.596),
+        'can_valves': (-1.60, 0.285, 0.548),
         'cw_flow': (-0.045, -0.546, 0.42),
         'cw_switch': (-0.045 + 0.055, -0.558, 0.43),
         'cw_strainer': (-0.085, -0.55, 0.544),
