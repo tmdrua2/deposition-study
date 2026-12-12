@@ -81,6 +81,8 @@ const PAGES = [
     keywords: "시뮬레이션 simulation pvd 이온 게이지 ion gauge 진공 게이지 vacuum gauge 기본 압력 base pressure 오염 contamination 금속막 coating 그리드 grid 필라멘트 filament 디가스 degas 교체 replace torr 크라이오 cryo 누설 leak" },
   { section: "guide", title: "정비 시뮬레이션: 게이트 밸브를 닫아도 벤트 때 크라이오가 데워질 때 (PVD)", path: "guide/sim-pvd-gateseal.html",
     keywords: "시뮬레이션 simulation pvd 게이트 밸브 gate valve 오링 o-ring oring 밀봉 seal 굳음 hardening 갈라짐 crack 크라이오 cryo 온도 temperature 벤트 vent 누설 leak 재생 regen 바이톤 viton" },
+  { section: "guide", title: "정비 시뮬레이션: 실레인 유량이 설정값에 못 미칠 때 (PECVD)", path: "guide/sim-pecvd-mfc.html",
+    keywords: "시뮬레이션 simulation pecvd 실레인 silane sih4 유량 flow sccm mfc 질량 유량 제어기 mass flow controller 밸브 열림 valve 필터 filter 가스켓 gasket vcr 막힘 clog 가루 powder 굴절률 refractive index ri 산화막 oxide 실린더 cylinder 퍼지 purge" },
   { section: "guide", title: "PM 체크리스트", path: "guide/pm.html",
     keywords: "pm preventive maintenance 예방정비 체크리스트 checklist loto 안전 정비" },
   { section: "guide", title: "서비스 리포트 작성기", path: "guide/report.html",
