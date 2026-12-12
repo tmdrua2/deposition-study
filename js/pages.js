@@ -83,6 +83,8 @@ const PAGES = [
     keywords: "시뮬레이션 simulation pvd 게이트 밸브 gate valve 오링 o-ring oring 밀봉 seal 굳음 hardening 갈라짐 crack 크라이오 cryo 온도 temperature 벤트 vent 누설 leak 재생 regen 바이톤 viton" },
   { section: "guide", title: "정비 시뮬레이션: 실레인 유량이 설정값에 못 미칠 때 (PECVD)", path: "guide/sim-pecvd-mfc.html",
     keywords: "시뮬레이션 simulation pecvd 실레인 silane sih4 유량 flow sccm mfc 질량 유량 제어기 mass flow controller 밸브 열림 valve 필터 filter 가스켓 gasket vcr 막힘 clog 가루 powder 굴절률 refractive index ri 산화막 oxide 실린더 cylinder 퍼지 purge" },
+  { section: "guide", title: "정비 시뮬레이션: 압력계 영점이 어긋나 두께가 흔들릴 때 (ALD)", path: "guide/sim-ald-cmzero.html",
+    keywords: "시뮬레이션 simulation ald 압력계 pressure gauge 커패시턴스 마노미터 capacitance manometer cm 바라트론 baratron 영점 zero offset drift 다이어프램 diaphragm 부산물 deposit 두께 편차 thickness 바닥 압력 base pressure 기준 게이지 reference" },
   { section: "guide", title: "PM 체크리스트", path: "guide/pm.html",
     keywords: "pm preventive maintenance 예방정비 체크리스트 checklist loto 안전 정비" },
   { section: "guide", title: "서비스 리포트 작성기", path: "guide/report.html",
