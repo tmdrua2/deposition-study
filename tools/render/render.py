@@ -55,6 +55,16 @@ SHOTS = {
                         cam=((-1.66, -1.22, 1.27), (-1.53, -0.37, 1.09), 38, 4.0)),
     'pe_sh_dirty': dict(st={'pecvd': True, 'lid_open': -72, 'sh_dirty': True}, cam=((0.12, -0.72, 1.52), (0.0, 0.30, 1.74), 38, 5.6)),
     'pe_sh_clean': dict(st={'pecvd': True, 'lid_open': -72}, cam=((0.12, -0.72, 1.52), (0.0, 0.30, 1.74), 38, 5.6)),
+    # ---- 6편: ALD 사이클당 성장 저하 (2번 밸브 응답 느림)
+    'ald_overview': dict(st={'ald': True}, cam=((0.55, -3.0, 1.50), (-0.05, 0.0, 1.20), 38, 8.0)),
+    'ald_valves':   dict(st={'ald': True, 'valve_slow': 2}, cam=((0.30, -0.62, 1.66), (0.0, -0.06, 1.52), 50, 4.0)),
+    'ald_valves_ok': dict(st={'ald': True}, cam=((0.30, -0.62, 1.66), (0.0, -0.06, 1.52), 50, 4.0)),
+    'ald_valve_off': dict(st={'ald': True, 'valve_off': 2}, cam=((0.16, -0.42, 1.70), (-0.02, -0.06, 1.52), 50, 4.0)),
+    'ald_disp':     dict(st={'ald': True}, room={'psu': 'ald'}, ald_disp=('V2', '41', '0.82'),
+                         cam=((-1.66, -1.22, 1.27), (-1.53, -0.37, 1.09), 38, 4.0)),
+    'ald_disp_ok':  dict(st={'ald': True}, room={'psu': 'ald'}, ald_disp=('V2', '12', '1.02'),
+                         cam=((-1.66, -1.22, 1.27), (-1.53, -0.37, 1.09), 38, 4.0)),
+    'ald_canister': dict(st={'ald': True}, room={'psu': 'ald'}, cam=((-1.36, -1.30, 0.82), (-1.55, 0.0, 0.48), 38, 5.0)),
     'regen':     dict(st={'regen': True, 'gate_closed': True, 'cryo_disp': ('REGEN', '142 K', False)}, cam=((1.85, -0.70, 1.22), (1.10, 0.0, 1.07), 55, 5.0)),
 }
 
@@ -77,7 +87,15 @@ def run(name, res=(1600, 900), samples=128):
     S.mat_image('screen_ld', '/tmp/ld.png', estr=1.4)
     pv = cfg.get('psu_disp', ('12.0', '486', '24.7', '0'))
     hotp = int(pv[3].replace(',', '')) > 100
-    if cfg.get('rf_disp'):
+    if cfg.get('ald_disp'):
+        # 6편: ALD 제어기 화면 (밸브 응답 시간, 사이클당 성장)
+        v, t, gpc = cfg['ald_disp']; hot = int(t) > 20
+        screen_tex('/tmp/psu.png', 900, 450, [
+            ('ALD CTRL  HfO2  CYCLE 214/400', 34, (170, 200, 190), False),
+            (f'{v} RESP {t} ms', 84, (255, 180, 60) if hot else (120, 255, 170), True),
+            ('SET <= 15 ms', 40, (170, 200, 190), False),
+            (f'GPC {gpc} A/cyc', 60, (255, 180, 60) if hot else (120, 255, 170), True)], bg=(6, 10, 9))
+    elif cfg.get('rf_disp'):
         # 5편: RF 발생기 화면 (정방향/반사 전력, 정합기 위치)
         fw, rf, c1, c2 = cfg['rf_disp']; hot = int(rf) > 30
         screen_tex('/tmp/psu.png', 900, 450, [
@@ -92,6 +110,12 @@ def run(name, res=(1600, 900), samples=128):
         (f'{pv[2]} A', 60, (120, 255, 170), True),
         (f'ARC COUNT  {pv[3]}', 56, (255, 180, 60) if hotp else (120, 255, 170), True)], bg=(6, 10, 9))
     S.mat_image('screen_psu', '/tmp/psu.png', estr=1.5)
+    ct, cs, lv = cfg.get('can_disp', ('75.0', '75', '61'))
+    screen_tex('/tmp/can.png', 640, 320, [
+        ('TEMAHf SOURCE', 38, (170, 200, 190), False),
+        (f'{ct} C', 104, (120, 255, 170), True),
+        (f'SET {cs}   LEVEL {lv}%', 40, (170, 200, 190), False)], bg=(6, 10, 9))
+    S.mat_image('screen_can', '/tmp/can.png', estr=1.5)
     mg = cfg.get('mag_disp', ('60', '60'))
     slow = int(mg[0]) < int(mg[1]) * 0.9
     screen_tex('/tmp/mag.png', 640, 320, [
@@ -136,6 +160,12 @@ def run(name, res=(1600, 900), samples=128):
         'foreline': (S.R_CH + 0.495, 0, S.H0 - 0.25),
         'sh_face': S.lid_point((0.0, -0.05, S.H0 + S.HB - 0.011), st.get('lid_open', 0)),
         'sh_edge': S.lid_point((0.10, -0.19, S.H0 + S.HB - 0.011), st.get('lid_open', 0)),
+        'ald_valve2': (-0.035, -0.0822, S.H0 + S.HB + 0.258),
+        'ald_seat': (-0.035, -0.06, S.H0 + S.HB + 0.193),
+        'ald_mani': (0.07, -0.105, S.H0 + S.HB + 0.172),
+        'ald_jacket': (-0.30, 0.0, S.H0 + S.HB + 0.30),
+        'canister': (-1.60, 0.285, 0.30),
+        'can_disp': (-1.40, 0.0145, 0.78),
         'shield_flake': (-(S.R_CH - 0.045) * 0.3, -(S.R_CH - 0.045) * 0.95, S.H0 + S.HB - 0.10),
     }
     with open(f'{OUT}/{name}.json', 'w') as f:

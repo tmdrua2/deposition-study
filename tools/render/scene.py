@@ -274,7 +274,8 @@ def build_tool(state):
     gate_closed = state.get('gate_closed', False)
     lid = state.get('lid_open', 0.0)      # degrees
     regen = state.get('regen', False)
-    pe = state.get('pecvd', False)          # 5편: PECVD 챔버(샤워헤드 리드, RF 정합기, 세라믹 히터)
+    ald = state.get('ald', False)           # 6편: 열 ALD 챔버 (PECVD 몸체 + 리드 위 ALD 밸브 묶음, RF 없음)
+    pe = state.get('pecvd', False) or ald   # 5편: PECVD 챔버(샤워헤드 리드, RF 정합기, 세라믹 히터)
 
     # ---- lower cabinet / frame
     box('cab_body', (1.30, 1.05, 0.86), (0.05, 0.02, 0.43), 'panel', bevel=0.006)
@@ -308,7 +309,42 @@ def build_tool(state):
     lid_objs = []
     zl = H0 + HB
     lid_objs.append(cyl('lid_plate', R_CH + 0.055, 0.045, (0, 0, zl + 0.0225), mat='steel', bevel=0.003))
-    if pe:
+    if ald:
+        # ALD: 가스 분배 상판 위에 빠른 공압 다이어프램 밸브 4개(전구체·퍼지·산화제)를 묶은 블록
+        MATS.setdefault('jacket', mat_plain('jacket', (0.83, 0.80, 0.72), rough=0.85))
+        MATS.setdefault('residue', mat_plain('residue', (0.30, 0.22, 0.14), rough=0.7))
+        lid_objs.append(cyl('gas_box', 0.30, 0.06, (0, 0, zl + 0.075), mat='steel', bevel=0.003))
+        lid_objs.append(cyl('ald_feed', 0.045, 0.05, (0, -0.02, zl + 0.13), mat='steel', bevel=0.002))
+        lid_objs.append(box('ald_mani', (0.30, 0.09, 0.035), (0, -0.06, zl + 0.172), 'steel', bevel=0.004))
+        lid_objs.append(box('ald_mani_lbl', (0.07, 0.002, 0.02), (-0.09, -0.1055, zl + 0.172), 'label', bevel=0.0004))
+        off = state.get('valve_off'); slow = state.get('valve_slow')
+        for i, vx in enumerate((-0.105, -0.035, 0.035, 0.105)):
+            vz = zl + 0.19
+            if off == i + 1:
+                # 밸브를 떼어 낸 자리: 금속 시트 둘레에 갈색 분해물 고리
+                lid_objs.append(cyl(f'v_seat_{i}', 0.021, 0.004, (vx, -0.06, vz + 0.001), mat='steel_dull', verts=48))
+                lid_objs.append(cyl(f'v_port_{i}', 0.004, 0.002, (vx, -0.06, vz + 0.003), mat='chamber_dark', verts=16, bevel=0))
+                r1 = torus(f'v_res_{i}', 0.010, 0.0035, (vx, -0.06, vz + 0.0032), mat='residue'); r1.scale = (1, 1, 0.3); lid_objs.append(r1)
+                r2 = torus(f'v_res2_{i}', 0.016, 0.002, (vx + 0.001, -0.06, vz + 0.0031), mat='residue'); r2.scale = (1, 1, 0.3); lid_objs.append(r2)
+                lid_objs.append(torus(f'v_oring_{i}', 0.019, 0.0016, (vx, -0.06, vz + 0.0035), mat='oring'))
+                for b in range(4):
+                    a = b * PI / 2 + PI / 4
+                    lid_objs.append(cyl(f'v_hole_{i}_{b}', 0.0025, 0.002, (vx + 0.025 * math.cos(a), -0.06 + 0.025 * math.sin(a), vz + 0.0025), mat='chamber_dark', verts=12, bevel=0))
+                continue
+            lid_objs.append(box(f'v_body_{i}', (0.05, 0.05, 0.03), (vx, -0.06, vz + 0.015), 'steel', bevel=0.003))
+            lid_objs.append(cyl(f'v_bonnet_{i}', 0.019, 0.02, (vx, -0.06, vz + 0.04), mat='steel', verts=48))
+            lid_objs.append(cyl(f'v_act_{i}', 0.022, 0.07, (vx, -0.06, vz + 0.085), mat='panel', verts=48, bevel=0.003))
+            lid_objs.append(cyl(f'v_cap_{i}', 0.016, 0.012, (vx, -0.06, vz + 0.126), mat='valve_blue', verts=32))
+            lid_objs.append(box(f'v_tag_{i}', (0.022, 0.002, 0.012), (vx, -0.0825, vz + 0.095), 'label', bevel=0.0003))
+            led = 'led_amber' if slow == i + 1 else 'led_green'
+            lid_objs.append(sphere(f'v_led_{i}', 0.0035, (vx, -0.0822, vz + 0.068), led))
+            lid_objs.append(pipe(f'v_air_{i}', [(vx, -0.06, vz + 0.132), (vx, -0.04, vz + 0.16), (vx * 0.5 + 0.02, 0.15, zl + 0.30), (0.05, 0.45, zl + 0.9)], 0.0022, 'valve_blue' if i % 2 == 0 else 'black_rubber'))
+        # 퍼지 N2와 산화제 배관(뒤쪽), 히터 자켓 감은 전구체 배관은 아래 hoses 쪽
+        lid_objs.append(box('ald_ht_ctrl', (0.10, 0.06, 0.05), (0.21, 0.08, zl + 0.13), 'panel_grey', bevel=0.004))
+        lid_objs.append(box('ald_ht_lbl', (0.05, 0.002, 0.02), (0.21, 0.049, zl + 0.135), 'yellow', bevel=0.0004))
+        for i, (zz, mm) in enumerate(((zl + 0.07, 'blue_tube'), (zl + 0.09, 'red_tube'))):
+            lid_objs.append(cyl(f'wfit_{i}', 0.014, 0.05, (0.31, -0.06, zz), axis_rot('X'), mat='brass', verts=6, bevel=0.001))
+    elif pe:
         # 가스 분배 상판 + RF 정합기(매처) + 원격 플라즈마 세정원(RPS) — 일반적인 배치 예시
         lid_objs.append(cyl('gas_box', 0.30, 0.06, (0, 0, zl + 0.075), mat='steel', bevel=0.003))
         lid_objs.append(cyl('rf_feed', 0.05, 0.05, (0, 0, zl + 0.13), mat='alu', bevel=0.002))
@@ -355,7 +391,11 @@ def build_tool(state):
     hz1, hz2 = (zl + 0.07, zl + 0.09) if pe else (zl + 0.13, zl + 0.21)
     lid_objs.append(pipe('hose_blue', [(0.335, -0.06, hz1), (0.45, -0.02, hz1 + 0.02), (0.52, 0.25, zl + 0.45), (0.45, 0.55, zl + 0.95)], 0.009, 'blue_tube'))
     lid_objs.append(pipe('hose_red', [(0.335, -0.06, hz2), (0.43, 0.0, hz2 + 0.05), (0.48, 0.25, zl + 0.52), (0.40, 0.55, zl + 0.98)], 0.009, 'red_tube'))
-    if pe and lid:
+    if ald:
+        # 히터 자켓을 감은 전구체 배관: 밸브 묶음 왼쪽 끝 → 전구체 캐비닛 쪽으로
+        lid_objs.append(pipe('hose_prec', [(-0.15, -0.06, zl + 0.172), (-0.24, -0.05, zl + 0.20), (-0.34, 0.10, zl + 0.40), (-0.45, 0.45, zl + 1.0)], 0.016, 'jacket'))
+        lid_objs.append(pipe('hose_purge', [(0.15, -0.06, zl + 0.172), (0.22, -0.02, zl + 0.22), (0.26, 0.25, zl + 0.55), (0.20, 0.55, zl + 1.1)], 0.0064, 'steel'))
+    elif pe and lid:
         pass   # 리드를 열 때는 RF 케이블과 NF3 배관을 먼저 분리한 상태로 둔다
     elif pe:
         lid_objs.append(pipe('hv_cable', [(0.215, 0.06, zl + 0.30), (0.32, 0.20, zl + 0.40), (0.10, 0.55, zl + 0.85), (-0.25, 0.62, zl + 1.4)], 0.02, 'cable'))
@@ -623,7 +663,52 @@ def build_room(leak_detector=False, spray=False, plasma=False, psu=False):
         cyl(f'tower_{i}', 0.03, 0.05, (-0.55, 0.45, 2.25 + i * 0.052), mat=m, verts=32, bevel=0.002)
     cyl('tower_pole', 0.012, 1.0, (-0.55, 0.45, 1.75), mat='alu', verts=24)
 
-    if psu:
+    if psu == 'ald':
+        # 6편: 장비 왼쪽 뒤 ALD 제어·전구체 캐비닛 — 위 제어 화면, 아래 유리문 너머 가열 용기
+        rx, ry = -1.55, 0.35
+        MATS.setdefault('jacket', mat_plain('jacket', (0.83, 0.80, 0.72), rough=0.85))
+        MATS.setdefault('glass', mat_plain('glass', (0.9, 0.95, 0.95), rough=0.03, trans=1.0, ior=1.45))
+        box('rack', (0.60, 0.70, 0.90), (rx, ry, 1.35), 'panel_grey', bevel=0.01)
+        for sx in (-1, 1):
+            box(f'rack_side_{sx}', (0.03, 0.70, 0.92), (rx + sx * 0.285, ry, 0.46), 'panel_grey', bevel=0.004)
+        box('rack_back', (0.60, 0.03, 0.92), (rx, ry + 0.335, 0.46), 'panel_grey', bevel=0.004)
+        box('rack_face', (0.56, 0.01, 0.80), (rx, ry - 0.351, 1.40), 'panel', bevel=0.004)
+        box('psu_body', (0.52, 0.012, 0.30), (rx, ry - 0.360, 1.10), 'dark_struct', bevel=0.004)
+        screen('psu_screen', 0.26, 0.13, (rx - 0.08, ry - 0.3675, 1.13), (math.radians(90), 0, 0), 'screen_psu')
+        for k in range(3):
+            cyl(f'psu_knob_{k}', 0.014, 0.012, (rx + 0.13 + (k % 2) * 0.05, ry - 0.372, 1.16 - (k // 2) * 0.06), axis_rot('X'), mat='alu', verts=32)
+        box('psu_led_arc', (0.012, 0.004, 0.012), (rx + 0.18, ry - 0.368, 1.02), 'led_green', bevel=0)
+        box('psu_tag', (0.10, 0.003, 0.03), (rx - 0.16, ry - 0.368, 1.01), 'label', bevel=0)
+        # 아래 칸: 어두운 안쪽, 유리문, 문틀
+        box('cab_in', (0.54, 0.02, 0.82), (rx, ry + 0.31, 0.48), 'panel_grey', bevel=0)
+        box('cab_floor', (0.54, 0.60, 0.02), (rx, ry + 0.02, 0.08), 'steel_dull', bevel=0)
+        for i, (sx, sz, w, h) in enumerate(((0, 0.90, 0.56, 0.03), (0, 0.07, 0.56, 0.03), (-0.265, 0.485, 0.03, 0.83), (0.265, 0.485, 0.03, 0.83))):
+            box(f'cab_frame_{i}', (w, 0.02, h), (rx + sx, ry - 0.345, sz), 'panel', bevel=0.003)
+        # 점검 중이라 유리문을 활짝 연 상태(문은 화면 밖)
+        box('cab_hinge', (0.012, 0.02, 0.06), (rx - 0.285, ry - 0.35, 0.75), 'alu', bevel=0.002)
+        box('cab_hinge2', (0.012, 0.02, 0.06), (rx - 0.285, ry - 0.35, 0.20), 'alu', bevel=0.002)
+        cab_l = bpy.data.lights.new('cab_led', 'AREA'); cab_l.energy = 18; cab_l.size = 0.4; cab_l.color = (1.0, 0.97, 0.92)
+        lo = bpy.data.objects.new('cab_led', cab_l); bpy.context.collection.objects.link(lo); lo.location = (rx, ry - 0.15, 0.86)
+        # 가열 용기(앰플): 히터 자켓 + 위 수동·공압 밸브 3개 + VCR + 라벨
+        cx_, cy_ = rx - 0.05, ry + 0.02
+        cyl('can_jacket', 0.085, 0.30, (cx_, cy_, 0.26), mat='jacket', verts=64, bevel=0.01)
+        for k, zz in enumerate((0.16, 0.26, 0.36)):
+            torus(f'can_strap_{k}', 0.087, 0.004, (cx_, cy_, zz), mat='black_rubber')
+        cyl('can_top', 0.075, 0.03, (cx_, cy_, 0.425), mat='steel', verts=64)
+        box('can_lbl', (0.07, 0.002, 0.05), (cx_, cy_ - 0.087, 0.30), 'label', bevel=0.0005)
+        box('can_lbl2', (0.035, 0.002, 0.03), (cx_ + 0.045, cy_ - 0.086, 0.21), 'yellow', bevel=0.0004)
+        for k, vx in enumerate((-0.045, 0.0, 0.045)):
+            cyl(f'can_vstem_{k}', 0.009, 0.06, (cx_ + vx, cy_, 0.47), mat='steel', verts=24)
+            box(f'can_vbody_{k}', (0.03, 0.03, 0.03), (cx_ + vx, cy_, 0.51), 'steel', bevel=0.003)
+            cyl(f'can_vact_{k}', 0.016, 0.045, (cx_ + vx, cy_, 0.548), mat='panel' if k != 1 else 'valve_blue', verts=32)
+        pipe('can_line', [(cx_ - 0.045, cy_, 0.53), (cx_ - 0.10, cy_, 0.62), (cx_ - 0.10, cy_ + 0.1, 0.85)], 0.012, 'jacket')
+        pipe('can_line2', [(cx_ + 0.045, cy_, 0.53), (cx_ + 0.12, cy_, 0.60), (cx_ + 0.12, cy_ + 0.15, 0.85)], 0.006, 'steel')
+        # 용기 온도·잔량 표시 (아래 칸 오른쪽 위)
+        box('can_disp_frame', (0.15, 0.01, 0.08), (rx + 0.15, ry - 0.335, 0.78), 'dark_struct', bevel=0.003)
+        screen('can_disp', 0.13, 0.065, (rx + 0.15, ry - 0.3405, 0.78), (math.radians(90), 0, 0), 'screen_can')
+        # 히터 자켓 배관이 장비 쪽으로
+        pipe('psu_cable', [(rx + 0.24, ry - 0.20, 1.6), (rx + 0.5, ry - 0.1, 1.9), (-0.45, 0.45, 2.2)], 0.016, 'jacket')
+    elif psu:
         # DC 스퍼터 전원 랙 (장비 왼쪽 뒤)
         rx, ry = -1.55, 0.35
         box('rack', (0.60, 0.70, 1.80), (rx, ry, 0.90), 'panel_grey', bevel=0.01)
