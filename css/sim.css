@@ -245,8 +245,8 @@
 .hub-title { margin: 0; padding: 0; border: 0; color: var(--fab-white); font-size: var(--fs-4xl); font-weight: var(--fw-heavy); letter-spacing: var(--ls-tight); line-height: var(--lh-tight); }
 .hub-lede { margin: var(--sp-4) 0 0; color: var(--fab-on-steel-muted); font-size: var(--fs-md); line-height: var(--lh-relaxed); }
 
-/* 카드 8장: PVD 4장(2×2) · PECVD 2장 · ALD 2장 → 넓은 화면에서 4열 2줄 */
-.hub-pick { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-5); margin-top: var(--sp-7); }
+/* 카드 9장: PVD 4장(2×2) · PECVD 2장 · ALD 2장 · 반송 공통 1장 → 넓은 화면에서 5열, 카드 폭이 모두 같음 */
+.hub-pick { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-5); margin-top: var(--sp-7); }
 .hub-eq-h { margin: 0 0 var(--sp-3); padding-top: var(--sp-2); border-top: 1px solid var(--fab-line-on-steel); color: var(--fab-on-steel-muted); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
 .hub-eq ul { display: grid; gap: var(--sp-4); margin: 0; padding: 0; list-style: none; }
 .hub-eq[data-eq="pvd"] ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
