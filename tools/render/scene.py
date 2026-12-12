@@ -782,13 +782,47 @@ def build_tool(state):
         # PECVD: 크라이오 대신 스로틀 밸브 + 배기관(포어라인) → 바닥 아래 건식 펌프
         cx0 = R_CH + 0.195
         cyl('tv_fl', 0.12, 0.025, (cx0 + 0.0125, 0, gz), axis_rot('X'), mat='steel', bevel=0.003)
-        cyl('tv_body', 0.10, 0.12, (cx0 + 0.085, 0, gz), axis_rot('X'), mat='steel', bevel=0.004)
+        tv = state.get('tv')   # 15편: None | 'open_dirty' | 'open_clean' (배기관을 떼고 스로틀 출구를 들여다봄)
         box('tv_motor', (0.09, 0.10, 0.10), (cx0 + 0.085, -0.14, gz + 0.02), 'panel_grey', bevel=0.008)
         box('tv_lbl', (0.05, 0.002, 0.03), (cx0 + 0.085, -0.191, gz + 0.04), 'label', bevel=0.0005)
-        poly_pipe('foreline', [(cx0 + 0.145, 0, gz), (cx0 + 0.30, 0, gz), (cx0 + 0.30, 0, 0.02)], 0.05, 'steel', bend=0.07)
+        if not tv:
+            cyl('tv_body', 0.10, 0.12, (cx0 + 0.085, 0, gz), axis_rot('X'), mat='steel', bevel=0.004)
+            poly_pipe('foreline', [(cx0 + 0.145, 0, gz), (cx0 + 0.30, 0, gz), (cx0 + 0.30, 0, 0.02)], 0.05, 'steel', bend=0.07)
+        else:
+            if 'powder' not in MATS:
+                mat_plain('powder', (0.86, 0.84, 0.78), rough=0.95)
+            tube('tv_body', 0.10, 0.062, 0.12, (cx0 + 0.085, 0, gz), axis_rot('X'), mat='steel', bevel=0.003)
+            cyl('tv_back', 0.063, 0.004, (cx0 + 0.03, 0, gz), axis_rot('X'), mat='black_rubber', verts=64)
+            # 출구 플랜지 면과 오링 홈
+            tube('tv_outfl', 0.11, 0.062, 0.012, (cx0 + 0.151, 0, gz), axis_rot('X'), mat='steel_dull', bevel=0.002)
+            torus('tv_oring', 0.075, 0.003, (cx0 + 0.158, 0, gz), (0, math.radians(90), 0), mat='oring')
+            # 버터플라이 판: 축은 Y 방향, 조금 열린 각도
+            fl = cyl('tv_flap', 0.060, 0.005, (cx0 + 0.085, 0, gz), (0, math.radians(90 - 28), 0), mat='steel', verts=64, bevel=0.001)
+            cyl('tv_shaft', 0.006, 0.13, (cx0 + 0.085, 0, gz), axis_rot('Y'), mat='steel_dull', verts=24)
+            if tv == 'open_dirty':
+                import random
+                rnd = random.Random(15)
+                # 판 앞면과 안쪽 벽에 흰 가루(SiO2 계열 부산물)
+                fa = math.radians(90 - 28)
+                for i in range(140):
+                    rr = math.sqrt(rnd.uniform(0, 1)) * 0.055; a = rnd.uniform(0, 6.283)
+                    u, v = rr * math.cos(a), rr * math.sin(a)
+                    # 판 평면 위 점: 판 법선은 X축을 Y축 둘레로 -(90-28)도 돌린 방향
+                    px = cx0 + 0.085 + u * math.cos(fa) + 0.004 * math.sin(fa)
+                    pz = gz - u * math.sin(fa) + 0.004 * math.cos(fa)
+                    d = sphere(f'tv_pw_{i}', rnd.uniform(0.0015, 0.0035), (px + 0.002, v, pz), 'powder')
+                    d.scale = (0.45, 1, 1)
+                for i in range(160):
+                    a = rnd.uniform(0, 6.283); xx = rnd.uniform(cx0 + 0.10, cx0 + 0.145)
+                    sphere(f'tv_pwb_{i}', rnd.uniform(0.0015, 0.0032), (xx, 0.060 * math.cos(a), gz + 0.060 * math.sin(a)), 'powder')
+                rg = torus('tv_pw_ring', 0.058, 0.006, (cx0 + 0.13, 0, gz), (0, math.radians(90), 0), mat='powder')
+            # 떼어 낸 배기관: 옆으로 비켜 세움 + 끝 마개
+            poly_pipe('foreline', [(cx0 + 0.30, 0.22, gz - 0.02), (cx0 + 0.30, 0.22, 0.02)], 0.05, 'steel', bend=0.07)
+            cyl('fl_cap', 0.06, 0.01, (cx0 + 0.30, 0.22, gz - 0.015), mat='valve_blue', verts=48)
+        fy_ = 0.22 if tv else 0.0
         for zz in (gz - 0.18, 0.45):
-            torus(f'kf_clamp_{zz:.2f}', 0.056, 0.008, (cx0 + 0.30, 0, zz), mat='steel_dull')
-        pipe('heat_jacket', [(cx0 + 0.30, 0, gz - 0.25), (cx0 + 0.30, 0, 0.55)], 0.058, 'panel')
+            torus(f'kf_clamp_{zz:.2f}', 0.056, 0.008, (cx0 + 0.30, fy_, zz), mat='steel_dull')
+        pipe('heat_jacket', [(cx0 + 0.30, fy_, gz - 0.25), (cx0 + 0.30, fy_, 0.55)], 0.058, 'panel')
     else:
         # cryo pump
         cx0 = R_CH + 0.195

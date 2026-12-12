@@ -59,6 +59,8 @@ const PAGES = [
     keywords: "시뮬레이션 simulation pvd 크라이오 cryo cryopump 펌프 2단 온도 2nd stage 포화 saturation 재생 regeneration regen 상승률 rate of rise ror 릴리프 밸브 relief valve 오링 o-ring 누설 leak 베이스 압력 base pressure 압축기 compressor 헬륨" },
   { section: "guide", title: "정비 시뮬레이션: 타깃 수명이 다 됐을 때 (PVD)", path: "guide/sim-pvd-target.html",
     keywords: "시뮬레이션 simulation pvd 타깃 target 교체 replacement 수명 life kwh 침식 erosion 레이스트랙 racetrack 남은 두께 실드 shield 번인 burn-in 아크 arc 다크 스페이스 dark space 간격 토크 torque 증착 속도 deposition rate 마그네트론" },
+  { section: "guide", title: "정비 시뮬레이션: 챔버 압력이 흔들릴 때 (PECVD)", path: "guide/sim-pecvd-pressure.html",
+    keywords: "시뮬레이션 simulation pecvd 압력 pressure 흔들림 출렁임 헌팅 hunting 불안정 스로틀 밸브 throttle valve 버터플라이 butterfly 개도 position 자동 학습 learn 압력계 마노미터 manometer baratron 영점 zero 배기관 포어라인 foreline 가루 부산물 powder 균일도" },
   { section: "guide", title: "PM 체크리스트", path: "guide/pm.html",
     keywords: "pm preventive maintenance 예방정비 체크리스트 checklist loto 안전 정비" },
   { section: "guide", title: "서비스 리포트 작성기", path: "guide/report.html",
