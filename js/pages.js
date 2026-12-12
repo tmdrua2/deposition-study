@@ -37,6 +37,8 @@ const PAGES = [
     keywords: "시뮬레이션 simulation 아크 아킹 arc arcing 플라즈마 불안정 파티클 particle 타깃 target 노듈 nodule 실드 shield 번인 burn-in dc 전원 power supply 스퍼터 pvd" },
   { section: "guide", title: "정비 시뮬레이션: 두께 균일도가 나빠질 때", path: "guide/sim-pvd-unif.html",
     keywords: "시뮬레이션 simulation 균일도 uniformity 두께 thickness 두께 지도 map 49점 1시그마 쏠림 마그넷 마그네트론 magnetron 회전 rpm 벨트 타깃 침식 erosion 스퍼터 pvd" },
+  { section: "guide", title: "정비 시뮬레이션: 웨이퍼가 척에서 안 떨어질 때", path: "guide/sim-pvd-dechuck.html",
+    keywords: "시뮬레이션 simulation 디척 dechuck 척 chuck 정전척 esc 웨이퍼 붙음 sticking 리프트 핀 lift pin 과전류 이송 transfer 로봇 잔류 전하 헬륨 helium 세정 스퍼터 pvd" },
   { section: "guide", title: "PM 체크리스트", path: "guide/pm.html",
     keywords: "pm preventive maintenance 예방정비 체크리스트 checklist loto 안전 정비" },
   { section: "guide", title: "서비스 리포트 작성기", path: "guide/report.html",

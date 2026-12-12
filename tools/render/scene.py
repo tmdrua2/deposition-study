@@ -375,7 +375,37 @@ def build_tool(state):
                 box(f'flake_{i}', (rnd.uniform(0.014, 0.04), 0.0012, rnd.uniform(0.010, 0.028)),
                     (math.cos(ang) * rr, math.sin(ang) * rr, H0 + HB - 0.05 - rnd.uniform(0, 0.16)), 'flake', bevel=0,
                     rot=(rnd.uniform(-0.6, 0.6), rnd.uniform(-0.5, 0.5), ang + PI / 2 + rnd.uniform(-0.5, 0.5)))
-        cyl('platen_wafer', 0.15, 0.002, (0, 0, H0 + 0.126), mat='screen_off', bevel=0)
+        wf = state.get('wafer')   # None | 'stuck' | 'lifted'
+        top = H0 + 0.125          # 척(플래튼) 윗면
+        if not wf:
+            cyl('platen_wafer', 0.15, 0.002, (0, 0, H0 + 0.126), mat='screen_off', bevel=0)
+        else:
+            MATS.setdefault('wafer_ti', mat_plain('wafer_ti', (0.55, 0.56, 0.58), metal=1, rough=0.28))
+            MATS.setdefault('esc_ceramic', mat_plain('esc_ceramic', (0.05, 0.05, 0.055), rough=0.35))
+            cyl('esc_top', 0.152, 0.002, (0, 0, top + 0.0005), mat='esc_ceramic', bevel=0.0005)
+            # 척 표면의 가스 홈(헬륨 그루브)
+            torus('esc_groove', 0.11, 0.0012, (0, 0, top + 0.0012), mat='steel_dull')
+            pins = [(0.08 * math.cos(math.radians(a)), 0.08 * math.sin(math.radians(a))) for a in (90, 210, 330)]
+            if wf in ('empty', 'clean'):
+                # 웨이퍼를 꺼낸 척 표면: 가장자리 쪽에 얇은 증착물 얼룩, 핀은 내려가 있음
+                MATS.setdefault('esc_residue', mat_plain('esc_residue', (0.30, 0.27, 0.23), metal=0.4, rough=0.45))
+                if wf == 'empty':
+                    tube('esc_residue', 0.151, 0.128, 0.0006, (0, 0, top + 0.0016), mat='esc_residue', bevel=0)
+                for i, (px, py) in enumerate(pins):
+                    cyl(f'lift_hole_{i}', 0.006, 0.0008, (px, py, top + 0.0016), mat='screen_off', bevel=0)
+            elif wf == 'stuck':
+                ang = math.radians(5.5)          # 앞쪽(-Y) 가장자리는 척에 붙고 뒤쪽이 들림
+                slope = math.tan(ang); zc = top + 0.0028 + 0.15 * slope
+                cyl('platen_wafer', 0.15, 0.0016, (0, 0, zc), rot=(ang, 0, 0), mat='wafer_ti', bevel=0)
+                for i, (px, py) in enumerate(pins):
+                    zt = zc + py * slope - 0.0012
+                    cyl(f'lift_pin_{i}', 0.0035, zt - (H0 + 0.07), (px, py, (zt + H0 + 0.07) / 2), mat='steel', bevel=0.0008)
+            else:
+                zc = top + 0.014
+                cyl('platen_wafer', 0.15, 0.0016, (0, 0, zc), mat='wafer_ti', bevel=0)
+                for i, (px, py) in enumerate(pins):
+                    zt = zc - 0.0009
+                    cyl(f'lift_pin_{i}', 0.0035, zt - (H0 + 0.07), (px, py, (zt + H0 + 0.07) / 2), mat='steel', bevel=0.0008)
         cyl('ch_inner_floor', R_CH - 0.02, 0.005, (0, 0, H0 + 0.032), mat='steel_dull', bevel=0)
 
     # ---- viewport on front (-Y), slightly to the left

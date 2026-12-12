@@ -40,6 +40,11 @@ SHOTS = {
     'unif_magnet': dict(st={}, mag_disp=('38', '60'), cam=((0.30, -0.72, 1.93), (0.0, -0.04, 1.66), 45, 4.0)),
     'unif_magnet_ok': dict(st={}, mag_disp=('60', '60'), cam=((0.30, -0.72, 1.93), (0.0, -0.04, 1.66), 45, 4.0)),
     'unif_target': dict(st={'lid_open': -72, 'skew': True}, cam=((0.12, -0.72, 1.52), (0.0, 0.30, 1.74), 38, 5.6)),
+    # ---- 4편: 디척 실패 ----
+    'dechuck_stuck': dict(st={'lid_open': -72, 'wafer': 'stuck'}, cam=((-0.33, -0.17, 1.17), (0.0, 0.03, 1.085), 34, 5.6), exposure=-1.7),
+    'dechuck_ok': dict(st={'lid_open': -72, 'wafer': 'lifted'}, cam=((-0.33, -0.17, 1.17), (0.0, 0.03, 1.085), 34, 5.6), exposure=-1.7),
+    'dechuck_esc': dict(st={'lid_open': -72, 'wafer': 'empty'}, cam=((-0.20, -0.36, 1.30), (0.0, 0.03, 1.08), 34, 5.6), exposure=-1.7),
+    'dechuck_esc_clean': dict(st={'lid_open': -72, 'wafer': 'clean'}, cam=((-0.20, -0.36, 1.30), (0.0, 0.03, 1.08), 34, 5.6), exposure=-1.7),
     'regen':     dict(st={'regen': True, 'gate_closed': True, 'cryo_disp': ('REGEN', '142 K', False)}, cam=((1.85, -0.70, 1.22), (1.10, 0.0, 1.07), 55, 5.0)),
 }
 
@@ -47,6 +52,7 @@ def run(name, res=(1600, 900), samples=128):
     cfg = SHOTS[name]; st = cfg['st']
     s = S.reset(); s.cycles.samples = samples
     s.render.resolution_x, s.render.resolution_y = res
+    s.view_settings.exposure = cfg.get('exposure', s.view_settings.exposure)
     S.make_materials()
     a, b, warn = st.get('cryo_disp', ('65 K', '14 K', False))
     screen_tex('/tmp/cryo_disp.png', 640, 260, [
@@ -100,6 +106,10 @@ def run(name, res=(1600, 900), samples=128):
         'target_face': S.lid_point((0.0, -0.15, S.H0 + S.HB - 0.011), st.get('lid_open', 0)),
         'nodule': S.lid_point((-0.12, -0.09, S.H0 + S.HB - 0.011), st.get('lid_open', 0)),
         'mag_disp': (0, -0.106, S.H0 + S.HB + 0.37),
+        'wafer_edge': (0, 0.14, S.H0 + 0.125 + 0.017),
+        'wafer_front': (0, -0.14, S.H0 + 0.126),
+        'lift_pin': (0.08 * math.cos(math.radians(210)), 0.08 * math.sin(math.radians(210)), S.H0 + 0.128),
+        'esc_surface': (0.06, -0.06, S.H0 + 0.126),
         'shield_flake': (-(S.R_CH - 0.045) * 0.3, -(S.R_CH - 0.045) * 0.95, S.H0 + S.HB - 0.10),
     }
     with open(f'{OUT}/{name}.json', 'w') as f:
