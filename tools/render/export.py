@@ -24,6 +24,7 @@ SCEN={
     'pecvd-pressure': ['pe_overview','tv_disp','tv_dirty','tv_clean','tv_disp_ok','pe_hero'],
     'pecvd-heater': ['pe_overview','ht_disp','ht_bad','ht_fixed','ht_disp_ok','pe_hero'],
     'pecvd-rfconn': ['pe_overview','rc_disp','rc_bad','rc_ok','rc_disp_ok','pe_hero'],
+    'cda': ['overview','cd_disp','cd_bad','cd_ok','cd_disp_ok','hero'],
     'interlock': ['overview','il_disp','il_bad','il_ok','il_disp_ok','hero'],
     'ald-lineheater': ['ald_overview','lh_disp','lh_gap','lh_fixed','lh_disp_ok'],
   'slit': ['overview','sv_disp','sv_close','sv_close_ok','sv_disp_ok'],
