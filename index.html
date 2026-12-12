@@ -18,45 +18,48 @@
     <section class="sc-hero" aria-labelledby="cover-title">
       <div class="sc-hero-in">
         <div class="sc-main">
-          <p class="sc-kicker">FIELD GUIDE · 증착 장비 정비</p>
           <h1 class="sc-title" id="cover-title">무슨 증상인가요?</h1>
-          <p class="sc-lede">PECVD, ALD, PVD와 공통 플랫폼의 증상마다 점검 순서, 관련 예방정비, 리포트 양식을 이어 두었습니다. 공부하며 정리한 가이드라서 실제 작업은 장비사 매뉴얼과 고객사 절차를 따릅니다.</p>
+          <p class="sc-lede">증상을 입력하면 1차 확인부터 조치까지 점검 순서를 보여 줍니다. PECVD, ALD, PVD와 공통 플랫폼을 다룹니다.</p>
           <!-- 검색: guide/index.html?q=… 로 이동 (스크립트 없이도 동작, file://에서도 됨) -->
           <form class="sc-search" role="search" action="guide/index.html" method="get">
             <label for="sc-q" class="sr-only">증상이나 알람 이름</label>
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-            <input id="sc-q" name="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="증상이나 알람 이름, 예) 파티클, 반사 전력">
+            <input id="sc-q" name="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="예: 파티클, 반사 전력, 펌프 트립">
             <button type="submit">찾기</button>
           </form>
-          <p class="sc-chips-h" id="alarm-h">자주 보는 증상·알람</p>
-          <ul class="sc-chips" aria-labelledby="alarm-h">
-            <li><a class="sc-chip" href="guide/index.html?q=%EB%B0%98%EC%82%AC%20%EC%A0%84%EB%A0%A5">반사 전력 높음</a></li>
-            <li><a class="sc-chip" href="guide/index.html?q=%ED%8E%8C%ED%94%84%20%ED%8A%B8%EB%A6%BD">펌프 트립</a></li>
-            <li><a class="sc-chip" href="guide/index.html?q=%EC%9D%B4%EC%86%A1%20%EC%98%A4%EB%A5%98">이송 오류</a></li>
-            <li><a class="sc-chip" href="guide/index.html?q=%EC%96%BC%EB%9D%BC%EC%9D%B4%EB%84%88">얼라이너 실패</a></li>
-            <li><a class="sc-chip" href="guide/index.html?q=%EB%A7%B5%ED%95%91">맵핑 오류</a></li>
-            <li><a class="sc-chip" href="guide/index.html?q=EMO">EMO 후 재가동</a></li>
-            <li><a class="sc-chip" href="guide/index.html?q=%ED%8C%8C%ED%8B%B0%ED%81%B4">파티클 증가</a></li>
-            <li><a class="sc-chip" href="guide/index.html?q=%EB%91%90%EA%BB%98%20%ED%8E%B8%EC%B0%A8">두께 편차</a></li>
-          </ul>
-          <p class="sc-chips-h" id="eq-h">장비로 보기</p>
-          <ul class="sc-chips" aria-labelledby="eq-h">
-            <li><a class="sc-chip is-eq" data-eq="pecvd" href="guide/index.html?eq=pecvd"><i aria-hidden="true"></i>PECVD</a></li>
-            <li><a class="sc-chip is-eq" data-eq="ald" href="guide/index.html?eq=ald"><i aria-hidden="true"></i>ALD</a></li>
-            <li><a class="sc-chip is-eq" data-eq="pvd" href="guide/index.html?eq=pvd"><i aria-hidden="true"></i>PVD</a></li>
-            <li><a class="sc-chip is-eq" data-eq="common" href="guide/index.html?eq=common"><i aria-hidden="true"></i>공통 플랫폼</a></li>
-          </ul>
+          <div class="sc-chip-row">
+            <p class="sc-chips-h" id="alarm-h">자주 찾는 증상</p>
+            <ul class="sc-chips" aria-labelledby="alarm-h">
+              <li><a class="sc-chip" href="guide/index.html?q=%EB%B0%98%EC%82%AC%20%EC%A0%84%EB%A0%A5">반사 전력 높음</a></li>
+              <li><a class="sc-chip" href="guide/index.html?q=%ED%8E%8C%ED%94%84%20%ED%8A%B8%EB%A6%BD">펌프 트립</a></li>
+              <li><a class="sc-chip" href="guide/index.html?q=%EC%9D%B4%EC%86%A1%20%EC%98%A4%EB%A5%98">이송 오류</a></li>
+              <li><a class="sc-chip" href="guide/index.html?q=%EC%96%BC%EB%9D%BC%EC%9D%B4%EB%84%88">얼라이너 실패</a></li>
+              <li><a class="sc-chip" href="guide/index.html?q=%EB%A7%B5%ED%95%91">맵핑 오류</a></li>
+              <li><a class="sc-chip" href="guide/index.html?q=EMO">EMO 후 재가동</a></li>
+              <li><a class="sc-chip" href="guide/index.html?q=%ED%8C%8C%ED%8B%B0%ED%81%B4">파티클 증가</a></li>
+              <li><a class="sc-chip" href="guide/index.html?q=%EB%91%90%EA%BB%98%20%ED%8E%B8%EC%B0%A8">두께 편차</a></li>
+            </ul>
+          </div>
+          <div class="sc-chip-row">
+            <p class="sc-chips-h" id="eq-h">장비별</p>
+            <ul class="sc-chips" aria-labelledby="eq-h">
+              <li><a class="sc-chip is-eq" data-eq="pecvd" href="guide/index.html?eq=pecvd"><i aria-hidden="true"></i>PECVD</a></li>
+              <li><a class="sc-chip is-eq" data-eq="ald" href="guide/index.html?eq=ald"><i aria-hidden="true"></i>ALD</a></li>
+              <li><a class="sc-chip is-eq" data-eq="pvd" href="guide/index.html?eq=pvd"><i aria-hidden="true"></i>PVD</a></li>
+              <li><a class="sc-chip is-eq" data-eq="common" href="guide/index.html?eq=common"><i aria-hidden="true"></i>공통 플랫폼</a></li>
+            </ul>
+          </div>
         </div>
 
         <aside class="sc-first" aria-labelledby="first-h">
           <h2 id="first-h">처음 5분, 1차 대응</h2>
-          <p>어떤 증상이든 부품을 만지기 전에 이 순서로.</p>
+          <p>부품에 손대기 전에 이 순서를 먼저 따릅니다.</p>
           <ol>
-            <li><b>안전 먼저</b><span>가스 경보, 연기, 냄새, 누수가 있으면 다가가지 말고 바로 알립니다.</span></li>
-            <li><b>그대로 남기기</b><span>알람 화면과 웨이퍼 위치를 기록합니다. 리셋은 담당자와 정한 뒤에.</span></li>
-            <li><b>묻고 기록 보기</b><span>언제부터, 어느 챔버, 직전 작업을 묻고 이력과 맞춰 봅니다.</span></li>
-            <li><b>범위와 시점</b><span>한 챔버인지 여럿인지, 갑자기인지 서서히인지.</span></li>
-            <li><b>보고하고 넘기기</b><span>한 것과 하지 않은 것을 리포트로. 반복 알람은 바로 선임에게.</span></li>
+            <li><b>안전 확인</b><span>가스 경보, 연기, 냄새, 누수가 있으면 접근하지 않고 즉시 알립니다.</span></li>
+            <li><b>현장 보존</b><span>알람 화면과 웨이퍼 위치를 기록합니다. 리셋은 담당자와 협의한 뒤 진행합니다.</span></li>
+            <li><b>문진과 이력 확인</b><span>발생 시점, 챔버, 직전 작업을 묻고 알람·PM 이력과 대조합니다.</span></li>
+            <li><b>범위와 양상 판단</b><span>한 챔버에 국한되는지, 갑자기 생겼는지 서서히 나빠졌는지 가립니다.</span></li>
+            <li><b>보고와 인계</b><span>조치한 것과 하지 않은 것을 리포트로 남기고, 반복 알람은 선임에게 넘깁니다.</span></li>
           </ol>
           <a class="sc-more" href="guide/index.html#rt-title">자세한 설명 보기<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
         </aside>
@@ -77,26 +80,26 @@
     <!-- ===== 현장 도구: 세 칸 + 이 기기에 남은 작업 이어 하기 (js/guide/cover.js) ===== -->
     <section class="sc-tools" aria-labelledby="tools-h">
       <div class="cv-head">
-        <h2 id="tools-h"><span class="cv-h-ko">현장 도구</span> <span class="cv-h-en">Field Tools</span></h2>
-        <p class="cv-lead">찾고, 정비하고, 남기는 세 단계. 체크와 리포트는 이 기기 브라우저에만 저장됩니다.</p>
+        <h2 id="tools-h"><span class="cv-h-ko">현장 도구</span></h2>
+        <p class="cv-lead">증상 확인부터 정비, 보고까지 한곳에서 이어집니다. 체크 내용과 리포트는 이 기기에만 저장됩니다.</p>
       </div>
       <ul class="sc-bento">
         <li class="sc-tile is-find">
           <a class="sc-tile-link" href="guide/index.html"><span class="sc-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></span>
-            <span class="sc-tile-no">01</span><span class="sc-tile-t">증상으로 찾기</span>
-            <span class="sc-tile-d">증상을 고르면 1차 확인부터 손대는 단계까지 순서대로 보여 주고, 선임 승인이 필요한 증상은 따로 표시합니다.</span></a>
+            <span class="sc-tile-t">증상으로 찾기</span>
+            <span class="sc-tile-d">점검 순서를 단계별로 보여 주고, 자격자 작업과 선임 승인이 필요한 증상을 구분해 표시합니다.</span></a>
           <div class="sc-resume" data-resume="recent" hidden></div>
         </li>
         <li class="sc-tile">
           <a class="sc-tile-link" href="guide/pm.html"><span class="sc-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M8.5 10.5l1.5 1.5 3-3M8.5 16.5l1.5 1.5 3-3"/></svg></span>
-            <span class="sc-tile-no">02</span><span class="sc-tile-t">PM 체크리스트</span>
-            <span class="sc-tile-d">작업 전 안전 확인 6가지를 마친 뒤 모듈별 예방정비 항목을 체크합니다.</span></a>
+            <span class="sc-tile-t">PM 체크리스트</span>
+            <span class="sc-tile-d">작업 전 안전 확인을 마치고 모듈별 점검 항목을 하나씩 체크합니다.</span></a>
           <div class="sc-resume" data-resume="pm" hidden></div>
         </li>
         <li class="sc-tile">
           <a class="sc-tile-link" href="guide/report.html"><span class="sc-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 15.5h5"/></svg></span>
-            <span class="sc-tile-no">03</span><span class="sc-tile-t">서비스 리포트</span>
-            <span class="sc-tile-d">본 것, 한 것, 하지 않은 것을 칸에 채우면 보고용 글이 만들어집니다.</span></a>
+            <span class="sc-tile-t">서비스 리포트</span>
+            <span class="sc-tile-d">관찰 내용, 조치, 미조치 사항을 입력하면 보고용 문서가 완성됩니다.</span></a>
           <div class="sc-resume" data-resume="report" hidden></div>
         </li>
       </ul>
@@ -105,7 +108,7 @@
     <!-- ===== 안전 띠 ===== -->
     <section class="sc-safety" aria-label="안전 안내">
       <span class="sc-safety-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5 21 19.5H3z"/><path d="M12 10v4.5M12 17.2v.3"/></svg></span>
-      <p><b>현장 안전 절차와 고객사 규정이 이 가이드보다 우선합니다.</b> <span>자격자 작업 표시가 붙은 단계는 교육받은 사람이 하고, 승인 필요 표시가 붙은 증상은 혼자 진행하지 않습니다.</span></p>
+      <p><b>현장 안전 절차와 고객사 규정이 이 가이드보다 우선합니다.</b> <span>자격자 작업은 교육 이수자만 수행하고, 승인 필요 증상은 단독으로 조치하지 않습니다.</span></p>
     </section>
 
     <!-- ===== 장비별 정비: 같은 크기 카드 5장 (js/home.js가 MENU_GROUPS "증착 장비"로 채움)
@@ -113,8 +116,8 @@
          휴대폰: 한 번 탭 = 확대 미리보기, 한 번 더 = 이동 · 키보드: Tab으로 이동, Enter로 열기 ===== -->
     <section class="cv-gallery" aria-labelledby="equipment">
       <div class="cv-head">
-        <h2 id="equipment"><span class="cv-h-ko">장비별 정비</span> <span class="cv-h-en">By Equipment</span></h2>
-        <p class="cv-lead">장비를 고르면 분해 그림으로 구성부터 보고, 부품마다 자주 생기는 문제와 점검 포인트로 이어집니다. 가이드의 증상 카드에서도 이 장비 페이지로 넘어올 수 있습니다.</p>
+        <h2 id="equipment"><span class="cv-h-ko">장비별 정비</span></h2>
+        <p class="cv-lead">분해 그림으로 장비 구성을 익히고, 부품별 주요 고장과 점검 포인트를 확인합니다.</p>
       </div>
       <ul class="eq-grid" id="lineup" aria-label="증착 장비 5종"></ul>
     </section>
@@ -122,17 +125,16 @@
     <!-- ===== 원리 익히기: 정비를 이해하기 위한 배경 (전공 기초 · 8대 공정) ===== -->
     <section class="cv-basics" aria-labelledby="basics">
       <div class="cv-head">
-        <p class="sc-eyebrow">원리 익히기</p>
-        <h2 id="basics"><span class="cv-h-ko">전공 기초</span> <span class="cv-h-en">Fundamentals</span></h2>
-        <p class="cv-lead">점검 순서가 왜 그런지 이해하려면 알아 둘 세 가지. 각 페이지는 그림을 단계별로 넘기며 읽고, 마지막에 직접 조건을 바꿔 봅니다.</p>
+        <h2 id="basics"><span class="cv-h-ko">원리 익히기</span></h2>
+        <p class="cv-lead">진공, 플라즈마, 박막 성장은 점검 순서의 근거가 되는 기초입니다. 그림을 단계별로 넘겨 보고, 마지막에 조건을 직접 바꿔 볼 수 있습니다.</p>
       </div>
       <ul class="bx-cards" id="index-basics"></ul>
     </section>
 
     <section class="cv-process" aria-labelledby="processes">
       <div class="cv-head">
-        <h2 id="processes"><span class="cv-h-ko">반도체 8대 공정</span> <span class="cv-h-en">Eight Major Processes</span></h2>
-        <p class="cv-lead">웨이퍼 제조부터 패키징까지 여덟 단계를 한 페이지에서 훑어보고, 증착이 그중 어디서 무엇을 만드는지 짚습니다.</p>
+        <h2 id="processes"><span class="cv-h-ko">반도체 8대 공정</span></h2>
+        <p class="cv-lead">웨이퍼 제조부터 패키징까지 전체 흐름 속에서 증착이 맡는 역할을 확인합니다.</p>
       </div>
       <!-- 미리보기 카드 하나 (전공 기초 카드와 같은 .bx-card 모양, 가로로 넓게) → process/index.html
            그림: 칩 단면 — 하늘색 층이 증착으로 만든 막 -->
@@ -157,20 +159,20 @@
 
     <section class="cover-sec is-about">
       <h2 id="about">이 가이드에 대해</h2>
-      <p class="cover-sec-lead">무엇을 바탕으로 만들었고, 어디까지 믿어도 되는지.</p>
+      <p class="cover-sec-lead">자료 출처와 활용 범위</p>
       <div class="about-body">
-        <p>증착 장비 CS 엔지니어 직무를 준비하며 공부한 내용을 현장 가이드 모양으로 정리했습니다.
+        <p>증착 장비 CS 엔지니어 직무를 준비하며 공부한 내용을 현장 가이드 형식으로 정리했습니다.
           증상별 점검 순서, 예방정비 체크리스트, 서비스 리포트 양식은 교재와 공개 자료를 바탕으로 한 일반적인 흐름이고,
-          특정 회사 장비의 절차나 기준값이 아닙니다.</p>
-        <p>사실 정보에는 각 페이지에 출처를 달았고, 장비마다 다르거나 확실하지 않은 내용에는
+          특정 장비사의 절차나 기준값과는 다를 수 있습니다.</p>
+        <p>각 페이지에 출처를 밝혔고, 장비마다 다르거나 확실하지 않은 내용에는
           <span class="verify-tag">검증 필요</span> 표시를 붙였습니다. 실제 작업은 장비사 매뉴얼, 고객사 안전 절차, 선임 엔지니어의 판단을 따릅니다.</p>
-        <p>PM 체크와 리포트 내용은 이 기기 브라우저에만 저장되고 어디로도 보내지 않습니다. 여럿이 쓰는 기기라면 작성 뒤 리포트 화면에서 지워 주세요.</p>
+        <p>PM 체크와 리포트는 이 기기의 브라우저에만 저장되며 외부로 전송되지 않습니다. 공용 기기에서는 작성 후 리포트 화면에서 삭제해 주세요.</p>
         <p class="about-sign">LAYER BY LAYER · 막이 한 층씩 쌓이듯, 한 단계씩.</p>
       </div>
     </section>
   </main>
 
-  <footer><span>LAYER BY LAYER · 증착 장비 정비 가이드. 공부하며 정리한 자료이고, 실제 작업 기준은 장비사 매뉴얼과 고객사 절차입니다. 출처는 각 페이지에 표기합니다.</span></footer>
+  <footer><span>LAYER BY LAYER · 증착 장비 정비 가이드. 학습용으로 정리한 자료이며, 실제 작업 기준은 장비사 매뉴얼과 고객사 절차입니다.</span></footer>
 
   <script src="js/pages.js"></script>
   <script src="js/main.js"></script>

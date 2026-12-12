@@ -2904,15 +2904,15 @@ main.cover { max-width: none; padding: 0; }
   padding: clamp(var(--sp-7), 9vh, var(--sp-9)) var(--edge-x) calc(var(--strip-h) + var(--sp-7));
   background-color: var(--fab-steel-deep);
   background-image:
+    radial-gradient(60% 70% at 85% 10%, var(--fab-fill-on-steel), transparent 70%),
     linear-gradient(90deg, var(--fab-grid-on-steel) 0 1px, transparent 1px),
     linear-gradient(0deg, var(--fab-grid-on-steel) 0 1px, transparent 1px);
-  background-size: var(--grid-cell) var(--grid-cell);
+  background-size: auto, var(--grid-cell) var(--grid-cell), var(--grid-cell) var(--grid-cell);
   color: var(--fab-on-steel);
 }
 .sc-hero-in { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--sp-8); align-items: start; max-width: var(--cover-max); }
-.sc-kicker { margin: 0 0 var(--sp-3); color: var(--fab-on-steel-muted); font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: var(--ls-label); }
 .sc-title { margin: 0; padding: 0; border: 0; color: var(--fab-white); font-size: var(--fs-4xl); font-weight: var(--fw-heavy); letter-spacing: var(--ls-tight); line-height: var(--lh-tight); }
-.sc-lede { max-width: 36em; margin: var(--sp-4) 0 0; color: var(--fab-on-steel-muted); font-size: var(--fs-md); line-height: var(--lh-relaxed); }
+.sc-lede { max-width: 30em; margin: var(--sp-4) 0 0; color: var(--fab-on-steel-muted); font-size: var(--fs-md); line-height: var(--lh-relaxed); }
 
 .sc-search { position: relative; display: flex; gap: var(--sp-2); max-width: 40rem; margin-top: var(--sp-6);
   padding: var(--sp-1); border-radius: var(--r-pill); background: var(--fab-white); box-shadow: var(--fab-shadow-3); }
@@ -2928,7 +2928,9 @@ main.cover { max-width: none; padding: 0; }
 .sc-search button:hover { background: var(--fab-pass-ink); }
 .sc-search button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
-.sc-chips-h { margin: var(--sp-5) 0 var(--sp-2); color: var(--fab-on-steel-muted); font-size: var(--fs-xs); font-weight: var(--fw-semibold); letter-spacing: var(--ls-label); }
+.sc-chip-row { display: grid; grid-template-columns: 7em minmax(0, 1fr); align-items: start; gap: var(--sp-3); margin-top: var(--sp-5); }
+.sc-chip-row + .sc-chip-row { margin-top: var(--sp-3); }
+.sc-chips-h { margin: 0; padding-top: calc((var(--tap) - 1.5em) / 2); color: var(--fab-on-steel-muted); font-size: var(--fs-sm); font-weight: var(--fw-semibold); line-height: 1.5; }
 .sc-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
 .sc-chips li { margin: 0; }
 .sc-chip { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); padding: 0 var(--sp-4);
@@ -2952,6 +2954,11 @@ main.cover { max-width: none; padding: 0; }
 .sc-first li::before { content: counter(sc); grid-row: 1 / span 2; display: grid; place-items: center; width: var(--step-no); height: var(--step-no);
   border-radius: var(--r-round); background: var(--fab-steel-deep); color: var(--fab-on-steel); font-family: var(--font-mono); font-size: var(--fs-xs); }
 .sc-first li:first-child::before { background: var(--fab-fail); color: var(--fab-white); }   /* 1번 = 안전: 붉은 점 하나만 */
+/* 단계 사이를 잇는 세로선: 순서가 있는 목록임을 보여 줌 */
+.sc-first li { position: relative; border-top: 0; }
+.sc-first li:not(:last-child)::after { content: ""; position: absolute; left: calc(var(--step-no) / 2); top: calc(var(--sp-3) + var(--step-no) + var(--sp-1));
+  bottom: calc(-1 * var(--sp-1)); width: 1px; background: var(--fab-haze); }
+.sc-first li b { display: block; margin-bottom: 2px; }
 .sc-first li b { color: var(--fab-ink); font-size: var(--fs-md); }
 .sc-first li span { color: var(--fab-steel-ink); }
 .sc-more { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); margin-top: var(--sp-2);
@@ -2973,20 +2980,27 @@ main.cover { max-width: none; padding: 0; }
 
 /* ---------- 현장 도구: 세 칸 (벤토) + 이어 하기 ---------- */
 .sc-tools { padding: var(--sp-9) var(--edge-x) var(--sp-7); background: var(--fab-mist); }
-.sc-eyebrow { margin: 0; color: var(--fab-pass-ink); font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: var(--fw-semibold); letter-spacing: var(--ls-label); }
 .sc-bento { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-4); max-width: var(--cover-max); margin: 0; padding: 0; list-style: none; }
 .sc-tile { display: flex; flex-direction: column; margin: 0; border: 1px solid var(--card-border); border-radius: var(--r-xl); background: var(--fab-white);
-  box-shadow: var(--fab-shadow-1); overflow: hidden; transition: box-shadow var(--dur-fast) var(--ease-standard), transform var(--dur-fast) var(--ease-standard); }
-.sc-tile:hover { box-shadow: var(--fab-shadow-2); transform: translateY(-2px); }
+  box-shadow: var(--fab-shadow-1); overflow: hidden; transition: box-shadow var(--dur-fast) var(--ease-standard); }
+.sc-tile:hover { box-shadow: var(--fab-shadow-2); }
 .sc-tile-link { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--sp-1) var(--sp-3); flex: 1 1 auto;
   padding: var(--sp-6); color: var(--fab-ink); text-decoration: none; }
 .sc-tile-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -4px; border-radius: var(--r-xl); }
 .sc-ico { grid-row: 1 / span 2; display: grid; place-items: center; width: calc(var(--tap) + var(--sp-1)); height: calc(var(--tap) + var(--sp-1));
   border-radius: var(--r-lg); background: var(--fab-mist); color: var(--fab-steel-deep); }
 .sc-ico svg { width: var(--icon-md); height: var(--icon-md); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.is-find .sc-ico { background: var(--fab-steel-deep); color: var(--fab-on-steel); }
-.sc-tile-no { color: var(--fab-steel-ink); font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: var(--ls-label); }
-.sc-tile-t { font-size: var(--fs-xl); font-weight: var(--fw-bold); letter-spacing: -0.015em; }
+/* 증상 찾기 칸 = 가장 자주 쓰는 도구 → 첫 화면과 같은 짙은 스틸로 무게를 줌 (나머지 두 칸은 흰색) */
+.sc-tile.is-find { border-color: transparent; background: var(--fab-steel-deep); }
+.is-find .sc-tile-link { color: var(--fab-white); }
+.is-find .sc-ico { background: var(--fab-fill-on-steel-hover); color: var(--fab-on-steel); }
+.is-find .sc-tile-d { color: var(--fab-on-steel-muted); }
+.is-find .sc-tile-link:focus-visible { outline-color: var(--fab-pass); }
+.is-find .sc-resume { border-top-color: var(--fab-line-on-steel); background: var(--fab-fill-on-steel); }
+.is-find .sc-resume-h { color: var(--fab-on-steel-muted); }
+.is-find .sc-resume a { color: var(--fab-on-steel); }
+.is-find .sc-resume a small { background: var(--fab-fill-on-steel-hover); color: var(--fab-on-steel); }
+.sc-tile-t { grid-row: 1 / span 2; font-size: var(--fs-xl); font-weight: var(--fw-bold); letter-spacing: -0.015em; }
 .sc-tile-d { grid-column: 1 / -1; margin-top: var(--sp-3); color: var(--fab-steel-ink); font-size: var(--fs-sm); line-height: var(--lh-relaxed); }
 .sc-resume { display: grid; gap: var(--sp-1); padding: var(--sp-4) var(--sp-6) var(--sp-5); border-top: 1px dashed var(--border); background: var(--fab-pass-tint); }
 .sc-resume[hidden] { display: none; }
@@ -3018,6 +3032,8 @@ main.cover { max-width: none; padding: 0; }
   .sc-bento { grid-template-columns: minmax(0, 1fr); }
   .sc-tile-link { padding: var(--sp-5); }
   .sc-resume { padding: var(--sp-3) var(--sp-5) var(--sp-4); }
+  .sc-chip-row { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
+  .sc-chips-h { padding-top: 0; }
   .sc-chips { flex-wrap: nowrap; overflow-x: auto; margin-right: calc(-1 * var(--edge-x)); padding-right: var(--edge-x); scrollbar-width: none; }
   .sc-chips::-webkit-scrollbar { display: none; }
   .sc-search button { padding: 0 var(--sp-4); min-width: 0; }
@@ -3029,7 +3045,7 @@ main.cover { max-width: none; padding: 0; }
   .sc-chip.is-eq i, .sc-first li::before { forced-color-adjust: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sc-tile, .sc-tile:hover { transition: none; transform: none; }
+  .sc-tile { transition: none; }
 }
 
 /* ---------- 섹션 머리 (장면 2·4 공통): 한글 제목 + 영문 + 한 줄 설명 ---------- */

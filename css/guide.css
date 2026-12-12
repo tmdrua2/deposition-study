@@ -41,10 +41,6 @@ main.gd-main { max-width: none; padding: 0 0 var(--sp-9); }
 }
 .gd-search input:focus-visible { outline: 3px solid var(--fab-pass); outline-offset: 2px; }
 .gd-search svg { position: absolute; left: var(--sp-4); top: 50%; width: var(--icon-md); height: var(--icon-md); transform: translateY(-50%); color: var(--fab-steel-ink); pointer-events: none; }
-.gd-stat { display: flex; flex-wrap: wrap; gap: var(--sp-5); margin: var(--sp-5) 0 0; padding: 0; list-style: none; }
-.gd-stat li { margin: 0; }
-.gd-stat b { display: block; color: var(--fab-on-steel); font-size: var(--fs-2xl); font-weight: var(--fw-heavy); letter-spacing: -0.02em; line-height: 1.1; }
-.gd-stat span { color: var(--fab-on-steel-muted); font-size: var(--fs-sm); }
 
 /* 1차 대응 루틴 카드 (머리 띠 오른쪽) */
 .gd-routine { padding: var(--sp-5); border-radius: var(--r-xl); background: var(--fab-white); color: var(--fab-ink); box-shadow: var(--fab-shadow-3); }

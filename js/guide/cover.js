@@ -39,7 +39,7 @@
     });
     const top = Object.keys(count).sort((a, b) => count[b] - count[a])[0];
     if (top) {
-      pmBox.innerHTML = `<span class="sc-resume-h">이어 하기</span><a href="${ROOT}guide/pm.html?eq=${top}">${esc(NAMES[top])} PM, ${count[top]}개 항목 체크함</a>`;
+      pmBox.innerHTML = `<span class="sc-resume-h">이어 하기</span><a href="${ROOT}guide/pm.html?eq=${top}">${esc(NAMES[top])} PM, ${count[top]}개 항목 완료</a>`;
       pmBox.hidden = false;
     }
   }

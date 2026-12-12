@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>증상으로 찾기 | 정비 가이드 | LAYER BY LAYER · 증착 공정 노트</title>
+  <title>증상으로 찾기 | 정비 가이드 | LAYER BY LAYER</title>
   <meta name="description" content="PECVD·ALD·PVD 장비에서 보이는 증상으로 점검 순서, 관련 예방정비, 부품 정보를 한 번에 찾는 CS 엔지니어용 정비 가이드">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/guide.css">
@@ -22,28 +22,23 @@
       <div class="gd-wrap gd-hero-grid">
         <div>
           <nav class="gd-subnav" aria-label="정비 가이드 메뉴"><a href="index.html" aria-current="page">증상으로 찾기</a><a href="pm.html">PM 체크리스트</a><a href="report.html">서비스 리포트</a></nav>
-          <h1 id="gd-title">지금 보이는 증상을<br>입력하세요</h1>
-          <p class="gd-lede">PECVD, ALD, PVD와 공통 플랫폼에서 정리한 증상마다 점검 순서와 관련 예방정비를 바로 보여 줍니다. <b>자격자 작업</b> 표시가 붙은 단계는 교육받은 사람이 현장 안전 절차대로 합니다.</p>
+          <h1 id="gd-title">증상으로 찾기</h1>
+          <p class="gd-lede">증상마다 점검 순서와 관련 예방정비를 함께 보여 줍니다. <b>자격자 작업</b> 단계는 교육 이수자가 현장 안전 절차에 따라 수행합니다.</p>
           <form class="gd-search" role="search" action="#" onsubmit="return false">
             <label for="gd-q" class="sr-only">증상 검색</label>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input id="gd-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="예) 파티클, 두께 편차, 아킹, 압력이 안 내려감">
+            <input id="gd-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="예: 파티클, 두께 편차, 아킹, 펌프 다운 지연">
           </form>
-          <ul class="gd-stat" aria-label="가이드에 담긴 양">
-            <li><b data-stat="issues">0</b><span>증상</span></li>
-            <li><b data-stat="steps">0</b><span>점검 단계</span></li>
-            <li><b data-stat="pm">0</b><span>예방정비 항목</span></li>
-          </ul>
         </div>
         <aside class="gd-routine" aria-labelledby="rt-title">
-          <h2 id="rt-title">처음 5분, 1차 대응 순서</h2>
-          <p>어떤 증상이든 부품을 만지기 전에 이 순서로 시작합니다.</p>
+          <h2 id="rt-title">처음 5분, 1차 대응</h2>
+          <p>부품에 손대기 전에 이 순서를 먼저 따릅니다.</p>
           <ol>
-            <li><div><b>안전 먼저</b><span>가스 경보, 연기, 냄새, 누수가 있으면 장비에 다가가지 말고 고객사 안전 담당과 선임에게 바로 알립니다. 현장 안전 절차가 이 사이트보다 우선입니다.</span></div></li>
-            <li><div><b>그대로 남기기</b><span>알람 화면, 타워 램프 색, 웨이퍼 위치를 사진이나 메모로 남깁니다. 알람 리셋, 재시작, 웨이퍼 회수는 선임이나 고객사 담당자와 정한 뒤에 합니다.</span></div></li>
-            <li><div><b>묻고 기록 보기</b><span>언제부터, 어느 챔버에서, 직전에 무엇을 했는지(PM, 부품 교체, 레시피 변경) 묻고 알람·PM·레시피 이력과 맞춰 봅니다.</span></div></li>
-            <li><div><b>범위와 시점</b><span>한 챔버만인지 여러 챔버인지, 갑자기인지 서서히인지 정합니다.</span></div></li>
-            <li><div><b>보고하고 넘기기</b><span>확인한 것과 하지 않은 것을 <a href="report.html">서비스 리포트</a>로 공유합니다. 같은 알람이 반복되거나 웨이퍼가 깨졌으면 바로 선임에게 넘깁니다.</span></div></li>
+            <li><div><b>안전 확인</b><span>가스 경보, 연기, 냄새, 누수가 있으면 장비에 접근하지 않고 고객사 안전 담당과 선임에게 즉시 알립니다. 현장 안전 절차가 이 사이트보다 우선입니다.</span></div></li>
+            <li><div><b>현장 보존</b><span>알람 화면, 타워 램프 색, 웨이퍼 위치를 사진이나 메모로 남깁니다. 알람 리셋, 재가동, 웨이퍼 회수는 선임 또는 고객사 담당자와 협의한 뒤 진행합니다.</span></div></li>
+            <li><div><b>문진과 이력 확인</b><span>발생 시점, 해당 챔버, 직전 작업(PM, 부품 교체, 레시피 변경)을 확인하고 알람·PM·레시피 이력과 대조합니다.</span></div></li>
+            <li><div><b>범위와 양상 판단</b><span>한 챔버에 국한되는지 여러 챔버에 걸치는지, 갑자기 생겼는지 서서히 나빠졌는지 가립니다.</span></div></li>
+            <li><div><b>보고와 인계</b><span>확인한 것과 하지 않은 것을 <a href="report.html">서비스 리포트</a>로 공유합니다. 같은 알람이 반복되거나 웨이퍼가 파손됐다면 즉시 선임에게 인계합니다.</span></div></li>
           </ol>
         </aside>
       </div>
@@ -61,7 +56,7 @@
       <div class="gd-wrap">
         <h2 id="res-title" class="sr-only">검색 결과</h2>
         <ul class="gd-list" data-results></ul>
-        <noscript><p class="gd-empty">이 화면은 자바스크립트가 켜져 있어야 증상 목록을 보여 줍니다. 장비별 <a href="../equipment/pvd/troubleshooting.html">문제와 점검</a> 페이지는 그대로 볼 수 있습니다.</p></noscript>
+        <noscript><p class="gd-empty">증상 목록은 자바스크립트를 켜야 표시됩니다. 장비별 <a href="../equipment/pvd/troubleshooting.html">문제와 점검</a> 페이지는 그대로 볼 수 있습니다.</p></noscript>
       </div>
     </section>
 
@@ -70,8 +65,8 @@
         <h2 id="tools-title">현장 도구</h2>
         <ul class="gd-tools">
           <li><a href="pm.html"><b>PM 체크리스트</b><span>장비와 모듈을 고르고 항목을 하나씩 체크합니다. 진행 상황은 이 기기에 저장됩니다.</span></a></li>
-          <li><a href="report.html"><b>서비스 리포트 작성기</b><span>증상, 확인 내용, 조치, 결과를 채우면 보고용 글이 바로 만들어집니다.</span></a></li>
-          <li><a href="../equipment/pvd/troubleshooting.html"><b>점검 원리 익히기</b><span>네 칸 점검 틀과 점검 게임으로 왜 이 순서인지 배웁니다. <span class="is-soon">학습용</span></span></a></li>
+          <li><a href="report.html"><b>서비스 리포트 작성기</b><span>증상, 확인 내용, 조치, 결과를 입력하면 보고용 문서가 완성됩니다.</span></a></li>
+          <li><a href="../equipment/pvd/troubleshooting.html"><b>점검 원리 익히기</b><span>네 칸 점검 틀과 점검 게임으로 점검 순서의 이유를 익힙니다. <span class="is-soon">학습용</span></span></a></li>
         </ul>
       </div>
     </section>
@@ -82,14 +77,14 @@
           <span class="gd-safety-mark" aria-hidden="true">!</span>
           <div>
             <h2 id="safety-title">이 가이드의 한계</h2>
-            <p>교과서와 공개 자료로 정리한 대표 순서입니다. 실제 기준값, 부품 번호, 작업 허가는 장비사 매뉴얼과 고객사 절차를 따릅니다. <span class="verify-tag">검증 필요</span> 표시는 아직 교과서와 대조하지 않은 문장입니다.</p>
+            <p>교과서와 공개 자료를 바탕으로 정리한 일반적인 순서입니다. 기준값, 부품 번호, 작업 허가는 장비사 매뉴얼과 고객사 절차를 따릅니다. <span class="verify-tag">검증 필요</span> 표시는 아직 교과서와 대조하지 않은 내용입니다.</p>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer><a href="../index.html">← 목차로 돌아가기</a></footer>
+  <footer><a href="../index.html">처음 화면으로</a></footer>
 
   <script src="../js/pages.js"></script>
   <script src="../js/main.js"></script>

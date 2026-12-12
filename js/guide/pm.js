@@ -47,8 +47,8 @@
     const n = [...all].filter((c) => c.checked).length;
     const ok = n === all.length;
     preEl.textContent = ok
-      ? "오늘 작업 전 확인을 모두 마쳤습니다."
-      : `오늘 작업 전 확인 ${n} / ${all.length}. 다 체크한 뒤 아래 항목을 시작하세요. (날짜가 바뀌면 다시 체크)`;
+      ? "오늘 작업 전 안전 확인을 마쳤습니다."
+      : `작업 전 안전 확인 ${n} / ${all.length}. 모두 체크한 뒤 점검을 시작하세요. 날짜가 바뀌면 초기화됩니다.`;
     if (mods) mods.classList.toggle("is-locked", !ok);   // 흐리게만 함 (누르는 것은 막지 않음)
   }
   preStatus();
@@ -82,7 +82,7 @@
         <h3>${esc(g.partName)} <small data-group-count></small></h3>
         <div class="gd-card-meta"><span class="gd-eq"><span class="gd-dot" style="--dot:${EQ[g.eq].color}" aria-hidden="true"></span>${EQ[g.eq].name}</span>${g.partEn ? `<span>${esc(g.partEn)}</span>` : ""}</div>
         <ul class="pm-items">${items}</ul>
-        <div class="pm-card-foot"><a class="gd-btn" href="${ROOT + g.link}">부품 보기</a><a class="gd-btn" href="index.html?eq=${g.eq}&amp;q=${encodeURIComponent(g.partName)}">이 부품 증상</a></div>
+        <div class="pm-card-foot"><a class="gd-btn" href="${ROOT + g.link}">부품 보기</a><a class="gd-btn" href="index.html?eq=${g.eq}&amp;q=${encodeURIComponent(g.partName)}">이 부품의 증상</a></div>
       </article></li>`;
     }).join("");
     $("[data-to-report]").href = `report.html?from=pm&eq=${eq}`;

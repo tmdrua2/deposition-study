@@ -26,7 +26,7 @@
 
   function fillIssues(eq, keep) {
     const list = issues.filter((i) => i.eq === eq);
-    issSel.innerHTML = `<option value="">고르세요</option>` +
+    issSel.innerHTML = `<option value="">선택</option>` +
       list.map((i) => `<option value="${i.id}">${esc(i.partName)} · ${esc(clean(i.problem))}</option>`).join("") +
       `<option value="pm">정기 예방정비 (PM)</option><option value="custom">직접 입력</option>`;
     if (keep) issSel.value = keep;
@@ -37,7 +37,7 @@
   function fillSteps(id, checked) {
     const it = issues.find((i) => i.id === id);
     customWrap.hidden = issSel.value !== "custom";
-    if (!it) { stepsBox.innerHTML = `<li><label><span></span><span>증상을 고르면 점검 단계가 여기 나옵니다. 직접 입력했다면 조치 칸에 적으세요.</span></label></li>`; return; }
+    if (!it) { stepsBox.innerHTML = `<li><label><span></span><span>증상을 선택하면 점검 단계가 표시됩니다. 직접 입력한 경우 조치 칸에 적어 주세요.</span></label></li>`; return; }
     stepsBox.innerHTML = it.checks.map((c, i) => {
       const k = stepKind(c, i);
       return `<li><label><input type="checkbox" data-step="${i}"${(checked || []).includes(i) ? " checked" : ""}><span>${esc(clean(k.text))}</span></label></li>`;
@@ -95,7 +95,7 @@
     if (F("cause").value.trim()) { L.push(""); L.push("3. 추정 원인"); L.push(F("cause").value.trim()); }
     if (F("action").value.trim()) { L.push(""); L.push("4. 조치"); L.push(F("action").value.trim()); }
     if (F("result").value) { L.push(""); L.push(`5. 결과: ${F("result").value}`); }
-    if (F("prevent").value.trim()) { L.push(""); L.push("6. 재발 방지·다음 할 일"); L.push(F("prevent").value.trim()); }
+    if (F("prevent").value.trim()) { L.push(""); L.push("6. 재발 방지와 후속 조치"); L.push(F("prevent").value.trim()); }
     if (F("author").value.trim()) { L.push(""); L.push(`작성: ${F("author").value.trim()}`); }
     return L.join("\n");
   }
@@ -122,20 +122,20 @@
   $("[data-copy]").addEventListener("click", () => {
     const t = text();
     const toast = (m, warn) => window.UI && UI.toast && UI.toast(m, warn ? { tone: "warn", ms: 6000 } : undefined);
-    const ok = () => toast("리포트 글을 복사했습니다");
+    const ok = () => toast("리포트를 복사했습니다");
     const fallback = () => {
       const r = document.createRange(); r.selectNodeContents(out);
       const s = getSelection(); s.removeAllRanges(); s.addRange(r);
       let done = false;
       try { done = document.execCommand("copy"); } catch (e) { done = false; }
-      if (done) ok(); else toast("자동 복사가 안 됩니다. 선택된 글을 길게 눌러 복사하세요.", true);
+      if (done) ok(); else toast("자동 복사를 지원하지 않는 환경입니다. 선택된 내용을 직접 복사해 주세요.", true);
     };
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok, fallback);
     else fallback();
   });
   $("[data-print]").addEventListener("click", () => window.print());
   $("[data-clear]").addEventListener("click", () => {
-    if (!confirm("이 기기에 저장된 리포트를 지우고 새로 쓸까요? 여럿이 쓰는 기기라면 작성 뒤 꼭 지워 주세요.")) return;
+    if (!confirm("이 기기에 저장된 리포트를 삭제할까요? 삭제한 내용은 되돌릴 수 없습니다.")) return;
     store.del("report");
     form.reset();
     F("prevent").dataset.auto = "";
@@ -164,7 +164,7 @@
   // 쓰던 리포트가 있는데 다른 증상으로 들어오면 먼저 물어봄
   const hasDraft = saved && ["interview", "cause", "action"].some((n) => (saved[n] || "").trim());
   const keepDraft = fromLink && hasDraft && saved.issue !== hashIssue &&
-    !confirm("작성 중인 리포트가 있습니다. 새 증상으로 다시 쓸까요? (취소하면 쓰던 리포트를 이어서 씁니다)");
+    !confirm("작성 중인 리포트가 있습니다. 새 증상으로 다시 작성할까요? 취소하면 기존 리포트를 이어서 씁니다.");
 
   if (keepDraft) {
     restore(saved);
