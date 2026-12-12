@@ -147,8 +147,18 @@ def make_materials():
     mat_plain('led_off', (0.08, 0.08, 0.08), rough=0.2)
     mat_plain('chamber_dark', (0.0, 0.0, 0.0), rough=0.9)
     mat_plain('plasma', (0.62, 0.42, 1.0), emis=(0.70, 0.48, 1.0), estr=140)
+    mat_plain('plasma_pe', (1.0, 0.45, 0.78), emis=(1.0, 0.42, 0.75), estr=140)   # PECVD (SiH4/N2O 등) 플라즈마: 분홍빛 [예시]
+    mat_plain('aln', (0.80, 0.80, 0.78), rough=0.42)                  # 세라믹 히터(AlN) 윗면
+    mat_plain('sh_face', (0.66, 0.67, 0.69), metal=1, rough=0.38)     # 샤워헤드 아랫면(알루미늄)
+    mat_plain('sh_hole', (0.01, 0.01, 0.012), rough=0.9)
+    mat_plain('powder', (0.86, 0.85, 0.80), rough=0.9)               # 샤워헤드에 쌓인 흰 증착물(분말)
     mat_plain('orange_ring', (0.85, 0.30, 0.04), rough=0.5)
     mat_plain('oring', (0.05, 0.05, 0.05), rough=0.55, coat=0.2)
+    mat_plain('nodule', (0.03, 0.03, 0.035), rough=0.7)
+    mat_plain('erosion', (0.07, 0.07, 0.075), metal=0.2, rough=0.6)   # 침식 띠: 빛을 덜 반사하는 짙은 회색
+    mat_plain('ti_target', (0.50, 0.50, 0.52), metal=1, rough=0.34)   # Ti 타깃: 알루미늄보다 어둡고 거친 회색
+    mat_plain('flake', (0.62, 0.60, 0.56), metal=1, rough=0.32)      # 들뜬 막: 뒤집혀 밝은 면이 보임
+    mat_plain('shield_dep', (0.27, 0.27, 0.29), metal=1, rough=0.62)  # 막이 두껍게 쌓인 실드 (짙은 무광 회색)
     mat_plain('ffu', (1, 1, 1), emis=(1.0, 0.98, 0.95), estr=4)
     mat_plain('brass', (0.78, 0.6, 0.3), metal=1, rough=0.3)
     mat_plain('nitrile', (0.18, 0.32, 0.75), rough=0.55)
@@ -194,6 +204,13 @@ def screen(name, w, h, loc, rot, mat):
     o = bpy.context.object; o.name = name; o.scale = (w, h, 1)
     bpy.ops.object.transform_apply(scale=True)
     return finish(o, mat, bevel=0)
+
+def lid_point(p, deg):
+    # 리드에 붙은 점이 리드를 deg만큼 열었을 때 가는 자리 (경첩 축 X)
+    zl = H0 + HB; hy, hz = R_CH + 0.07, zl + 0.02
+    if not deg: return p
+    a = math.radians(deg); y, z = p[1] - hy, p[2] - hz
+    return (p[0], hy + y * math.cos(a) - z * math.sin(a), hz + y * math.sin(a) + z * math.cos(a))
 
 def torus(name, R, r, loc, rot=(0, 0, 0), mat='oring'):
     bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, location=loc, rotation=rot, major_segments=128, minor_segments=24)
@@ -257,6 +274,7 @@ def build_tool(state):
     gate_closed = state.get('gate_closed', False)
     lid = state.get('lid_open', 0.0)      # degrees
     regen = state.get('regen', False)
+    pe = state.get('pecvd', False)          # 5편: PECVD 챔버(샤워헤드 리드, RF 정합기, 세라믹 히터)
 
     # ---- lower cabinet / frame
     box('cab_body', (1.30, 1.05, 0.86), (0.05, 0.02, 0.43), 'panel', bevel=0.006)
@@ -290,18 +308,43 @@ def build_tool(state):
     lid_objs = []
     zl = H0 + HB
     lid_objs.append(cyl('lid_plate', R_CH + 0.055, 0.045, (0, 0, zl + 0.0225), mat='steel', bevel=0.003))
-    lid_objs.append(cyl('cath_ins', 0.31, 0.03, (0, 0, zl + 0.06), mat='steel_dull', bevel=0.002))
-    lid_objs.append(cyl('cath_body', 0.29, 0.20, (0, 0, zl + 0.175), mat='steel', bevel=0.004))
-    lid_objs.append(cyl('cath_cap', 0.30, 0.025, (0, 0, zl + 0.2875), mat='steel_dull', bevel=0.003))
-    lid_objs.append(cyl('mag_motor', 0.10, 0.13, (0, 0, zl + 0.365), mat='panel_grey', bevel=0.005))
-    lid_objs.append(cyl('mag_motor_cap', 0.104, 0.02, (0, 0, zl + 0.44), mat='alu', bevel=0.003))
-    lid_objs.append(box('mag_conn', (0.06, 0.04, 0.05), (0.10, -0.02, zl + 0.37), 'black_rubber', bevel=0.004))
-    # power connector block + cable
-    lid_objs.append(box('hv_box', (0.16, 0.12, 0.09), (-0.18, 0.12, zl + 0.335), 'panel_grey', bevel=0.006))
-    lid_objs.append(box('hv_warn', (0.06, 0.002, 0.04), (-0.18, 0.059, zl + 0.335), 'yellow', bevel=0.0005))
-    # water fittings on cathode side
-    for i, (zz, mm) in enumerate(((zl + 0.13, 'blue_tube'), (zl + 0.21, 'red_tube'))):
-        lid_objs.append(cyl(f'wfit_{i}', 0.014, 0.05, (0.31, -0.06, zz), axis_rot('X'), mat='brass', verts=6, bevel=0.001))
+    if pe:
+        # 가스 분배 상판 + RF 정합기(매처) + 원격 플라즈마 세정원(RPS) — 일반적인 배치 예시
+        lid_objs.append(cyl('gas_box', 0.30, 0.06, (0, 0, zl + 0.075), mat='steel', bevel=0.003))
+        lid_objs.append(cyl('rf_feed', 0.05, 0.05, (0, 0, zl + 0.13), mat='alu', bevel=0.002))
+        lid_objs.append(box('rf_match', (0.38, 0.30, 0.20), (0.0, 0.02, zl + 0.255), 'panel_grey', bevel=0.008))
+        lid_objs.append(box('rf_match_lbl', (0.12, 0.002, 0.05), (-0.08, -0.131, zl + 0.29), 'label', bevel=0.0005))
+        lid_objs.append(box('rf_match_warn', (0.06, 0.002, 0.045), (0.10, -0.131, zl + 0.29), 'yellow', bevel=0.0005))
+        # 정합기 앞면 상태 표시등: 전원(초록), 튜닝 한계(주황, match_limit 상태일 때만 켜짐)
+        lid_objs.append(sphere('mt_led_pwr', 0.006, (-0.13, -0.131, zl + 0.215), 'led_green'))
+        lid_objs.append(sphere('mt_led_lim', 0.006, (-0.10, -0.131, zl + 0.215), 'led_amber' if state.get('match_limit') else 'led_off'))
+        for sx in (-1, 1):
+            for sz in (-1, 1):
+                lid_objs.append(cyl(f'mt_screw_{sx}{sz}', 0.005, 0.004, (sx * 0.17, -0.131, zl + 0.255 + sz * 0.08), axis_rot('Y'), mat='steel_dull', verts=12))
+        lid_objs.append(cyl('rf_conn', 0.022, 0.05, (0.19, 0.06, zl + 0.30), axis_rot('X'), mat='alu', verts=32))
+        for k in range(6):
+            lid_objs.append(box(f'rf_vent_{k}', (0.004, 0.18, 0.012), (0.191, 0.02, zl + 0.20 + k * 0.02), 'dark_struct', bevel=0))
+        lid_objs.append(box('rps', (0.15, 0.15, 0.24), (-0.22, 0.17, zl + 0.225), 'panel', bevel=0.008))
+        lid_objs.append(box('rps_lbl', (0.08, 0.002, 0.04), (-0.22, 0.094, zl + 0.28), 'label', bevel=0.0005))
+        lid_objs.append(cyl('rps_neck', 0.03, 0.06, (-0.22, 0.17, zl + 0.08), mat='steel', verts=48))
+        for i, (zz, mm) in enumerate(((zl + 0.07, 'blue_tube'), (zl + 0.09, 'red_tube'))):
+            lid_objs.append(cyl(f'wfit_{i}', 0.014, 0.05, (0.31, -0.06, zz), axis_rot('X'), mat='brass', verts=6, bevel=0.001))
+    else:
+        lid_objs.append(cyl('cath_ins', 0.31, 0.03, (0, 0, zl + 0.06), mat='steel_dull', bevel=0.002))
+        lid_objs.append(cyl('cath_body', 0.29, 0.20, (0, 0, zl + 0.175), mat='steel', bevel=0.004))
+        lid_objs.append(cyl('cath_cap', 0.30, 0.025, (0, 0, zl + 0.2875), mat='steel_dull', bevel=0.003))
+        lid_objs.append(cyl('mag_motor', 0.10, 0.13, (0, 0, zl + 0.365), mat='panel_grey', bevel=0.005))
+        lid_objs.append(cyl('mag_motor_cap', 0.104, 0.02, (0, 0, zl + 0.44), mat='alu', bevel=0.003))
+        # 마그네트론 회전 표시창 (3편: 회전 속도 확인)
+        lid_objs.append(box('mag_disp_frame', (0.11, 0.008, 0.062), (0, -0.101, zl + 0.37), 'dark_struct', bevel=0.003))
+        lid_objs.append(screen('mag_disp', 0.094, 0.046, (0, -0.1055, zl + 0.37), (math.radians(90), 0, 0), 'screen_mag'))
+        lid_objs.append(box('mag_conn', (0.06, 0.04, 0.05), (0.10, -0.02, zl + 0.37), 'black_rubber', bevel=0.004))
+        # power connector block + cable
+        lid_objs.append(box('hv_box', (0.16, 0.12, 0.09), (-0.18, 0.12, zl + 0.335), 'panel_grey', bevel=0.006))
+        lid_objs.append(box('hv_warn', (0.06, 0.002, 0.04), (-0.18, 0.059, zl + 0.335), 'yellow', bevel=0.0005))
+        # water fittings on cathode side
+        for i, (zz, mm) in enumerate(((zl + 0.13, 'blue_tube'), (zl + 0.21, 'red_tube'))):
+            lid_objs.append(cyl(f'wfit_{i}', 0.014, 0.05, (0.31, -0.06, zz), axis_rot('X'), mat='brass', verts=6, bevel=0.001))
     bolt_ring('b_lid', (0, 0, zl + 0.045), 'Z', 0.27, 16, phase=0.2)
     for o in bpy.data.objects:
         if o.name.startswith('b_lid_'): lid_objs.append(o)
@@ -309,28 +352,117 @@ def build_tool(state):
     for sx in (-1, 1):
         lid_objs.append(box(f'lid_handle_{sx}', (0.03, 0.12, 0.02), (sx * 0.40, -0.12, zl + 0.06), 'alu', bevel=0.006))
     # hoses from lid (flexible)
-    lid_objs.append(pipe('hose_blue', [(0.335, -0.06, zl + 0.13), (0.45, -0.02, zl + 0.15), (0.52, 0.25, zl + 0.45), (0.45, 0.55, zl + 0.95)], 0.009, 'blue_tube'))
-    lid_objs.append(pipe('hose_red', [(0.335, -0.06, zl + 0.21), (0.43, 0.0, zl + 0.26), (0.48, 0.25, zl + 0.52), (0.40, 0.55, zl + 0.98)], 0.009, 'red_tube'))
-    lid_objs.append(pipe('hv_cable', [(-0.18, 0.18, zl + 0.335), (-0.20, 0.35, zl + 0.42), (-0.25, 0.55, zl + 0.85), (-0.25, 0.62, zl + 1.4)], 0.018, 'cable'))
+    hz1, hz2 = (zl + 0.07, zl + 0.09) if pe else (zl + 0.13, zl + 0.21)
+    lid_objs.append(pipe('hose_blue', [(0.335, -0.06, hz1), (0.45, -0.02, hz1 + 0.02), (0.52, 0.25, zl + 0.45), (0.45, 0.55, zl + 0.95)], 0.009, 'blue_tube'))
+    lid_objs.append(pipe('hose_red', [(0.335, -0.06, hz2), (0.43, 0.0, hz2 + 0.05), (0.48, 0.25, zl + 0.52), (0.40, 0.55, zl + 0.98)], 0.009, 'red_tube'))
+    if pe and lid:
+        pass   # 리드를 열 때는 RF 케이블과 NF3 배관을 먼저 분리한 상태로 둔다
+    elif pe:
+        lid_objs.append(pipe('hv_cable', [(0.215, 0.06, zl + 0.30), (0.32, 0.20, zl + 0.40), (0.10, 0.55, zl + 0.85), (-0.25, 0.62, zl + 1.4)], 0.02, 'cable'))
+        lid_objs.append(pipe('hose_nf3', [(-0.22, 0.17, zl + 0.345), (-0.22, 0.30, zl + 0.50), (-0.30, 0.60, zl + 1.2)], 0.0064, 'steel'))
+    else:
+        lid_objs.append(pipe('hv_cable', [(-0.18, 0.18, zl + 0.335), (-0.20, 0.35, zl + 0.42), (-0.25, 0.55, zl + 0.85), (-0.25, 0.62, zl + 1.4)], 0.018, 'cable'))
 
     # 타깃 면(리드 아랫면): 리드와 함께 돌도록 lid_objs에 넣음
-    lid_objs.append(cyl('target', 0.24, 0.012, (0, 0, zl - 0.004), mat='alu', bevel=0.001))
-    rt = torus('racetrack', 0.15, 0.025, (0, 0, zl - 0.011), mat='steel_dull')
-    rt.scale = (1, 1, 0.12); lid_objs.append(rt)
+    if pe:
+        # 샤워헤드 아랫면: 가스 구멍 격자, 더러우면 가장자리부터 흰 분말이 쌓이고 구멍 일부가 막힘
+        lid_objs.append(cyl('target', 0.24, 0.012, (0, 0, zl - 0.004), mat='sh_face', bevel=0.001))
+        import random
+        rnd = random.Random(5); dirty = state.get('sh_dirty'); g = 0.021
+        n = int(0.22 / g)
+        for ix in range(-n, n + 1):
+            for iy in range(-n, n + 1):
+                x, y = ix * g + (g / 2 if iy % 2 else 0), iy * g * 0.87
+                r = math.hypot(x, y)
+                if r > 0.22: continue
+                if dirty and (r > 0.15 or rnd.random() < 0.12) and rnd.random() < (0.55 if r > 0.15 else 0.4):
+                    continue   # 막힌 구멍(분말에 덮임)
+                lid_objs.append(cyl(f'sh_h_{ix}_{iy}', 0.0028, 0.0008, (x, y, zl - 0.0102), mat='sh_hole', verts=12, bevel=0))
+        if dirty:
+            for i in range(90):
+                ang = rnd.uniform(0, 2 * PI); rr = rnd.uniform(0.13, 0.235) if i < 70 else rnd.uniform(0.0, 0.13)
+                rs = rnd.uniform(0.004, 0.013) if i < 70 else rnd.uniform(0.002, 0.006)
+                d = cyl(f'pw_{i}', rs, 0.0012, (math.cos(ang) * rr, math.sin(ang) * rr, zl - 0.0108), mat='powder', verts=20, bevel=0.0005)
+                d.scale = (1, rnd.uniform(0.6, 1.0), 1); lid_objs.append(d)
+            pr = torus('pw_ring', 0.226, 0.012, (0, 0, zl - 0.0106), mat='powder'); pr.scale = (1, 1, 0.04); lid_objs.append(pr)
+    else:
+        lid_objs.append(cyl('target', 0.24, 0.012, (0, 0, zl - 0.004), mat='ti_target', bevel=0.001))
+    if not state.get('skew') and not pe:   # 쏠린 침식 장면에선 고른 띠 대신 아래 침식 고리만 보임
+        rt = torus('racetrack', 0.15, 0.025, (0, 0, zl - 0.011), mat='steel_dull')
+        rt.scale = (1, 1, 0.12); lid_objs.append(rt)
+    if state.get('nodules'):
+        # 타깃 침식 띠 둘레의 검은 노듈(아킹 원인 후보) — 리드와 함께 돈다
+        import random
+        rnd = random.Random(7)
+        for i in range(70):
+            ang = rnd.uniform(0, 2 * PI); rr = 0.15 + rnd.uniform(-0.035, 0.035)
+            rs = rnd.uniform(0.0025, 0.006)
+            lid_objs.append(sphere(f'nod_{i}', rs, (math.cos(ang) * rr, math.sin(ang) * rr, zl - 0.011), 'nodule'))
+        # 침식 띠를 더 어둡게 보이게 하는 얇은 고리
+        er = torus('erosion', 0.15, 0.03, (0, 0, zl - 0.0105), mat='erosion')
+        er.scale = (1, 1, 0.05); lid_objs.append(er)
+    if state.get('skew'):
+        # 한쪽으로 쏠려 깊게 파인 침식 띠 (마그넷 회전이 느려졌을 때의 예시)
+        er = torus('erosion', 0.15, 0.028, (0.018, -0.010, zl - 0.0112), mat='erosion')
+        er.scale = (1, 1, 0.05); lid_objs.append(er)
+        dp = torus('erosion_deep', 0.152, 0.012, (0.034, -0.02, zl - 0.0118), mat='nodule')
+        dp.scale = (1, 1, 0.05); lid_objs.append(dp)
     hinge_y, hinge_z = R_CH + 0.07, zl + 0.02
+    global LID_HINGE; LID_HINGE = (hinge_y, hinge_z)
     cyl('hinge', 0.022, 0.24, (0, hinge_y, hinge_z), axis_rot('X'), mat='steel_dull')
     if lid:
         piv = bpy.data.objects.new('lid_pivot', None); bpy.context.collection.objects.link(piv)
         piv.location = (0, hinge_y, hinge_z)
+        bpy.context.view_layer.update()  # 부모 위치를 먼저 반영해야 자식이 제자리에 붙음
         for o in lid_objs:
             if o.name.startswith('hose') or o.name == 'hv_cable': continue
             mw = o.matrix_world.copy(); o.parent = piv; o.matrix_world = mw
         piv.rotation_euler = (math.radians(lid), 0, 0)
         # chamber interior visible: shield + oring + platen
         torus('lid_oring', R_CH + 0.012, 0.0045, (0, 0, zl + 0.001), mat='oring')
-        tube('shield', R_CH - 0.035, R_CH - 0.04, HB - 0.06, (0, 0, H0 + HB / 2 + 0.02), mat='steel_dull')
-        cyl('platen', 0.17, 0.05, (0, 0, H0 + 0.10), mat='steel_dull')
-        cyl('platen_wafer', 0.15, 0.002, (0, 0, H0 + 0.126), mat='screen_off', bevel=0)
+        tube('shield', R_CH - 0.035, R_CH - 0.04, HB - 0.06, (0, 0, H0 + HB / 2 + 0.02),
+             mat='shield_dep' if state.get('nodules') else 'steel_dull')
+        cyl('platen', 0.17, 0.05, (0, 0, H0 + 0.10), mat='aln' if pe else 'steel_dull')
+        if state.get('nodules'):
+            # 실드 윗단에 들뜬 막 조각(플레이크)
+            import random
+            rnd = random.Random(11)
+            for i in range(34):
+                ang = rnd.uniform(0, 2 * PI); rr = R_CH - 0.048
+                box(f'flake_{i}', (rnd.uniform(0.014, 0.04), 0.0012, rnd.uniform(0.010, 0.028)),
+                    (math.cos(ang) * rr, math.sin(ang) * rr, H0 + HB - 0.05 - rnd.uniform(0, 0.16)), 'flake', bevel=0,
+                    rot=(rnd.uniform(-0.6, 0.6), rnd.uniform(-0.5, 0.5), ang + PI / 2 + rnd.uniform(-0.5, 0.5)))
+        wf = state.get('wafer')   # None | 'stuck' | 'lifted'
+        top = H0 + 0.125          # 척(플래튼) 윗면
+        if not wf:
+            cyl('platen_wafer', 0.15, 0.002, (0, 0, H0 + 0.126), mat='screen_off', bevel=0)
+        else:
+            MATS.setdefault('wafer_ti', mat_plain('wafer_ti', (0.55, 0.56, 0.58), metal=1, rough=0.28))
+            MATS.setdefault('esc_ceramic', mat_plain('esc_ceramic', (0.05, 0.05, 0.055), rough=0.35))
+            cyl('esc_top', 0.152, 0.002, (0, 0, top + 0.0005), mat='esc_ceramic', bevel=0.0005)
+            # 척 표면의 가스 홈(헬륨 그루브)
+            torus('esc_groove', 0.11, 0.0012, (0, 0, top + 0.0012), mat='steel_dull')
+            pins = [(0.08 * math.cos(math.radians(a)), 0.08 * math.sin(math.radians(a))) for a in (90, 210, 330)]
+            if wf in ('empty', 'clean'):
+                # 웨이퍼를 꺼낸 척 표면: 가장자리 쪽에 얇은 증착물 얼룩, 핀은 내려가 있음
+                MATS.setdefault('esc_residue', mat_plain('esc_residue', (0.30, 0.27, 0.23), metal=0.4, rough=0.45))
+                if wf == 'empty':
+                    tube('esc_residue', 0.151, 0.128, 0.0006, (0, 0, top + 0.0016), mat='esc_residue', bevel=0)
+                for i, (px, py) in enumerate(pins):
+                    cyl(f'lift_hole_{i}', 0.006, 0.0008, (px, py, top + 0.0016), mat='screen_off', bevel=0)
+            elif wf == 'stuck':
+                ang = math.radians(5.5)          # 앞쪽(-Y) 가장자리는 척에 붙고 뒤쪽이 들림
+                slope = math.tan(ang); zc = top + 0.0028 + 0.15 * slope
+                cyl('platen_wafer', 0.15, 0.0016, (0, 0, zc), rot=(ang, 0, 0), mat='wafer_ti', bevel=0)
+                for i, (px, py) in enumerate(pins):
+                    zt = zc + py * slope - 0.0012
+                    cyl(f'lift_pin_{i}', 0.0035, zt - (H0 + 0.07), (px, py, (zt + H0 + 0.07) / 2), mat='steel', bevel=0.0008)
+            else:
+                zc = top + 0.014
+                cyl('platen_wafer', 0.15, 0.0016, (0, 0, zc), mat='wafer_ti', bevel=0)
+                for i, (px, py) in enumerate(pins):
+                    zt = zc - 0.0009
+                    cyl(f'lift_pin_{i}', 0.0035, zt - (H0 + 0.07), (px, py, (zt + H0 + 0.07) / 2), mat='steel', bevel=0.0008)
         cyl('ch_inner_floor', R_CH - 0.02, 0.005, (0, 0, H0 + 0.032), mat='steel_dull', bevel=0)
 
     # ---- viewport on front (-Y), slightly to the left
@@ -343,10 +475,10 @@ def build_tool(state):
     tube('vp_flange', 0.105, 0.064, 0.025, at(R_CH + 0.105), vp_rot, mat='steel')
     tube('vp_clamp', 0.105, 0.064, 0.016, at(R_CH + 0.130), vp_rot, mat='steel_dull')
     cyl('vp_glass', 0.062, 0.012, at(R_CH + 0.128), vp_rot, mat='glass', bevel=0.001)
-    cyl('vp_inside', 0.059, 0.01, at(R_CH + 0.07), vp_rot, mat='plasma' if plasma else 'chamber_dark', bevel=0)
+    cyl('vp_inside', 0.059, 0.01, at(R_CH + 0.07), vp_rot, mat=('plasma_pe' if pe else 'plasma') if plasma else 'chamber_dark', bevel=0)
     if plasma:
         bpy.ops.object.light_add(type='POINT', location=at(R_CH + 0.10)); pl = bpy.context.object
-        pl.data.energy = 25; pl.data.color = (0.66, 0.45, 1.0); pl.data.shadow_soft_size = 0.06
+        pl.data.energy = 25; pl.data.color = (1.0, 0.45, 0.75) if pe else (0.66, 0.45, 1.0); pl.data.shadow_soft_size = 0.06
     # shutter cover hinge plate (viewports usually have a shutter)
     for i in range(8):
         a = 2 * PI * i / 8 + 0.2
@@ -406,29 +538,41 @@ def build_tool(state):
     pipe('gv_air1', [(R_CH + 0.20, 0.03, gz + 0.30), (R_CH + 0.32, 0.10, gz + 0.38), (R_CH + 0.40, 0.40, gz + 0.1), (R_CH + 0.40, 0.45, 0.88)], 0.0045, 'valve_blue')
     pipe('gv_air2', [(R_CH + 0.20, -0.03, gz + 0.27), (R_CH + 0.30, 0.06, gz + 0.32), (R_CH + 0.36, 0.40, gz + 0.05), (R_CH + 0.36, 0.45, 0.88)], 0.0045, 'black_rubber')
     bolt_ring('b_gv1', (R_CH + 0.096, 0, gz), 'X', 0.125, 12, out=1)
-    # cryo pump
-    cx0 = R_CH + 0.195
-    cyl('cp_fl', 0.155, 0.025, (cx0 + 0.0125, 0, gz), axis_rot('X'), mat='steel', bevel=0.003)
-    bolt_ring('b_gv2', (cx0 + 0.025, 0, gz), 'X', 0.135, 12, out=1)
-    cyl('cp_body', 0.135, 0.36, (cx0 + 0.205, 0, gz), axis_rot('X'), mat='steel', bevel=0.004)
-    cyl('cp_ring', 0.138, 0.03, (cx0 + 0.11, 0, gz), axis_rot('X'), mat='steel_dull', bevel=0.003)
-    # cold head
-    cyl('ch_head', 0.075, 0.16, (cx0 + 0.465, 0, gz), axis_rot('X'), mat='steel_dull', bevel=0.005)
-    box('ch_motor', (0.14, 0.15, 0.17), (cx0 + 0.60, 0, gz), 'panel_grey', bevel=0.012)
-    box('ch_motor_lbl', (0.002, 0.09, 0.05), (cx0 + 0.671, 0, gz + 0.03), 'label', bevel=0.0005)
-    # temp readout module on motor (display)
-    box('ch_disp_frame', (0.002, 0.104, 0.05), (cx0 + 0.672, 0.0, gz - 0.045), 'black_rubber', bevel=0.0005)
-    screen('ch_disp', 0.094, 0.038, (cx0 + 0.6746, 0.0, gz - 0.045), (math.radians(90), 0, math.radians(90)), 'screen_cryo')
-    # he flex lines (braided) down to compressor out of frame
-    for i, yy in enumerate((-0.04, 0.04)):
-        cyl(f'he_fit_{i}', 0.016, 0.04, (cx0 + 0.60, yy, gz - 0.105), mat='brass', verts=6)
-        pipe(f'he_line_{i}', [(cx0 + 0.60, yy, gz - 0.12), (cx0 + 0.62, yy, gz - 0.35), (cx0 + 0.55, yy + 0.25, 0.25), (cx0 + 0.30, yy + 0.7, 0.03)], 0.016, 'braid')
-    # regen purge / relief valve on body
-    cyl('cp_relief', 0.018, 0.05, (cx0 + 0.24, 0, gz + 0.155), mat='steel', verts=24)
-    cyl('cp_relief_cap', 0.022, 0.02, (cx0 + 0.24, 0, gz + 0.19), mat='orange_ring' if regen else 'panel_grey', verts=24)
-    # support bracket
-    box('cp_bracket', (0.30, 0.20, 0.03), (cx0 + 0.25, 0, gz - 0.21), 'alu', bevel=0.004)
-    box('cp_leg', (0.04, 0.04, gz - 0.21 - 0.875), (cx0 + 0.25, 0, (gz - 0.21 + 0.89) / 2), 'alu', bevel=0.003)
+    if pe:
+        # PECVD: 크라이오 대신 스로틀 밸브 + 배기관(포어라인) → 바닥 아래 건식 펌프
+        cx0 = R_CH + 0.195
+        cyl('tv_fl', 0.12, 0.025, (cx0 + 0.0125, 0, gz), axis_rot('X'), mat='steel', bevel=0.003)
+        cyl('tv_body', 0.10, 0.12, (cx0 + 0.085, 0, gz), axis_rot('X'), mat='steel', bevel=0.004)
+        box('tv_motor', (0.09, 0.10, 0.10), (cx0 + 0.085, -0.14, gz + 0.02), 'panel_grey', bevel=0.008)
+        box('tv_lbl', (0.05, 0.002, 0.03), (cx0 + 0.085, -0.191, gz + 0.04), 'label', bevel=0.0005)
+        poly_pipe('foreline', [(cx0 + 0.145, 0, gz), (cx0 + 0.30, 0, gz), (cx0 + 0.30, 0, 0.02)], 0.05, 'steel', bend=0.07)
+        for zz in (gz - 0.18, 0.45):
+            torus(f'kf_clamp_{zz:.2f}', 0.056, 0.008, (cx0 + 0.30, 0, zz), mat='steel_dull')
+        pipe('heat_jacket', [(cx0 + 0.30, 0, gz - 0.25), (cx0 + 0.30, 0, 0.55)], 0.058, 'panel')
+    else:
+        # cryo pump
+        cx0 = R_CH + 0.195
+        cyl('cp_fl', 0.155, 0.025, (cx0 + 0.0125, 0, gz), axis_rot('X'), mat='steel', bevel=0.003)
+        bolt_ring('b_gv2', (cx0 + 0.025, 0, gz), 'X', 0.135, 12, out=1)
+        cyl('cp_body', 0.135, 0.36, (cx0 + 0.205, 0, gz), axis_rot('X'), mat='steel', bevel=0.004)
+        cyl('cp_ring', 0.138, 0.03, (cx0 + 0.11, 0, gz), axis_rot('X'), mat='steel_dull', bevel=0.003)
+        # cold head
+        cyl('ch_head', 0.075, 0.16, (cx0 + 0.465, 0, gz), axis_rot('X'), mat='steel_dull', bevel=0.005)
+        box('ch_motor', (0.14, 0.15, 0.17), (cx0 + 0.60, 0, gz), 'panel_grey', bevel=0.012)
+        box('ch_motor_lbl', (0.002, 0.09, 0.05), (cx0 + 0.671, 0, gz + 0.03), 'label', bevel=0.0005)
+        # temp readout module on motor (display)
+        box('ch_disp_frame', (0.002, 0.104, 0.05), (cx0 + 0.672, 0.0, gz - 0.045), 'black_rubber', bevel=0.0005)
+        screen('ch_disp', 0.094, 0.038, (cx0 + 0.6746, 0.0, gz - 0.045), (math.radians(90), 0, math.radians(90)), 'screen_cryo')
+        # he flex lines (braided) down to compressor out of frame
+        for i, yy in enumerate((-0.04, 0.04)):
+            cyl(f'he_fit_{i}', 0.016, 0.04, (cx0 + 0.60, yy, gz - 0.105), mat='brass', verts=6)
+            pipe(f'he_line_{i}', [(cx0 + 0.60, yy, gz - 0.12), (cx0 + 0.62, yy, gz - 0.35), (cx0 + 0.55, yy + 0.25, 0.25), (cx0 + 0.30, yy + 0.7, 0.03)], 0.016, 'braid')
+        # regen purge / relief valve on body
+        cyl('cp_relief', 0.018, 0.05, (cx0 + 0.24, 0, gz + 0.155), mat='steel', verts=24)
+        cyl('cp_relief_cap', 0.022, 0.02, (cx0 + 0.24, 0, gz + 0.19), mat='orange_ring' if regen else 'panel_grey', verts=24)
+        # support bracket
+        box('cp_bracket', (0.30, 0.20, 0.03), (cx0 + 0.25, 0, gz - 0.21), 'alu', bevel=0.004)
+        box('cp_leg', (0.04, 0.04, gz - 0.21 - 0.875), (cx0 + 0.25, 0, (gz - 0.21 + 0.89) / 2), 'alu', bevel=0.003)
 
     # ---- gas line from back-left, over to a gas inlet on the chamber wall
     gang = math.radians(150)
@@ -453,7 +597,7 @@ def build_tool(state):
         box(f'util_breaker_{i}', (0.18, 0.02, 0.24), (-0.55 + i * 0.24, 0.875, 1.55), 'panel_grey', bevel=0.004)
 
 # ------------------------------------------------------------------ room
-def build_room(leak_detector=False, spray=False, plasma=False):
+def build_room(leak_detector=False, spray=False, plasma=False, psu=False):
     bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, 0)); fl = bpy.context.object; fl.name = 'floor'
     fl.data.materials.append(MATS['floor'])
     # back wall with panel seams
@@ -479,6 +623,20 @@ def build_room(leak_detector=False, spray=False, plasma=False):
         cyl(f'tower_{i}', 0.03, 0.05, (-0.55, 0.45, 2.25 + i * 0.052), mat=m, verts=32, bevel=0.002)
     cyl('tower_pole', 0.012, 1.0, (-0.55, 0.45, 1.75), mat='alu', verts=24)
 
+    if psu:
+        # DC 스퍼터 전원 랙 (장비 왼쪽 뒤)
+        rx, ry = -1.55, 0.35
+        box('rack', (0.60, 0.70, 1.80), (rx, ry, 0.90), 'panel_grey', bevel=0.01)
+        box('rack_face', (0.56, 0.01, 1.70), (rx, ry - 0.351, 0.90), 'panel', bevel=0.004)
+        for i, zz in enumerate((0.35, 0.62, 1.45, 1.62)):
+            box(f'rack_blank_{i}', (0.52, 0.006, 0.10), (rx, ry - 0.358, zz), 'panel_grey', bevel=0.002)
+        box('psu_body', (0.52, 0.012, 0.30), (rx, ry - 0.360, 1.10), 'dark_struct', bevel=0.004)
+        screen('psu_screen', 0.26, 0.13, (rx - 0.08, ry - 0.3675, 1.13), (math.radians(90), 0, 0), 'screen_psu')
+        for k in range(3):
+            cyl(f'psu_knob_{k}', 0.014, 0.012, (rx + 0.13 + (k % 2) * 0.05, ry - 0.372, 1.16 - (k // 2) * 0.06), axis_rot('X'), mat='alu', verts=32)
+        box('psu_led_arc', (0.012, 0.004, 0.012), (rx + 0.18, ry - 0.368, 1.02), 'led_amber' if psu == 'arc' else 'led_green', bevel=0)
+        box('psu_tag', (0.10, 0.003, 0.03), (rx - 0.16, ry - 0.368, 1.01), 'label', bevel=0)
+        pipe('psu_cable', [(rx + 0.24, ry - 0.30, 1.0), (rx + 0.5, ry - 0.2, 1.3), (-0.25, 0.62, 1.4)], 0.016, 'cable')
     if leak_detector:
         # helium leak detector cart on the floor, front-left
         bx, by = -0.95, -0.85

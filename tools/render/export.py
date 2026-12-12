@@ -6,15 +6,48 @@ OUT=os.path.join(HERE,'out')
 # 저장소 위치: 기본은 tools/render 의 두 단계 위, 다른 곳에서 돌리면 SIM_REPO 로 지정
 REPO=os.environ.get('SIM_REPO', os.path.abspath(os.path.join(HERE,'..','..')))
 dst=f'{REPO}/img/sim/pvd'; os.makedirs(dst, exist_ok=True)
-names=[n for n in ['overview','gate','cryo','leak','leak_tip','lid_open','regen','hero'] if os.path.exists(f'{OUT}/{n}.png')]
+# 편마다 쓰는 장면 (표시 점은 그 편 데이터 파일에만 넣음)
+SCEN={
+  'vacuum': ['overview','gate','cryo','leak','leak_tip','lid_open','regen','hero'],
+  'arc':    ['overview','hero','arc_psu','lid_open','arc_target','arc_shield'],
+  'unif':   ['overview','hero','unif_magnet','unif_magnet_ok','lid_open','unif_target'],
+  'dechuck': ['overview','hero','lid_open','dechuck_stuck','dechuck_esc','dechuck_esc_clean','dechuck_ok'],
+  'pecvd-rate': ['pe_overview','pe_hero','pe_rf','pe_match','pe_sh_dirty','pe_sh_clean','pe_rf_ok'],
+}
+# 데이터 파일 이름이 sim-pvd-<편>-data.js 꼴이 아닌 편 (PECVD 편부터)
+FILE={'pecvd-rate': 'sim-pecvd-rate-data.js'}
+# 그림 폴더: 재생기가 시나리오 id 앞부분(pvd, pecvd)으로 폴더를 고르므로 pe_ 장면은 img/sim/pecvd 로
+def dir_of(n):
+    d=f'{REPO}/img/sim/pecvd' if n.startswith('pe_') else dst
+    os.makedirs(d, exist_ok=True); return d
+names=sorted({n for v in SCEN.values() for n in v if os.path.exists(f'{OUT}/{n}.png')})
 pts={}
 for n in names:
     im=Image.open(f'{OUT}/{n}.png').convert('RGB')
-    im.save(f'{dst}/{n}-1600.webp', 'WEBP', quality=84, method=6)
-    im.resize((960,540), Image.LANCZOS).save(f'{dst}/{n}-960.webp', 'WEBP', quality=80, method=6)
+    d=dir_of(n)
+    im.save(f'{d}/{n}-1600.webp', 'WEBP', quality=84, method=6)
+    im.resize((960,540), Image.LANCZOS).save(f'{d}/{n}-960.webp', 'WEBP', quality=80, method=6)
     j=json.load(open(f'{OUT}/{n}.json'))
     pts[n]={k:[v[0],v[1]] for k,v in j.items() if v[2]>0 and 0.03<v[0]<0.97 and 0.03<v[1]<0.97}
-p=f'{REPO}/js/guide/sim-pvd-vacuum-data.js'; s=open(p).read()
-s=re.sub(r'points: \{.*?\}\n\};', 'points: '+json.dumps(pts, ensure_ascii=False)+'\n};', s, flags=re.S)
-open(p,'w').write(s)
-for n in names: print(n, os.path.getsize(f'{dst}/{n}-1600.webp')//1024, 'KB')
+# 리드에 붙은 부품(타깃·노듈)과 실드 조각은 계산 위치가 어긋나 그림에서 직접 잰 값으로 덮어씀 (0~1, 왼쪽 위 기준)
+FIX={
+  'arc_target': {'target_face': [0.61, 0.64], 'nodule': [0.67, 0.31]},
+  'arc_shield': {'shield_flake': [0.34, 0.38]},
+  'unif_target': {'erosion_ring': [0.50, 0.70], 'erosion_deep': [0.67, 0.37]},
+  'dechuck_stuck': {'wafer_edge': [0.22, 0.55], 'lift_pin': [0.47, 0.73]},
+  'dechuck_ok': {'lift_pin': [0.50, 0.73]},
+  'dechuck_esc': {'esc_surface': [0.82, 0.62]},
+  'dechuck_esc_clean': {'esc_surface': [0.82, 0.62]},
+  'pe_sh_dirty': {'sh_edge': [0.66, 0.32], 'sh_face': [0.46, 0.50]},
+  'pe_sh_clean': {'sh_face': [0.46, 0.50]},
+}
+for n, d in FIX.items():
+    if n in pts: pts[n].update(d)
+for key, use in SCEN.items():
+    p=f"{REPO}/js/guide/{FILE.get(key, f'sim-pvd-{key}-data.js')}"
+    if not os.path.exists(p): continue
+    s=open(p).read()
+    sub={n:pts[n] for n in use if n in pts}
+    s=re.sub(r'points: \{.*?\}\n\};', lambda m: 'points: '+json.dumps(sub, ensure_ascii=False)+'\n};', s, flags=re.S)
+    open(p,'w').write(s)
+for n in names: print(n, os.path.getsize(f'{dir_of(n)}/{n}-1600.webp')//1024, 'KB')
