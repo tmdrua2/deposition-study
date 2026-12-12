@@ -88,7 +88,7 @@ const MENU_GROUPS = [
     { path: "process/index.html", name: "8대 공정", en: "Eight Major Processes", status: "done",
       desc: "웨이퍼 단면이 단계마다 바뀌는 스크롤 그림 + 증착이 만드는 층" },
   ]},
-  { label: "Deposition Equipment", title: "증착 장비", items: [
+  { label: "Equipment", title: "증착 장비", items: [
     // sections: 이 장비의 섹션 목록(js/pages.js EQUIP_SECTIONS) → 상태·설명을 완성 섹션 수로 자동 계산 (아래 menuState)
     { path: "equipment/pecvd.html", name: "PECVD", en: "Plasma-Enhanced CVD", sections: "pecvd",
       desc: "장비 분해 연출과 원리부터 면접 질문까지 7개 섹션" },
@@ -140,8 +140,8 @@ function renderHeader() {
 
   header.innerHTML = `
     <div class="header-inner">
-      <a class="logo" href="${ROOT}index.html" aria-label="LAYER BY LAYER 증착 공정 노트, 처음으로">
-        <span class="logo-en">LAYER BY LAYER</span><span class="logo-ko">증착 공정 노트</span>
+      <a class="logo" href="${ROOT}index.html" aria-label="LAYER BY LAYER 증착 장비 정비 가이드, 처음으로">
+        <span class="logo-en">LAYER BY LAYER</span><span class="logo-ko">증착 장비 정비 가이드</span>
       </a>
       <button class="menu-btn" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="site-menu">
         <span></span><span></span><span></span>
@@ -202,8 +202,8 @@ function renderHeader() {
         </aside>
       </div>
       <div class="menu-foot" style="--i:${++row}">
-        <strong>LAYER BY LAYER · 증착 공정 노트</strong>
-        <span>반도체 증착 장비를 원리·장비 구성·점검 순서로 정리하는 학습 노트</span>
+        <strong>LAYER BY LAYER · 증착 장비 정비 가이드</strong>
+        <span>증상으로 점검 순서를 찾고, PM과 리포트까지. 공부하며 정리한 가이드이고 실제 기준은 장비사 매뉴얼과 고객사 절차를 따릅니다</span>
       </div>
     </div>`;
   document.body.appendChild(menu);

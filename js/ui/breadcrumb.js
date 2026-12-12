@@ -37,7 +37,7 @@
     const page = PAGES.find((p) => path === rel(p.path));
     if (page) {
       const sec = SECTIONS.find((s) => s.id === page.section);
-      if (sec && SECTION_ANCHOR[sec.id]) trail.push({ name: sec.title, href: ROOT + SECTION_ANCHOR[sec.id] });
+      if (sec && SECTION_ANCHOR[sec.id] && rel(SECTION_ANCHOR[sec.id]) !== path) trail.push({ name: sec.title, href: ROOT + SECTION_ANCHOR[sec.id] });
       trail.push({ name: page.short || page.title });
     } else {
       const h1 = document.querySelector("h1");

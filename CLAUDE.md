@@ -18,8 +18,8 @@
 
 ## 폴더 구조
 ```
-index.html            표지: 첫 화면(제목·검색 버튼·캔버스 웨이퍼 js/home-wafer.js·막 단면) → 장비 갤러리 카드 5장 → 전공 기초 → 8대 공정 카드 → 장비사·실습 → 소개
-js/home.js            표지 카드(MENU_GROUPS로 자동)·호버 확대·공유 요소 전환·패럴랙스·아래 목차 / data/lineup.js 준비 중 장비 단순 형태
+index.html            표지(2026-12-12 정비 가이드 개편): 서비스 콘솔 첫 화면(증상 검색 폼·알람 칩·처음 5분) → 현장 도구 3칸(이어 하기 js/guide/cover.js) → 안전 띠 → 장비별 정비 갤러리 5장 → 원리 익히기(전공 기초·8대 공정) → 이 가이드에 대해
+js/home.js            표지 카드(MENU_GROUPS로 자동)·호버 확대·공유 요소 전환·아래 목차·상단 바 색 / data/lineup.js 준비 중 장비 단순 형태
 css/tokens.css        ★ 디자인 토큰(값은 여기서만) · css/ui.css 공용 부품 모양 · css/style.css 페이지 스타일(앞의 둘을 @import)
 fonts/                Pretendard(한글) + IBM Plex Mono(영문 약어·번호) woff2 + 라이선스 — CDN 대신 직접 넣어 둠
 js/pages.js           ★ 전체 페이지 목록 — 목차·메뉴·검색이 모두 여기서 만들어짐

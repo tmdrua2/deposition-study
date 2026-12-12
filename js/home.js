@@ -1,12 +1,12 @@
 // =============================================================
 // 표지(index.html) — 2026-12-02 개편 (같은 날 팹 팔레트로 겉모습 변경: 색은 css/tokens.css 팹 팔레트)
-//   장면 1 첫 화면: 검색 버튼(커맨드 팔레트) · 스크롤하면 배경 세 겹이 다른 속도로 움직임(패럴랙스)
-//              웨이퍼 그림은 js/home-wafer.js (캔버스, 증착 간섭색)
+//   2026-12-12 정비 가이드 2차 개편: 첫 화면은 서비스 콘솔(검색 폼·칩·처음 5분, 정적 HTML). 웨이퍼 캔버스·패럴랙스 없앰
+//              이어 하기 칸은 js/guide/cover.js
 //   장면 2 장비 갤러리: MENU_GROUPS "증착 장비"로 같은 크기 카드 5장 → 화면에 들어오면 차례로 등장(stagger)
 //   장면 3 확대: 마우스를 0.3초 올려 두면(호버 인텐트) 그 카드만 슬로모션으로 커지고 나머지는 흐려짐(포커스 모드)
 //               누르면 카드가 장비 페이지 첫 무대로 커지며 이동(View Transitions 공유 요소, js/main.js가 도착 쪽 처리)
 //               휴대폰: 한 번 탭 = 확대 미리보기, 한 번 더 = 이동 · 키보드: Tab 이동, Enter 열기 · 준비 중 = 토스트 안내
-//   장면 4 아래 목차: 전공 기초 카드 3장(작은 그림 미리보기) · 8대 공정 자리 · 장비사·실습 기록
+//   장면 4 원리 익히기: 전공 기초 카드 3장(작은 그림 미리보기) · 8대 공정 (장비사·실습 기록은 메뉴에서)
 //   상단 바 색: 지금 바 아래 화면 색에 맞춤 (body[data-hdr])
 //
 // 가볍게: 장비 그림(data/*.js + render-iso.js)은 갤러리가 화면에 가까워질 때, GSAP는 첫 화면이 그려진 뒤에 불러옴(Lazy)
@@ -28,22 +28,6 @@
   function whenUi(fn) {
     if (window.Motion && window.Lazy) fn();
     else window.addEventListener("load", fn, { once: true });
-  }
-
-  // ---------- 장면 1: 검색 버튼 → 커맨드 팔레트 ----------
-  const searchBtn = document.getElementById("cv-search");
-  if (searchBtn) {
-    const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-    searchBtn.querySelector("kbd").textContent = isMac ? "⌘ K" : "Ctrl K";
-    searchBtn.addEventListener("click", () => { if (window.Palette) Palette.open(); });
-  }
-
-  // 성능: 첫 화면이 화면 밖으로 나가면 웨이퍼 회전·단면 쌓임·큐 반복 움직임을 멈춤 (css/ui.css [data-offscreen])
-  const heroSec = document.querySelector(".cv-hero");
-  if (heroSec && !STILL && "IntersectionObserver" in window) {
-    new IntersectionObserver((en) => {
-      heroSec.toggleAttribute("data-offscreen", !en[en.length - 1].isIntersecting);
-    }).observe(heroSec);
   }
 
   // ---------- 장면 2: 장비 카드 ----------
@@ -219,18 +203,19 @@
     }).join("");
   }
 
-  // ---------- 상단 바 색 (2026-12-02 팹 팔레트): 바 아래 화면이
-  //   클린룸 흰색(장비 갤러리 가운데·장비사 목록)이면 white, 짙은 스틸(사이트 소개)이면 steel, 나머지(연회색) light ----------
+  // ---------- 상단 바 색: 바 아래 화면이
+  //   짙은 스틸(첫 화면·이 가이드에 대해)이면 steel, 클린룸 흰색(장비 갤러리 가운데)이면 white, 나머지(연회색) light ----------
+  const hero = document.querySelector(".sc-hero");
   const gallery = document.querySelector(".cv-gallery");
-  const secMore = document.querySelector(".cover-sec.is-more"), secAbout = document.querySelector(".cover-sec.is-about");
+  const secAbout = document.querySelector(".cover-sec.is-about");
   function themeNow() {
     const y = 36;                                   // 바 가운데 높이
     let t = "light";
+    if (hero && hero.getBoundingClientRect().bottom > y) t = "steel";
     if (gallery) {
       const g = gallery.getBoundingClientRect();
       if (g.top + 96 < y && g.bottom - 96 > y) t = "white";   // 갤러리 위·아래 끝은 연회색으로 녹아듦
     }
-    if (secMore && secMore.getBoundingClientRect().top + 120 < y) t = "white";
     if (secAbout && secAbout.getBoundingClientRect().top + 200 < y) t = "steel";
     if (document.body.dataset.hdr !== t) document.body.dataset.hdr = t;
   }
@@ -429,21 +414,6 @@
     if (!window.gsap || !window.ScrollTrigger) return;
     Motion.registerGsap();
     gsap.registerPlugin(ScrollTrigger);
-    const hero = document.querySelector(".cv-hero");
-    if (hero) {
-      // 패럴랙스: 멀리 있는 것일수록 덜 움직임 (바탕 < 웨이퍼 < 제목) · 단면은 가장 가까워서 위로 더 빨리 지나감
-      //   스크롤 위치에 그대로 묶인 움직임(scrub)이라 곡선은 직선(none). transform·opacity만 바꿔 가벼움
-      const tl = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true },
-      });
-      tl.to(".cv-hero-bg", { yPercent: 28 }, 0)
-        .to(".cv-wafer-wrap", { yPercent: 22, scale: 0.92 }, 0)
-        .to(".cv-hero-text", { yPercent: 18, scale: 0.94, autoAlpha: 0, transformOrigin: "0% 50%" }, 0)   // 히어로가 뒤로 물러남
-        .to(".cv-wafer-note", { yPercent: -60, autoAlpha: 0 }, 0)
-        .to(".cv-stack", { yPercent: -40 }, 0)
-        .to(".cv-cue", { autoAlpha: 0, duration: 0.15 }, 0);
-    }
     // 장비 카드 차례로 등장 (한 번만)
     if (cards.length) {
       gsap.from(cards, {

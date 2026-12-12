@@ -17,10 +17,21 @@
 
   <main class="gd-main">
     <section class="gd-hero" aria-labelledby="gd-title">
-      <div class="gd-wrap">
-        <p class="gd-kicker">FIELD GUIDE · 03 서비스 리포트</p>
+      <div class="gd-wrap gd-hero-grid">
+        <div>
+        <nav class="gd-subnav" aria-label="정비 가이드 메뉴"><a href="index.html">증상으로 찾기</a><a href="pm.html">PM 체크리스트</a><a href="report.html" aria-current="page">서비스 리포트</a></nav>
         <h1 id="gd-title">본 것과 한 것을<br>그대로 남기기</h1>
         <p class="gd-lede">칸을 채우면 오른쪽에 보고용 글이 만들어집니다. 복사해서 메일이나 사내 시스템에 붙여 넣으세요. 입력한 내용은 이 기기 브라우저에만 임시로 저장되고 어디로도 보내지 않습니다.</p>
+        </div>
+        <aside class="gd-routine" aria-labelledby="rp-how">
+          <h2 id="rp-how">좋은 리포트의 조건</h2>
+          <p>받는 사람이 다시 묻지 않아도 되게 씁니다.</p>
+          <ol>
+            <li><div><b>본 것과 한 것을 나누기</b><span>관찰한 사실, 한 조치, 하지 않은 것을 따로 적습니다.</span></div></li>
+            <li><div><b>추정은 추정으로</b><span>원인이 확실하지 않으면 "추정"이라고 쓰고, 참고 항목의 (검증 필요) 표시는 지우지 않습니다.</span></div></li>
+            <li><div><b>다음 사람을 위해</b><span>남은 일과 누가 이어받는지 적습니다. 공용 기기라면 다 쓴 뒤 지웁니다.</span></div></li>
+          </ol>
+        </aside>
       </div>
     </section>
 
@@ -77,13 +88,13 @@
           <label class="rp-field"><span>재발 방지 · 다음 할 일 <small>증상을 고르면 같은 부품의 PM이 채워짐</small></span>
             <textarea name="prevent"></textarea></label>
           <div class="gd-actions">
-            <button type="button" class="gd-btn" data-clear>새로 쓰기</button>
+            <button type="button" class="gd-btn" data-clear>이 기기에서 지우고 새로 쓰기</button>
           </div>
         </form>
 
         <aside class="rp-paper" aria-labelledby="pv-title">
           <h2 id="pv-title">미리보기</h2>
-          <pre class="rp-out" data-out></pre>
+          <pre class="rp-out" data-out tabindex="0" aria-label="리포트 글 미리보기"></pre>
           <div class="gd-actions">
             <button type="button" class="gd-btn is-primary" data-copy>글 복사</button>
             <button type="button" class="gd-btn" data-print>인쇄 · PDF</button>

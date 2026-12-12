@@ -17,10 +17,21 @@
 
   <main class="gd-main">
     <section class="gd-hero" aria-labelledby="gd-title">
-      <div class="gd-wrap">
-        <p class="gd-kicker">FIELD GUIDE · 02 PM 체크리스트</p>
+      <div class="gd-wrap gd-hero-grid">
+        <div>
+        <nav class="gd-subnav" aria-label="정비 가이드 메뉴"><a href="index.html">증상으로 찾기</a><a href="pm.html" aria-current="page">PM 체크리스트</a><a href="report.html">서비스 리포트</a></nav>
         <h1 id="gd-title">예방정비, 빠뜨리지 않게</h1>
         <p class="gd-lede">장비를 고르고 모듈마다 항목을 체크합니다. 체크한 내용은 이 기기 브라우저에만 저장되고, 다 끝나면 서비스 리포트로 옮길 수 있습니다. 주기와 기준값은 장비사 매뉴얼을 따릅니다.</p>
+        </div>
+        <aside class="gd-routine" aria-labelledby="pm-how">
+          <h2 id="pm-how">이렇게 씁니다</h2>
+          <p>순서를 지키면 빠뜨리는 항목이 줄어듭니다.</p>
+          <ol>
+            <li><div><b>작업 전 확인</b><span>아래 안전 확인 6가지를 먼저 체크합니다. 날짜가 바뀌면 다시 체크합니다.</span></div></li>
+            <li><div><b>모듈별 체크</b><span>장비를 고르고 모듈마다 한 일을 체크합니다. 이 기기에만 저장됩니다.</span></div></li>
+            <li><div><b>리포트로 옮기기</b><span>끝나면 리포트 버튼으로 체크한 내용을 서비스 리포트에 넘깁니다.</span></div></li>
+          </ol>
+        </aside>
       </div>
     </section>
 
@@ -39,7 +50,7 @@
               <li><label><input type="checkbox" data-pre-id="rf"><span>RF·고전압 장치는 전원을 끈 뒤 방전되었는지 확인했다</span></label></li>
               <li><label><input type="checkbox" data-pre-id="ppe"><span>필요한 보호구(장갑, 보안경 등)와 클린룸 복장을 갖췄다</span></label></li>
             </ul>
-            <p class="rp-note" data-pre-status></p>
+            <p class="rp-note" data-pre-status aria-live="polite"></p>
           </div>
         </div>
       </div>
@@ -58,7 +69,7 @@
           <h2 id="mods-title" class="gd-h2">모듈별 항목</h2>
           <div class="pm-progress">
             <p data-progress-text>0 / 0 완료</p>
-            <div class="pm-bar" aria-hidden="true"><i data-progress-bar></i></div>
+            <div class="pm-bar" role="progressbar" aria-label="체크 진행" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><i data-progress-bar></i></div>
           </div>
           <button type="button" class="gd-btn" data-reset>이 장비 체크 지우기</button>
         </div>

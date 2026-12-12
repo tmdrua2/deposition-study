@@ -9,14 +9,21 @@
   "use strict";
   const G = window.Guide;
   if (!G) return;
-  const { EQ, pmGroups, rich, esc, store, ROOT } = G;
+  const { EQ, pmGroups, rich, esc, store, ROOT, has } = G;
   const $ = (s) => document.querySelector(s);
 
   let done = store.get("pm", {});
   const save = () => store.set("pm", done);
+  // 작업 전·후 안전 확인은 그날 작업에만 유효 → 날짜가 바뀌면 지움 (어제 체크한 LOTO가 오늘 체크된 채로 열리지 않게)
+  const today = new Date().toDateString();
+  if (store.get("pm-day", "") !== today) {
+    Object.keys(done).forEach((k) => { if (/^(pre|post):/.test(k)) delete done[k]; });
+    store.set("pm-day", today);
+    save();
+  }
   const url = new URLSearchParams(location.search);
-  let eq = EQ[url.get("eq")] ? url.get("eq") : store.get("pm-eq", "pecvd");
-  if (!EQ[eq]) eq = "pecvd";
+  let eq = has(EQ, url.get("eq") || "") ? url.get("eq") : store.get("pm-eq", "pecvd");
+  if (!has(EQ, eq)) eq = "pecvd";
 
   // ---------- 작업 전·후 고정 목록 ----------
   function bindFixed(sel, attr, prefix) {
@@ -34,12 +41,15 @@
   bindFixed("[data-post]", "data-post-id", "post:");
 
   const preEl = $("[data-pre-status]");
+  const mods = $("[data-mods]");
   function preStatus() {
     const all = document.querySelectorAll("[data-pre] input");
     const n = [...all].filter((c) => c.checked).length;
-    preEl.textContent = n === all.length
-      ? "작업 전 확인을 모두 마쳤습니다."
-      : `작업 전 확인 ${n} / ${all.length}. 다 체크한 뒤 아래 항목을 시작하세요.`;
+    const ok = n === all.length;
+    preEl.textContent = ok
+      ? "오늘 작업 전 확인을 모두 마쳤습니다."
+      : `오늘 작업 전 확인 ${n} / ${all.length}. 다 체크한 뒤 아래 항목을 시작하세요. (날짜가 바뀌면 다시 체크)`;
+    if (mods) mods.classList.toggle("is-locked", !ok);   // 흐리게만 함 (누르는 것은 막지 않음)
   }
   preStatus();
 
@@ -58,7 +68,6 @@
   });
 
   // ---------- 모듈 카드 ----------
-  const mods = $("[data-mods]");
   const groups = () => pmGroups.filter((g) => g.eq === eq);
 
   function render() {
@@ -99,6 +108,9 @@
     });
     $("[data-progress-text]").textContent = `${EQ[eq].name} ${ok} / ${all} 완료`;
     $("[data-progress-bar]").style.width = all ? `${(ok / all) * 100}%` : "0";
+    const bar = $(".pm-bar");
+    bar.setAttribute("aria-valuemax", String(all));
+    bar.setAttribute("aria-valuenow", String(ok));
     $("[data-count]").textContent = `모듈 ${groups().length}개 · 항목 ${all}개`;
   }
 

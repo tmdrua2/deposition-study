@@ -9,7 +9,7 @@
   "use strict";
   const G = window.Guide;
   if (!G) return;
-  const { EQ, issues, pmGroups, plain, esc, store, stepKind } = G;
+  const { EQ, issues, pmGroups, plain, esc, store, stepKind, has } = G;
   const $ = (s) => document.querySelector(s);
   const form = $("[data-form]");
   const F = (n) => form.elements[n];
@@ -19,8 +19,8 @@
   const stepsBox = $("[data-steps]");
   const customWrap = $("[data-custom-wrap]");
 
-  // [검증 필요 …] 표시는 리포트 글에서 뺌 (보고서에는 확인한 사실만)
-  const clean = (s) => plain(s).replace(/\s*\[검증 필요[^\]]*\]/g, "").trim();
+  // [검증 필요 …] 표시는 짧게 "(검증 필요)"로 남김 — 교과서 정리 문장이 확인된 사실처럼 고객 리포트에 들어가지 않게 (현장 검토 반영)
+  const clean = (s) => plain(s).replace(/\s*\[검증 필요[^\]]*\]/g, " (검증 필요)").trim();
 
   eqSel.innerHTML = ["pecvd", "ald", "pvd", "common"].map((k) => `<option value="${k}">${EQ[k].name}${k === "common" ? " (EFEM·로드락·TM)" : ""}</option>`).join("");
 
@@ -49,7 +49,7 @@
     const it = issues.find((i) => i.id === id);
     if (!it || !it.pm.length) return;
     if (F("prevent").value.trim() && F("prevent").dataset.auto !== "1") return;
-    F("prevent").value = it.pm.map((p) => "- " + clean(p)).join("\n");
+    F("prevent").value = "아래는 참고용 일반 PM 항목입니다. 실제 주기·방법은 장비 매뉴얼로 확인합니다.\n" + it.pm.map((p) => "- " + clean(p)).join("\n");
     F("prevent").dataset.auto = "1";
   }
 
@@ -121,18 +121,21 @@
 
   $("[data-copy]").addEventListener("click", () => {
     const t = text();
-    const ok = () => window.UI && UI.toast && UI.toast("리포트 글을 복사했습니다");
+    const toast = (m, warn) => window.UI && UI.toast && UI.toast(m, warn ? { tone: "warn", ms: 6000 } : undefined);
+    const ok = () => toast("리포트 글을 복사했습니다");
     const fallback = () => {
       const r = document.createRange(); r.selectNodeContents(out);
       const s = getSelection(); s.removeAllRanges(); s.addRange(r);
-      try { document.execCommand("copy"); ok(); } catch (e) { /* 선택된 상태로 둠 → 사용자가 직접 복사 */ }
+      let done = false;
+      try { done = document.execCommand("copy"); } catch (e) { done = false; }
+      if (done) ok(); else toast("자동 복사가 안 됩니다. 선택된 글을 길게 눌러 복사하세요.", true);
     };
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok, fallback);
     else fallback();
   });
   $("[data-print]").addEventListener("click", () => window.print());
   $("[data-clear]").addEventListener("click", () => {
-    if (!confirm("지금 쓴 내용을 지우고 새로 쓸까요?")) return;
+    if (!confirm("이 기기에 저장된 리포트를 지우고 새로 쓸까요? 여럿이 쓰는 기기라면 작성 뒤 꼭 지워 주세요.")) return;
     store.del("report");
     form.reset();
     F("prevent").dataset.auto = "";
@@ -140,16 +143,36 @@
     fillIssues(eqSel.value); fillSteps(""); paintSegs(); update();
   });
 
+  function restore(sv) {
+    eqSel.value = has(EQ, sv.eq || "") ? sv.eq : "pecvd";
+    fillIssues(eqSel.value, sv.issue);
+    state = { scope: sv.scope || "", timing: sv.timing || "", steps: sv.steps || [] };
+    fillSteps(sv.issue, state.steps);
+    ["author", "custom", "site", "chamber", "when", "interview", "cause", "action", "result", "prevent"].forEach((n) => { F(n).value = sv[n] || ""; });
+    F("prevent").dataset.auto = sv.auto || "";
+  }
+
   // ---------- 시작: 들어온 길 → 임시 저장본 순서 ----------
   const hashIssue = (location.hash.match(/issue=([\w-]+)/) || [])[1];
   const qs = new URLSearchParams(location.search);
-  const saved = store.get("report", null);
+  let saved = store.get("report", null);
+  if (saved && (typeof saved !== "object" || Array.isArray(saved))) saved = null;
+  if (saved && !Array.isArray(saved.steps)) saved.steps = [];
+  // 들어온 길(#issue=·?from=pm)을 한 번 쓰고 주소에서 지움 → 새로고침해도 쓰던 글을 다시 덮지 않음
+  const fromLink = !!hashIssue || qs.get("from") === "pm";
+  if (fromLink) { try { history.replaceState(null, "", location.pathname); } catch (e) { /* file:// 일부 브라우저 */ } }
+  // 쓰던 리포트가 있는데 다른 증상으로 들어오면 먼저 물어봄
+  const hasDraft = saved && ["interview", "cause", "action"].some((n) => (saved[n] || "").trim());
+  const keepDraft = fromLink && hasDraft && saved.issue !== hashIssue &&
+    !confirm("작성 중인 리포트가 있습니다. 새 증상으로 다시 쓸까요? (취소하면 쓰던 리포트를 이어서 씁니다)");
 
-  if (hashIssue && issues.some((i) => i.id === hashIssue)) {
+  if (keepDraft) {
+    restore(saved);
+  } else if (hashIssue && issues.some((i) => i.id === hashIssue)) {
     const it = issues.find((i) => i.id === hashIssue);
     if (saved) ["author", "site", "chamber"].forEach((n) => { F(n).value = saved[n] || ""; });   // 작성자·현장 정보는 이어 씀
     eqSel.value = it.eq; fillIssues(it.eq, it.id); fillSteps(it.id); prefillPrevent(it.id);
-  } else if (qs.get("from") === "pm" && EQ[qs.get("eq")]) {
+  } else if (qs.get("from") === "pm" && has(EQ, qs.get("eq") || "")) {
     const eq = qs.get("eq");
     if (saved) ["author", "site", "chamber"].forEach((n) => { F(n).value = saved[n] || ""; });
     eqSel.value = eq; fillIssues(eq, "pm"); fillSteps("");
@@ -158,12 +181,7 @@
     pmGroups.filter((g) => g.eq === eq).forEach((g) => g.items.forEach((t, i) => { if (doneMap[`${g.id}#${i}`]) lines.push(`- ${g.partName}: ${clean(t)}`); }));
     F("action").value = lines.length ? "PM 체크리스트에서 완료한 항목\n" + lines.join("\n") : "";
   } else if (saved) {
-    eqSel.value = EQ[saved.eq] ? saved.eq : "pecvd";
-    fillIssues(eqSel.value, saved.issue);
-    state = { scope: saved.scope || "", timing: saved.timing || "", steps: saved.steps || [] };
-    fillSteps(saved.issue, state.steps);
-    ["author", "custom", "site", "chamber", "when", "interview", "cause", "action", "result", "prevent"].forEach((n) => { F(n).value = saved[n] || ""; });
-    F("prevent").dataset.auto = saved.auto || "";
+    restore(saved);
   } else {
     fillIssues(eqSel.value); fillSteps("");
   }
