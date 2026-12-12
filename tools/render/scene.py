@@ -291,6 +291,14 @@ def lp_point(name):
             'hole': (px, py, top + 0.0015), 'old': (-0.005 + 0.012, -0.118 + 0.012, top + 0.005),
             'new': (-0.005, -0.118 - 0.012, top + 0.005), 'wafer': (0.0, 0.0, top + 0.016)}[name]
 
+MF_POS = (0.40, -0.40)
+
+def mf_point(name):
+    # 26편 MFC 장면의 표시 점
+    mx, my = MF_POS; base = 0.89 + 0.0012
+    return {'body': (mx + 0.005, my - 0.016, base + 0.067), 'inlet': (mx - 0.091, my, base + 0.011), 'old': (mx - 0.062, my - 0.058, base + 0.003),
+            'new': (mx - 0.016, my - 0.058, base + 0.003), 'conn': (mx + 0.02, my, base + 0.098)}[name]
+
 GV_PLATE = (0.41, -0.405, 0.89 + 0.0012 + 0.008)
 
 def gv_point(name):
@@ -1144,6 +1152,49 @@ def build_tool(state):
                 box(f'gv_crk_{k}', (0.0009, rnd.uniform(0.006, 0.010), 0.0016), (q[0], q[1], top + 0.0030), 'gv_crack', bevel=0, rot=(0, 0, ang))
         else:
             o.location = (0, 0, r * 0.6)
+    mfs = state.get('mf')   # 26편: None | 'bad' | 'new' — 떼어 낸 실레인 MFC와 입구 필터 가스켓을 캐비닛 위 와이퍼에 놓음
+    if mfs:
+        MATS.setdefault('wipe', mat_plain('wipe', (0.97, 0.97, 0.96), rough=0.95))
+        MATS.setdefault('mf_powder', mat_plain('mf_powder', (0.40, 0.27, 0.11), rough=0.95))
+        MATS.setdefault('mf_mesh', mat_plain('mf_mesh', (0.30, 0.31, 0.33), metal=1, rough=0.55))
+        MATS.setdefault('mf_cover', mat_plain('mf_cover', (0.80, 0.81, 0.83), rough=0.35))
+        MATS.setdefault('mf_label', mat_plain('mf_label', (0.15, 0.32, 0.62), rough=0.4))
+        mx, my = MF_POS[0], MF_POS[1]; base = 0.89 + 0.0012
+        box('mf_wipe', (0.30, 0.20, 0.0012), (mx + 0.02, my, 0.89 + 0.0006), 'wipe', bevel=0.0005, rot=(0, 0, math.radians(-4)))
+        # 몸체: 바닥 블록, 위 덮개, 라벨, 커넥터
+        box('mf_block', (0.13, 0.032, 0.022), (mx, my, base + 0.011), 'steel', bevel=0.0015)
+        box('mf_cover', (0.10, 0.030, 0.070), (mx + 0.005, my, base + 0.022 + 0.035), 'mf_cover', bevel=0.003)
+        box('mf_lab', (0.06, 0.0006, 0.022), (mx + 0.005, my - 0.0153, base + 0.022 + 0.045), 'mf_label', bevel=0.0002)
+        box('mf_conn', (0.032, 0.020, 0.012), (mx + 0.02, my, base + 0.022 + 0.070 + 0.006), 'black_rubber', bevel=0.001)
+        # 양 끝 VCR 이음쇠와 육각 너트 (입구는 -X 쪽)
+        for side, sx in (('in', -1), ('out', 1)):
+            ex = mx + sx * 0.065
+            cyl(f'mf_stub_{side}', 0.0060, 0.018, (ex + sx * 0.009, my, base + 0.011), axis_rot('X'), mat='steel', verts=32, bevel=0.0005)
+            cyl(f'mf_nut_{side}', 0.0095, 0.012, (ex + sx * 0.020, my, base + 0.011), axis_rot('X'), mat='steel_dull', verts=6, bevel=0.0008)
+        fx = mx - 0.065 - 0.026   # 입구 면
+        tube('mf_in_face', 0.0062, 0.0032, 0.0012, (fx, my, base + 0.011), axis_rot('X'), mat='steel', bevel=0)
+        cyl('mf_in_bore', 0.0032, 0.0006, (fx + 0.0004, my, base + 0.011), axis_rot('X'), mat='mf_powder' if mfs == 'bad' else 'black_rubber', bevel=0)
+        # 입구에서 빼낸 필터 가스켓 (와이퍼 위에 눕힘)
+        def gasket(name, gx_, gy_, dirty):
+            tube(name + '_ring', 0.0150, 0.0088, 0.0024, (gx_, gy_, base + 0.0021), mat='steel', bevel=0.0003)
+            cyl(name + '_mesh', 0.0088, 0.0012, (gx_, gy_, base + 0.0018), mat='mf_powder' if dirty else 'mf_mesh', bevel=0)
+            if dirty:
+                import random
+                rnd = random.Random(26)
+                for k in range(40):
+                    a = rnd.uniform(0, 2 * PI); rr = rnd.uniform(0, 0.0080)
+                    sphere(f'{name}_pw{k}', rnd.uniform(0.0009, 0.0018), (gx_ + rr * math.cos(a), gy_ + rr * math.sin(a), base + 0.0016), 'mf_powder')
+        box('mf_mat', (0.095, 0.045, 0.0010), (mx - 0.038, my - 0.058, base + 0.0005), 'black_rubber', bevel=0.0003)
+        gasket('mf_gk_old', mx - 0.062, my - 0.058, True)
+        if mfs == 'bad':
+            import random
+            rnd = random.Random(126)
+            for k in range(14):   # 입구 면에 묻어 나온 흰 가루
+                a = rnd.uniform(0, 2 * PI); rr = rnd.uniform(0.0033, 0.0060)
+                sphere(f'mf_ipw{k}', rnd.uniform(0.0004, 0.0009), (fx - 0.0006, my + rr * math.cos(a), base + 0.011 + rr * math.sin(a)), 'mf_powder')
+            box('mf_ytag', (0.040, 0.0012, 0.020), (mx + 0.005, my - 0.0156, base + 0.022 + 0.018), 'yellow', bevel=0.0003)
+        else:
+            gasket('mf_gk_new', mx - 0.016, my - 0.058, False)
     if pe:
         # PECVD: 크라이오 대신 스로틀 밸브 + 배기관(포어라인) → 바닥 아래 건식 펌프
         cx0 = R_CH + 0.195
