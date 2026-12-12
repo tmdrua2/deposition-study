@@ -91,6 +91,11 @@ SHOTS = {
     'cr_relief_ok': dict(st={'gate_closed': True, 'relief': 'open_clean'}, cam=((0.74, -0.38, 1.55), (0.80, 0.0, 1.245), 50, 6.0)),
     'cr_ror_ok':    dict(st={'regen': True, 'gate_closed': True}, cryo_lines=[('ROR  PASS', 72, (120, 255, 170), True), ('4 um/min', 72, (120, 255, 170), True)], cam=((1.85, -0.70, 1.22), (1.10, 0.0, 1.07), 55, 5.0)),
     'cr_ok':        dict(st={'cryo_disp': ('62 K', '12 K', False)}, cam=((1.85, -0.70, 1.22), (1.10, 0.0, 1.07), 55, 5.0)),
+    'tg_disp':    dict(st={}, room={'psu': True}, cam=((-1.66, -1.22, 1.27), (-1.53, -0.37, 1.09), 38, 4.0), scr_lines=[('PM1 DC  TARGET LIFE', 34, (170, 200, 190), False), ('1,176 / 1,200 kWh', 76, (255, 180, 60), True), ('WARN 95%   STOP 100%', 40, (170, 200, 190), False), ('DEP RATE  -6 %', 60, (255, 180, 60), True)]),
+    'tg_worn':    dict(st={'lid_open': -72, 'worn': True}, cam=((0.12, -0.72, 1.52), (0.0, 0.30, 1.74), 38, 5.6)),
+    'tg_new':     dict(st={'lid_open': -72, 'new_target': True}, cam=((0.12, -0.72, 1.52), (0.0, 0.30, 1.74), 38, 5.6)),
+    'tg_burn':    dict(st={'plasma': True}, room={'psu': True}, cam=((-1.66, -1.22, 1.27), (-1.53, -0.37, 1.09), 38, 4.0), scr_lines=[('BURN-IN  STEP 3 / 6', 34, (170, 200, 190), False), ('3.0 kW   512 V', 80, (120, 255, 170), True), ('RAMP 0.5 kW / 10 min', 40, (170, 200, 190), False), ('ARC COUNT  37', 60, (255, 180, 60), True)]),
+    'tg_disp_ok': dict(st={'plasma': True}, room={'psu': True}, cam=((-1.66, -1.22, 1.27), (-1.53, -0.37, 1.09), 38, 4.0), scr_lines=[('PM1 DC  TARGET LIFE', 34, (170, 200, 190), False), ('14 / 1,200 kWh', 76, (120, 255, 170), True), ('BURN-IN DONE', 40, (170, 200, 190), False), ('ARC COUNT  0', 60, (120, 255, 170), True)]),
     'can_low':      dict(st={'ald': True}, room={'psu': 'ald'}, can_disp=('75.0', '75', '8'), cam=((-1.36, -1.30, 0.82), (-1.55, 0.0, 0.48), 38, 5.0)),
     'can_capped':   dict(st={'ald': True}, room={'psu': 'ald', 'can': 'capped'}, can_disp=('31.0', '75', '8'), cam=((-1.47, -0.62, 0.76), (-1.60, 0.27, 0.53), 36, 5.6)),
     'can_new':      dict(st={'ald': True}, room={'psu': 'ald', 'can': 'new'}, can_disp=('74.8', '75', '98'), cam=((-1.47, -0.62, 0.76), (-1.60, 0.27, 0.53), 36, 5.6)),
@@ -136,7 +141,10 @@ def run(name, res=(1600, 900), samples=128):
     gv, ghot = cfg.get('ll_g', ('5.0E-2', False))
     screen_tex('/tmp/llg.png', 480, 260, [(gv, 110, (255, 180, 60) if ghot else (120, 255, 170), True), ('Torr', 50, (170, 200, 190), False)], bg=(6, 10, 9))
     S.mat_image('screen_ll', '/tmp/llg.png', estr=1.6)
-    if cfg.get('cw_disp'):
+    if cfg.get('scr_lines'):
+        # 14편부터: 장면마다 화면 글자를 통째로 지정
+        screen_tex('/tmp/psu.png', 900, 450, cfg['scr_lines'], bg=(6, 10, 9))
+    elif cfg.get('cw_disp'):
         # 11편: 마그네트론 냉각수 유량, 하한, 타깃 뒤 온도
         fl, lim, tt = cfg['cw_disp']; hot = float(fl) < float(lim)
         screen_tex('/tmp/psu.png', 900, 450, [
@@ -237,6 +245,8 @@ def run(name, res=(1600, 900), samples=128):
         'psu_screen': (-1.63, 0.35 - 0.3675, 1.13),
         'psu_arc_led': (-1.37, 0.35 - 0.368, 1.02),
         'target_face': S.lid_point((0.0, -0.15, S.H0 + S.HB - 0.011), st.get('lid_open', 0)),
+        'tg_groove': S.lid_point((0.0, -0.15, S.H0 + S.HB - 0.013), st.get('lid_open', 0)),
+        'tg_center': S.lid_point((0.0, 0.0, S.H0 + S.HB - 0.011), st.get('lid_open', 0)),
         'nodule': S.lid_point((-0.12, -0.09, S.H0 + S.HB - 0.011), st.get('lid_open', 0)),
         'mag_disp': (0, -0.106, S.H0 + S.HB + 0.37),
         'wafer_edge': (0, 0.14, S.H0 + 0.125 + 0.017),
