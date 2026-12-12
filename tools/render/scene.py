@@ -299,6 +299,15 @@ def mf_point(name):
     return {'body': (mx + 0.005, my - 0.016, base + 0.067), 'inlet': (mx - 0.091, my, base + 0.011), 'old': (mx - 0.062, my - 0.058, base + 0.003),
             'new': (mx - 0.016, my - 0.058, base + 0.003), 'conn': (mx + 0.02, my, base + 0.098)}[name]
 
+ZM_POS = (0.40, -0.40)
+
+def zm_point(name):
+    # 27편 떼어 낸 압력계(커패시턴스 마노미터) 장면의 표시 점 (압력계 축을 30도 돌려 놓음)
+    mx, my = ZM_POS; base = 0.89 + 0.0012; zc = base + 0.032; th = math.radians(30)
+    P = lambda dx, yy, ox=0.0: (mx + ox + dx * math.cos(th), yy + dx * math.sin(th), zc)
+    return {'body': P(0.03, my), 'port': P(-0.066, my), 'film': P(-0.070, my), 'new': P(-0.070, my - 0.080, 0.03),
+            'conn': P(0.085, my), 'cap': (mx - 0.10, my - 0.035, base + 0.008)}[name]
+
 GV_PLATE = (0.41, -0.405, 0.89 + 0.0012 + 0.008)
 
 def gv_point(name):
@@ -1195,6 +1204,44 @@ def build_tool(state):
             box('mf_ytag', (0.040, 0.0012, 0.020), (mx + 0.005, my - 0.0156, base + 0.022 + 0.018), 'yellow', bevel=0.0003)
         else:
             gasket('mf_gk_new', mx - 0.016, my - 0.058, False)
+    zms = state.get('zm')   # 27편: None | 'bad' | 'new' — 떼어 낸 압력계와 새 압력계를 캐비닛 위 와이퍼에 눕힘
+    if zms:
+        MATS.setdefault('wipe', mat_plain('wipe', (0.97, 0.97, 0.96), rough=0.95))
+        MATS.setdefault('zm_film', mat_plain('zm_film', (0.30, 0.19, 0.08), metal=0.2, rough=0.6, coat=0.3))
+        MATS.setdefault('zm_diaph', mat_plain('zm_diaph', (0.80, 0.80, 0.82), metal=1, rough=0.18))
+        MATS.setdefault('zm_cap', mat_plain('zm_cap', (0.75, 0.06, 0.05), rough=0.45))
+        mx, my = ZM_POS; base = 0.89 + 0.0012
+        box('zm_wipe', (0.30, 0.22, 0.0012), (mx + 0.0, my - 0.03, 0.89 + 0.0006), 'wipe', bevel=0.0005, rot=(0, 0, math.radians(-4)))
+        TH = math.radians(30)
+        def gauge(tag, yy, dirty, ox=0.0):
+            zc = base + 0.032
+            def P(dx, dy=0.0, z=zc):   # 압력계 축(로컬 X)을 Z축으로 TH만큼 돌린 자리
+                return (mx + ox + dx * math.cos(TH) - dy * math.sin(TH), yy + dx * math.sin(TH) + dy * math.cos(TH), z)
+            R = (0, PI / 2, TH)
+            cyl(f'zm_{tag}_body', 0.030, 0.10, P(0.02), R, mat='alu', verts=64, bevel=0.003)
+            cyl(f'zm_{tag}_band', 0.0303, 0.016, P(-0.012), R, mat='valve_blue', verts=64, bevel=0.0008)
+            cyl(f'zm_{tag}_conn', 0.012, 0.018, P(0.079), R, mat='black_rubber', verts=32, bevel=0.001)
+            cyl(f'zm_{tag}_neck', 0.0075, 0.022, P(-0.041), R, mat='steel', verts=32, bevel=0.0005)
+            cyl(f'zm_{tag}_nut', 0.0115, 0.010, P(-0.055), R, mat='steel_dull', verts=6, bevel=0.0008)
+            tube(f'zm_{tag}_face', 0.0085, 0.0050, 0.008, P(-0.0655), R, mat='steel', bevel=0.0004)
+            cyl(f'zm_{tag}_dia', 0.0050, 0.0008, P(-0.0640), R, mat='zm_film' if dirty else 'zm_diaph', verts=32, bevel=0)
+            for k in range(2):
+                box(f'zm_{tag}_lbl{k}', (0.040, 0.010, 0.0006), P(0.030, -0.006 + k * 0.013, zc + 0.0300 - abs(-0.006 + k * 0.013) * 0.12), 'label', bevel=0.0002, rot=(0, 0, TH))
+            if dirty:
+                import random
+                rnd = random.Random(27)
+                tube(f'zm_{tag}_ring', 0.0085, 0.0050, 0.0006, P(-0.0698), R, mat='zm_film')
+                for k in range(30):   # 포트 안쪽과 면에 붙은 갈색 부산물
+                    a_ = rnd.uniform(0, 2 * PI); rr = rnd.uniform(0.0, 0.0078)
+                    sphere(f'zm_{tag}_pw{k}', rnd.uniform(0.0004, 0.0010), P(-0.0700, rr * math.cos(a_), zc + rr * math.sin(a_)), 'zm_film')
+            return P
+        Pold = gauge('old', my, True)
+        if zms == 'bad':
+            box('zm_ytag', (0.014, 0.022, 0.0012), Pold(-0.004, -0.002, base + 0.032 + 0.0306), 'yellow', bevel=0.0003, rot=(0, 0, TH))
+        else:
+            gauge('new', my - 0.080, False, ox=0.03)
+            # 새 압력계에서 뺀 빨간 보호 캡
+            cyl('zm_cap', 0.0095, 0.012, (mx - 0.10, my - 0.035, base + 0.006), mat='zm_cap', verts=32, bevel=0.0015)
     if pe:
         # PECVD: 크라이오 대신 스로틀 밸브 + 배기관(포어라인) → 바닥 아래 건식 펌프
         cx0 = R_CH + 0.195
