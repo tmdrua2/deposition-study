@@ -357,6 +357,23 @@ def gp_point(name):
     return {'old': (mx - 0.030, my + 0.004, base + 0.026), 'ind': (mx - 0.008, my + 0.004 - 0.0151 * 0.755, base + 0.0150 + 0.0151 * 0.656), 'vcr': (mx + 0.052, my + 0.004, base + 0.016),
             'new': (mx - 0.020, my - 0.062, base + 0.026), 'gasket': (mx + 0.070, my - 0.070, base + 0.003)}[name]
 
+RG_POS = (0.40, -0.40)
+
+def rg_point(name):
+    # 39편 RF 발생기 냉각 팬과 거름 필터 장면의 표시 점
+    mx, my = RG_POS; base = 0.89 + 0.0012
+    return {'fan': (mx - 0.040, my - 0.018, base + 0.010), 'dust': (mx - 0.052, my + 0.022, base + 0.013), 'filter': (mx + 0.045, my + 0.015, base + 0.007),
+            'hub': (mx - 0.040, my + 0.010, base + 0.014), 'new': (mx + 0.010, my - 0.070, base + 0.007)}[name]
+
+DV_POS = (0.40, -0.40)
+
+def dv_point(name):
+    # 38편 ALD 원료 밸브(다이어프램 밸브) 장면의 표시 점
+    mx, my = DV_POS; base = 0.89 + 0.0012
+    vx, vy = mx - 0.020, my + 0.010
+    return {'act': (vx, vy - 0.010, base + 0.046), 'body': (vx - 0.008, vy - 0.012, base + 0.012), 'dep': (vx + 0.0219, vy - 0.0262, base + 0.0105),
+            'port': (vx - 0.0219, vy + 0.0262, base + 0.0105), 'gasket': (mx - 0.021, my - 0.075, base + 0.002), 'new': (mx + 0.080, my - 0.072, base + 0.040)}[name]
+
 CL_POS = (0.40, -0.40)
 
 def cl_point(name):
@@ -1286,6 +1303,81 @@ def build_tool(state):
             box('mf_ytag', (0.040, 0.0012, 0.020), (mx + 0.005, my - 0.0156, base + 0.022 + 0.018), 'yellow', bevel=0.0003)
         else:
             gasket('mf_gk_new', mx - 0.016, my - 0.058, False)
+    rgs = state.get('rg')   # 39편: None | 'bad' | 'new' — RF 발생기 뒤판에서 뺀 냉각 팬과 거름 필터를 검은 매트 위에 놓음
+    if rgs:
+        MATS.setdefault('rg_frame', mat_plain('rg_frame', (0.06, 0.06, 0.065), rough=0.55))
+        MATS.setdefault('rg_blade', mat_plain('rg_blade', (0.20, 0.20, 0.21), rough=0.45))
+        MATS.setdefault('rg_dust', mat_plain('rg_dust', (0.30, 0.27, 0.23), rough=1.0))
+        MATS.setdefault('rg_foam_old', mat_plain('rg_foam_old', (0.14, 0.12, 0.10), rough=1.0))
+        MATS.setdefault('rg_foam', mat_plain('rg_foam', (0.55, 0.56, 0.58), rough=1.0))
+        mx, my = RG_POS; base = 0.89 + 0.0012
+        box('rg_mat', (0.24, 0.20, 0.0010), (mx + 0.010, my - 0.025, base + 0.0005), 'black_rubber', bevel=0.0003, rot=(0, 0, math.radians(-3)))
+        fx, fy = mx - 0.040, my + 0.010; zb = base + 0.0010
+        for k, (dx, dy, w, h) in enumerate(((0, 0.0275, 0.060, 0.005), (0, -0.0275, 0.060, 0.005), (0.0275, 0, 0.005, 0.060), (-0.0275, 0, 0.005, 0.060))):
+            box(f'rg_fan_side{k}', (w, h, 0.012), (fx + dx, fy + dy, zb + 0.006), 'rg_frame', bevel=0.0010)
+        for k, (dx, dy) in enumerate(((-1, -1), (-1, 1), (1, -1), (1, 1))):   # 모서리 살
+            box(f'rg_fan_cnr{k}', (0.012, 0.012, 0.012), (fx + dx * 0.023, fy + dy * 0.023, zb + 0.006), 'rg_frame', bevel=0.0008, rot=(0, 0, PI / 4))
+        tube('rg_fan_ring', 0.0285, 0.0270, 0.0122, (fx, fy, zb + 0.006), mat='rg_frame', verts=96, bevel=0.0003)
+        cyl('rg_fan_hole', 0.0270, 0.0010, (fx, fy, zb + 0.0012), mat='black_rubber', verts=96, bevel=0.0002)
+        cyl('rg_fan_hub', 0.0100, 0.0110, (fx, fy, zb + 0.0062), mat='rg_blade', verts=64, bevel=0.0008)
+        cyl('rg_fan_lbl', 0.0070, 0.0004, (fx, fy, zb + 0.0119), mat='panel', verts=48, bevel=0.0001)
+        for k in range(7):
+            a = k * 2 * PI / 7
+            box(f'rg_blade{k}', (0.016, 0.009, 0.0012), (fx + 0.018 * math.cos(a), fy + 0.018 * math.sin(a), zb + 0.0070), 'rg_blade', bevel=0.0003, rot=(math.radians(28), 0, a + PI / 2))
+        for k, (dx, dy) in enumerate(((-1, -1), (-1, 1), (1, -1), (1, 1))):
+            cyl(f'rg_fan_screw{k}', 0.0022, 0.0124, (fx + dx * 0.025, fy + dy * 0.025, zb + 0.006), mat='steel', verts=24, bevel=0.0002)
+        import random
+        rnd = random.Random(39)
+        if rgs == 'bad':   # 날개와 테에 엉겨 붙은 먼지
+            for k in range(7):
+                a = k * 2 * PI / 7
+                box(f'rg_bdust{k}', (0.014, 0.004, 0.0010), (fx + 0.019 * math.cos(a) + 0.002 * math.cos(a + PI / 2), fy + 0.019 * math.sin(a) + 0.002 * math.sin(a + PI / 2), zb + 0.0086), 'rg_dust', bevel=0.0003, rot=(0, 0, a + PI / 2))
+            for k in range(26):
+                a = rnd.uniform(0, 2 * PI); rr = rnd.uniform(0.010, 0.029)
+                box(f'rg_dk{k}', (rnd.uniform(0.0015, 0.0035), rnd.uniform(0.0010, 0.0025), rnd.uniform(0.0004, 0.0008)), (fx + rr * math.cos(a), fy + rr * math.sin(a), zb + 0.0092), 'rg_dust', bevel=0.0003, rot=(0, 0, rnd.uniform(0, PI)))
+        # 거름 필터(스펀지): 옛것은 먼지로 누렇게 막힘
+        box('rg_filt_old', (0.062, 0.062, 0.006), (mx + 0.045, my + 0.015, zb + 0.003), 'rg_foam_old', bevel=0.0012, rot=(0, 0, math.radians(6)))
+        box('rg_fd0', (0.044, 0.040, 0.0006), (mx + 0.045, my + 0.017, zb + 0.0063), 'rg_dust', bevel=0.0004, rot=(0, 0, math.radians(6)))
+        if rgs == 'bad':
+            box('rg_ytag', (0.022, 0.014, 0.0012), (mx + 0.090, my - 0.040, base + 0.0012), 'yellow', bevel=0.0003, rot=(0, 0, math.radians(8)))
+        else:
+            box('rg_filt_new', (0.062, 0.062, 0.006), (mx + 0.010, my - 0.070, zb + 0.003), 'rg_foam', bevel=0.0012, rot=(0, 0, math.radians(-4)))
+    dvs = state.get('dv')   # 38편: None | 'bad' | 'new' — ALD 원료(TMA) 다이어프램 밸브를 빼서 검은 매트 위에 세워 둠
+    if dvs:
+        MATS.setdefault('dv_act', mat_plain('dv_act', (0.80, 0.81, 0.82), rough=0.35, metal=0.1, coat=0.3))
+        MATS.setdefault('dv_act_old', mat_plain('dv_act_old', (0.70, 0.67, 0.60), rough=0.55, metal=0.1))
+        MATS.setdefault('dv_dep', mat_plain('dv_dep', (0.86, 0.84, 0.78), rough=0.95))
+        MATS.setdefault('dv_dark', mat_plain('dv_dark', (0.12, 0.10, 0.09), rough=0.8))
+        mx, my = DV_POS; base = 0.89 + 0.0012; R = (0, PI / 2, 0)
+        box('dv_mat', (0.24, 0.20, 0.0010), (mx + 0.030, my - 0.030, base + 0.0005), 'black_rubber', bevel=0.0003, rot=(0, 0, math.radians(-3)))
+        def dv_valve(tag, vx, vy, old, a=0.0):
+            st = 'steel_dull' if old else 'steel'
+            zb = base + 0.0010; ca, sa = math.cos(a), math.sin(a)
+            box(f'dv_{tag}_body', (0.034, 0.024, 0.020), (vx, vy, zb + 0.010), st, bevel=0.0012, rot=(0, 0, a))
+            cyl(f'dv_{tag}_bon', 0.0105, 0.006, (vx, vy, zb + 0.023), mat=st, verts=48, bevel=0.0006)
+            cyl(f'dv_{tag}_act', 0.0145, 0.036, (vx, vy, zb + 0.044), mat='dv_act_old' if old else 'dv_act', verts=64, bevel=0.0015)
+            cyl(f'dv_{tag}_band', 0.0148, 0.004, (vx, vy, zb + 0.054), mat='dv_dark', verts=64, bevel=0.0004)
+            cyl(f'dv_{tag}_fit', 0.0030, 0.008, (vx, vy, zb + 0.066), mat='steel', verts=24, bevel=0.0004)
+            Ra = (0, PI / 2, a)
+            P = lambda d: (vx + d * ca, vy + d * sa, zb + 0.0095)
+            for side, sx in (('in', -1), ('out', 1)):
+                cyl(f'dv_{tag}_{side}_stub', 0.0045, 0.016, P(sx * 0.025), Ra, mat=st, verts=32, bevel=0.0004)
+                cyl(f'dv_{tag}_{side}_gl', 0.0060, 0.004, P(sx * 0.0315), Ra, mat=st, verts=32, bevel=0.0004)
+                cyl(f'dv_{tag}_{side}_bore', 0.0022, 0.0008, P(sx * 0.0336), Ra, mat='dv_dark', verts=24, bevel=0.0001)
+            if old:   # 출구 쪽 구멍 둘레에 하얗게 굳은 원료 찌꺼기(산화알루미늄 가루)
+                cyl(f'dv_{tag}_dep', 0.0052, 0.0010, P(0.0339), Ra, mat='dv_dep', verts=32, bevel=0.0002)
+                cyl(f'dv_{tag}_dep2', 0.0018, 0.0012, P(0.0342), Ra, mat='dv_dark', verts=24, bevel=0.0001)
+        dv_valve('old', mx - 0.020, my + 0.010, True, math.radians(-50))
+        import random
+        rnd = random.Random(38)
+        for k in range(12):   # 매트에 떨어진 흰 가루
+            box(f'dv_pw{k}', (rnd.uniform(0.0008, 0.0022), rnd.uniform(0.0008, 0.0020), 0.0004), (mx + 0.006 + rnd.uniform(-0.006, 0.008), my - 0.024 + rnd.uniform(-0.008, 0.006), base + 0.0012), 'dv_dep', bevel=0.0001, rot=(0, 0, rnd.uniform(0, PI)))
+        if dvs == 'bad':
+            box('dv_ytag', (0.022, 0.014, 0.0012), (mx + 0.060, my + 0.036, base + 0.0012), 'yellow', bevel=0.0003, rot=(0, 0, math.radians(8)))
+        else:
+            dv_valve('new', mx + 0.080, my - 0.070, False, math.radians(-20))
+            for k, gx in enumerate((-0.030, -0.012)):   # 새 VCR 개스킷 두 개
+                tube(f'dv_gk{k}', 0.0056, 0.0034, 0.0012, (mx + gx, my - 0.075, base + 0.0016), mat='steel', verts=48, bevel=0.0002)
     cls = state.get('cl')   # 37편: None | 'bad' | 'new' — 웨이퍼 가장자리를 누르는 클램프 링을 빼서 검은 매트 위에 놓음
     if cls:
         MATS.setdefault('cl_dep', mat_plain('cl_dep', (0.17, 0.15, 0.14), metal=0.85, rough=0.6))
