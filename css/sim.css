@@ -651,3 +651,62 @@ body.sim-page, .sim-page { -webkit-font-smoothing: antialiased; text-rendering: 
 
 @media (prefers-reduced-motion: reduce) { .sim-ring-fg { transition: none; } }
 @media print { .sim-ring { display: none; } }
+
+/* =============================================================
+   7차 (2026-12-13): 색을 더해 읽기 쉽게
+   - 장비 종류색: 머리 띠 옅은 물듦, 편 목록 번호, 편 고르기 버튼
+   - 오른쪽 카드 안: 판단 기준은 초록 체크, 기록 값은 파랑 숫자, 이번 상황은 파랑 띠
+   - 아래 띠: 원리 보라, 부품 파랑, 실수 빨강으로 제목 앞에 색 점
+   ============================================================= */
+/* 머리 띠 */
+.sim-page .sim-hero { background: linear-gradient(180deg, var(--eq-tint) 0%, var(--fab-mist) 100%); }
+.sim-ep > summary b { color: var(--eq-ink); }
+.sim-ep > summary::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--eq); }
+.sim-ep .sim-episodes a[href*="sim-pvd-"] b { color: var(--eq-pvd-ink); }
+.sim-ep .sim-episodes a[href*="sim-ald-"] b { color: var(--eq-ald-ink); }
+.sim-ep .sim-episodes a[href*="sim-pecvd-"] b { color: var(--eq-pecvd-ink); }
+.sim-ep .sim-episodes a b { font-weight: 700; }
+.sim-ep .sim-episodes a[aria-current="page"] { background: var(--eq-tint); color: var(--fab-ink); }
+.sim-ep .sim-episodes a[aria-current="page"] b { color: var(--eq-ink); }
+.sim-page .sim-facts div:nth-child(2) { background: var(--eq-tint); box-shadow: none; }
+.sim-page .sim-facts div:nth-child(2) dt, .sim-page .sim-facts div:nth-child(2) dd { color: var(--eq-ink); }
+
+/* 오른쪽 카드 안 */
+.sim .sim-h { display: flex; align-items: center; gap: 6px; color: var(--acc-fix-ink); }
+.sim .sim-h::before { content: ""; width: 18px; height: 18px; border-radius: 50%; background: var(--acc-fix) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5 8.5 13.5 14.5 7' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat; }
+.sim .sim-judge { gap: var(--sp-2); }
+.sim .sim-judge li { padding: var(--sp-2) var(--sp-3) var(--sp-2) calc(var(--sp-3) + 14px); border-radius: var(--r-md); background: var(--acc-fix-tint); }
+.sim .sim-judge li::before { left: var(--sp-3); top: 1.05em; width: 7px; height: 7px; border-radius: 50%; background: var(--acc-fix); }
+.sim .sim-judge b { color: var(--acc-fix-ink); }
+.sim .sim-do b { color: var(--acc-step-ink); }
+.sim .sim-log { background: var(--acc-step-tint); gap: 2px; }
+.sim .sim-log div { background: var(--fab-white); }
+.sim .sim-log dd { color: var(--acc-step-ink); font-size: var(--fs-md); font-weight: 700; font-variant-numeric: tabular-nums; }
+.sim .sim-note { box-shadow: inset 4px 0 0 var(--acc-step); border-radius: var(--r-md); }
+.sim .sim-note b { color: var(--acc-step-ink); font-size: var(--fs-sm); }
+
+/* 예습 카드: 위쪽에 종류색 띠 */
+.sg-card.is-what { box-shadow: inset 0 4px 0 var(--acc-what), var(--fab-shadow-1); }
+.sg-card.is-why { box-shadow: inset 0 4px 0 var(--acc-why), var(--fab-shadow-1); }
+.sg-card.is-fix { box-shadow: inset 0 4px 0 var(--acc-fix), var(--fab-shadow-1); }
+.sg-card.is-why p b { color: var(--acc-why-ink); }
+.sg-card.is-what .sg-more { color: var(--acc-what-ink); font-weight: 600; }
+.sg-kick { color: var(--eq-ink); }
+
+/* 아래 띠: 제목 앞 색 점 */
+.sim-page .pr-h::before, .sim-page .sp-h::before, .sim-page #sim-mistakes::before, .sim-page .pr-vh::before {
+  content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 10px; border-radius: 50%; vertical-align: 0.12em;
+}
+.sim-page .pr-h::before, .sim-page .pr-vh::before { background: var(--acc-why); }
+.sim-page .sp-h::before { background: var(--acc-step); }
+.sim-page #sim-mistakes::before { background: var(--acc-what); }
+.sim-page .pr-text b, .sim-page .pr-text strong { color: var(--acc-why-ink); }
+.sim-page .pr-table thead th { color: var(--acc-why-ink); }
+.sim-page .pr-table tr.is-off { background: var(--acc-what-tint); }
+.sim-page .pr-table tr.is-off th { box-shadow: inset 4px 0 0 var(--acc-what); }
+.sim-page .pr-table tr.is-off td:nth-child(3) { color: var(--acc-what-ink); }
+.sim-page .sp-part em { background: var(--acc-step-tint); color: var(--acc-step-ink); }
+.sim-page .sim-mistakes li { background: var(--acc-what-tint); box-shadow: inset 4px 0 0 var(--acc-what); }
+.sim-page .sim-mistakes li b, .sim-page .sim-mistakes li strong { color: var(--acc-what-ink); }
+/* 7차 검토 반영: 흰 글자가 밝은 파랑(#0A84FF) 위에서 3.6:1이라 진한 파랑으로 (5.6:1) */
+.sim-dots button[aria-current="step"], .sg-step[open] .sg-no { background: var(--acc-step-ink); }
