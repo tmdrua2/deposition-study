@@ -43,6 +43,9 @@
     layers.appendChild(pic); layer[key] = pic;
   });
 
+  // 7차: 장비 종류(PVD·ALD·PECVD)를 body에 적어 색을 나눔
+  { const m = /sim-(pvd|ald|pecvd)-/.exec(location.pathname); if (m) document.body.dataset.eq = m[1]; }
+
   // ---------- 단계 목록 ----------
   rail.innerHTML = S.steps.map((st, i) =>
     `<li><button type="button" data-go="${i}"><span class="sim-rail-no">${i + 1}</span><span class="sim-rail-t">${esc(st.title)}</span>${st.hands ? '<span class="sim-rail-hand" title="자격자 작업">자격자</span>' : ""}</button></li>`
