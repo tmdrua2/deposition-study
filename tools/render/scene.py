@@ -393,6 +393,14 @@ def dv_point(name):
     return {'act': (vx, vy - 0.010, base + 0.046), 'body': (vx - 0.008, vy - 0.012, base + 0.012), 'dep': (vx + 0.0219, vy - 0.0262, base + 0.0105),
             'port': (vx - 0.0219, vy + 0.0262, base + 0.0105), 'gasket': (mx - 0.021, my - 0.075, base + 0.002), 'new': (mx + 0.080, my - 0.072, base + 0.040)}[name]
 
+PR_POS = (0.40, -0.40)
+
+def pr_point(name):
+    # 43편 드라이 펌프 퍼지 N2 유량계 장면의 표시 점
+    mx, my = PR_POS; base = 0.89 + 0.0012; zb = base + 0.0010
+    return {'tube': (mx + 0.020, my, zb + 0.016), 'float': (mx - 0.012, my, zb + 0.016), 'dep': (mx - 0.032, my - 0.004, zb + 0.016),
+            'valve': (mx + 0.064, my - 0.016, zb + 0.016), 'new': (mx + 0.004, my, zb + 0.016), 'brush': (mx + 0.010, my - 0.060, zb + 0.003)}[name]
+
 SD_POS = (0.40, -0.40)
 
 def sd_point(name):
@@ -1496,6 +1504,38 @@ def build_tool(state):
             box('cl_ytag', (0.022, 0.014, 0.0012), (mx + 0.070, my + 0.030, base + 0.0012), 'yellow', bevel=0.0003, rot=(0, 0, math.radians(8)))
         else:
             cl_ring('new', mx + 0.090, my - 0.080, False)
+    prs = state.get('pr')   # 43편: None | 'bad' | 'new' — 드라이 펌프 퍼지 N2 유량계(면적식, 유리관과 뜨개)를 떼어 검은 매트 위에 눕혀 놓음
+    if prs:
+        MATS.setdefault('pr_dep', mat_plain('pr_dep', (0.80, 0.78, 0.74), rough=0.95, alpha=0.55))
+        MATS.setdefault('pr_float', mat_plain('pr_float', (0.75, 0.10, 0.08), rough=0.35))
+        MATS.setdefault('pr_tick', mat_plain('pr_tick', (0.06, 0.06, 0.06), rough=0.6))
+        MATS.setdefault('pr_bristle', mat_plain('pr_bristle', (0.85, 0.85, 0.82), rough=0.8))
+        mx, my = PR_POS; base = 0.89 + 0.0012; zb = base + 0.0010; Rx = (0, PI / 2, 0); zc = zb + 0.016
+        box('pr_mat', (0.24, 0.18, 0.0010), (mx + 0.010, my - 0.030, base + 0.0005), 'black_rubber', bevel=0.0003, rot=(0, 0, math.radians(-3)))
+        box('pr_back', (0.140, 0.040, 0.0040), (mx, my + 0.010, zb + 0.0020), 'steel_dull', bevel=0.0008)
+        for k, dx in enumerate((-0.050, 0.050)):   # 유리관을 잡는 위아래 몸통
+            box(f'pr_blk{k}', (0.016, 0.030, 0.026), (mx + dx, my + 0.004, zb + 0.013), 'steel', bevel=0.0012)
+            cyl(f'pr_fit{k}', 0.0042, 0.016, (mx + dx * 1.30, my + 0.004, zc), Rx, mat='steel', verts=32, bevel=0.0004)
+            cyl(f'pr_nut{k}', 0.0062, 0.006, (mx + dx * 1.22, my + 0.004, zc), Rx, mat='steel_dull', verts=6, bevel=0.0004)
+        cyl('pr_glass', 0.0070, 0.084, (mx, my, zc), Rx, mat='glass', verts=64, bevel=0.0006)
+        for k in range(10):   # 눈금
+            x = mx - 0.036 + k * 0.008
+            box(f'pr_tick{k}', (0.0007, 0.010 if k % 2 == 0 else 0.006, 0.0003), (x, my + 0.014, zb + 0.0042), 'pr_tick', bevel=0)
+        cyl('pr_knob', 0.0065, 0.010, (mx + 0.064, my - 0.016, zc), (PI / 2, 0, 0), mat='black_rubber', verts=48, bevel=0.0008)
+        cyl('pr_stem', 0.0025, 0.010, (mx + 0.064, my - 0.008, zc), (PI / 2, 0, 0), mat='steel', verts=24, bevel=0.0002)
+        fx = mx - 0.012 if prs == 'bad' else mx + 0.004
+        sphere('pr_ball', 0.0040, (fx, my, zc), 'pr_float')
+        if prs == 'bad':   # 관 안쪽 벽에 앉은 갈색 막과 뜨개 아래 덩어리
+            tube('pr_film', 0.0064, 0.0058, 0.026, (mx - 0.029, my, zc), Rx, mat='pr_dep', verts=64, bevel=0)
+            import random
+            rnd = random.Random(43)
+            for k in range(22):
+                a = rnd.uniform(0, 2 * PI); x = mx - 0.044 + rnd.uniform(0, 0.012)
+                sphere(f'pr_gk{k}', rnd.uniform(0.0010, 0.0020), (x, my + 0.0055 * math.cos(a), zc + 0.0055 * math.sin(a)), 'pr_dep')
+            box('pr_ytag', (0.022, 0.014, 0.0012), (mx + 0.045, my - 0.040, base + 0.0012), 'yellow', bevel=0.0003, rot=(0, 0, math.radians(8)))
+        else:   # 닦는 데 쓴 가는 솔
+            cyl('pr_brush_w', 0.0007, 0.090, (mx + 0.010, my - 0.060, base + 0.0020), Rx, mat='steel', verts=12, bevel=0)
+            cyl('pr_brush_h', 0.0032, 0.030, (mx + 0.055, my - 0.060, base + 0.0042), Rx, mat='pr_bristle', verts=24, bevel=0.0012)
     sds = state.get('sd')   # 42편: None | 'bad' | 'new' — 챔버에서 꺼낸 셔터 디스크를 검은 매트 위에 놓음
     if sds:
         MATS.setdefault('sd_dep', mat_plain('sd_dep', (0.075, 0.07, 0.065), metal=0.6, rough=0.55))
