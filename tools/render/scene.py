@@ -401,6 +401,16 @@ def pr_point(name):
     return {'tube': (mx + 0.020, my, zb + 0.016), 'float': (mx - 0.012, my, zb + 0.016), 'dep': (mx - 0.032, my - 0.004, zb + 0.016),
             'valve': (mx + 0.064, my - 0.016, zb + 0.016), 'new': (mx + 0.004, my, zb + 0.016), 'brush': (mx + 0.010, my - 0.060, zb + 0.003)}[name]
 
+SN_POS = (0.40, -0.40)
+
+def sn_point(name):
+    # 46편 ALD 공압 솔레노이드 밸브 매니폴드 장면의 표시 점
+    mx, my = SN_POS; base = 0.89 + 0.0012
+    bx, by = mx - 0.020, my + 0.010; zt = base + 0.0010 + 0.020
+    return {'manifold': (bx - 0.040, by - 0.020, base + 0.012), 'coil': (bx - 0.027, by, zt + 0.030), 'silencer': (bx - 0.027, by - 0.036, zt - 0.006),
+            'clog': (bx - 0.027, by - 0.044, zt - 0.006), 'led': (bx - 0.027, by - 0.014, zt + 0.058), 'new': (mx + 0.090, my - 0.085, base + 0.010),
+            'newsil': (mx + 0.010, my - 0.095, base + 0.006)}[name]
+
 BW_POS = (0.40, -0.40)
 
 def bw_point(name):
@@ -1554,6 +1564,48 @@ def build_tool(state):
         else:   # 닦는 데 쓴 가는 솔
             cyl('pr_brush_w', 0.0007, 0.090, (mx + 0.010, my - 0.060, base + 0.0020), Rx, mat='steel', verts=12, bevel=0)
             cyl('pr_brush_h', 0.0032, 0.030, (mx + 0.055, my - 0.060, base + 0.0042), Rx, mat='pr_bristle', verts=24, bevel=0.0012)
+    sns = state.get('sn')   # 46편: None | 'bad' | 'new' — ALD 원료 밸브를 여닫는 공압 솔레노이드 밸브 매니폴드를 떼어 검은 매트 위에 놓음
+    if sns:
+        MATS.setdefault('sn_al', mat_plain('sn_al', (0.62, 0.63, 0.64), rough=0.38, metal=1.0))
+        MATS.setdefault('sn_coil', mat_plain('sn_coil', (0.035, 0.035, 0.038), rough=0.45, coat=0.2))
+        MATS.setdefault('sn_bronze', mat_plain('sn_bronze', (0.50, 0.30, 0.13), rough=0.62, metal=0.9))
+        MATS.setdefault('sn_oil', mat_plain('sn_oil', (0.035, 0.024, 0.012), rough=0.18, metal=0.1, coat=0.9))
+        MATS.setdefault('sn_led', mat_plain('sn_led', (1.0, 0.55, 0.1), emis=(1.0, 0.5, 0.08), estr=14.0))
+        MATS.setdefault('sn_ledg', mat_plain('sn_ledg', (0.2, 1.0, 0.4), emis=(0.2, 1.0, 0.4), estr=5.0))
+        mx, my = SN_POS; base = 0.89 + 0.0012; Rx = (PI / 2, 0, 0)
+        box('sn_mat', (0.30, 0.24, 0.0010), (mx + 0.030, my - 0.045, base + 0.0005), 'black_rubber', bevel=0.0003, rot=(0, 0, math.radians(-2)))
+        def manifold(tag, bx, by, n, bad_i, new=False):
+            zb = base + 0.0010
+            w = 0.018 * n + 0.008
+            box(f'sn_{tag}_blk', (w, 0.050, 0.020), (bx, by, zb + 0.010), 'sn_al', bevel=0.0012)
+            for k in range(2):   # 양 끝 공급 포트
+                cyl(f'sn_{tag}_port{k}', 0.0045, 0.006, (bx + (k * 2 - 1) * (w / 2 + 0.003), by + 0.010, zb + 0.010), (0, PI / 2, 0), mat='steel', verts=32, bevel=0.0006)
+            for i in range(n):
+                x = bx - w / 2 + 0.008 + 0.018 * i + 0.005
+                zt = zb + 0.020
+                box(f'sn_{tag}_base{i}', (0.016, 0.044, 0.010), (x, by, zt + 0.005), 'sn_al', bevel=0.0008)
+                box(f'sn_{tag}_coil{i}', (0.015, 0.026, 0.034), (x, by + 0.004, zt + 0.027), 'sn_coil', bevel=0.0015)
+                box(f'sn_{tag}_conn{i}', (0.012, 0.012, 0.010), (x, by - 0.014, zt + 0.050), 'sn_coil', bevel=0.0010)
+                cyl(f'sn_{tag}_led{i}', 0.0014, 0.0010, (x, by - 0.014, zt + 0.0555), mat=('sn_led' if (i == bad_i and not new) else 'sn_ledg'), verts=16, bevel=0)
+                # 배기 소음기(소결 청동)
+                sil = 'sn_oil' if (i == bad_i and not new) else 'sn_bronze'
+                cyl(f'sn_{tag}_sil{i}', 0.0040, 0.012, (x, by - 0.028, zt - 0.006), Rx, mat='steel', verts=32, bevel=0.0005)
+                cyl(f'sn_{tag}_silb{i}', 0.0048, 0.010, (x, by - 0.038, zt - 0.006), Rx, mat=sil, verts=32, bevel=0.0018)
+                if i == bad_i and not new:   # 기름과 먼지가 흘러내린 자국
+                    box(f'sn_{tag}_drip{i}', (0.009, 0.016, 0.0008), (x, by - 0.040, zb + 0.0004), 'sn_oil', bevel=0.0002)
+            # 전선 묶음
+            pipe(f'sn_{tag}_cab', [(bx - w / 2 + 0.010, by - 0.014, zb + 0.072), (bx, by - 0.010, zb + 0.080), (bx + w / 2 + 0.040, by + 0.050, zb + 0.004)], 0.0028, mat='black_rubber')
+        manifold('m', mx - 0.020, my + 0.010, 4, 0)
+        if sns == 'bad':
+            box('sn_ytag', (0.022, 0.014, 0.0012), (mx + 0.100, my - 0.055, base + 0.0012), 'yellow', bevel=0.0003, rot=(0, 0, math.radians(8)))
+        else:
+            # 새 솔레노이드 밸브 한 개와 새 소음기
+            nx, ny = mx + 0.090, my - 0.085; zb = base + 0.0010
+            box('sn_n_base', (0.016, 0.044, 0.010), (nx, ny, zb + 0.005), 'sn_al', bevel=0.0008)
+            box('sn_n_coil', (0.015, 0.026, 0.034), (nx, ny + 0.004, zb + 0.027), 'sn_coil', bevel=0.0015)
+            box('sn_n_conn', (0.012, 0.012, 0.010), (nx, ny - 0.014, zb + 0.050), 'sn_coil', bevel=0.0010)
+            cyl('sn_n_sil', 0.0048, 0.010, (mx + 0.010, my - 0.095, zb + 0.0048), (0, PI / 2, 0.3), mat='sn_bronze', verts=32, bevel=0.0018)
+            cyl('sn_n_sil2', 0.0040, 0.008, (mx + 0.020, my - 0.098, zb + 0.0040), (0, PI / 2, 0.3), mat='steel', verts=32, bevel=0.0005)
     bws = state.get('bw')   # 45편: None | 'bad' | 'new' — PECVD 받침대 승강축에서 뗀 금속 벨로우즈를 검은 매트 위에 눕혀 놓음
     if bws:
         MATS.setdefault('bw_burn', mat_plain('bw_burn', (0.46, 0.36, 0.22), rough=0.35, metal=0.9))
