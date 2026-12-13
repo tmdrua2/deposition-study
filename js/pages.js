@@ -107,6 +107,8 @@ const PAGES = [
     keywords: "시뮬레이션 simulation pvd 스퍼터 sputter 클램프 링 clamp ring 가장자리 edge 두께 thickness 그늘 shadow 막 deposit 들뜸 flake 파티클 particle 시즈닝" },
   { section: "guide", title: "정비 시뮬레이션: 원료 밸브가 새어 막이 두꺼워질 때 (ALD)", path: "guide/sim-ald-valve.html",
     keywords: "시뮬레이션 simulation ald 원료 밸브 valve 다이어프램 diaphragm 리크바이 leak-by 새는 누설 TMA Al2O3 사이클당 성장 gpc 두께 파티클 가루 VCR 개스킷" },
+  { section: "guide", title: "정비 시뮬레이션: RF 발생기 냉각 팬과 필터가 막혀 출력이 줄 때 (PECVD)", path: "guide/sim-pecvd-rfgen.html",
+    keywords: "시뮬레이션 simulation pecvd rf 발생기 generator 전원 출력 제한 폴드백 foldback 과열 overtemp 냉각 팬 fan 필터 filter 먼지 공랭 반사 전력 13.56" },
   { section: "guide", title: "PM 체크리스트", path: "guide/pm.html",
     keywords: "pm preventive maintenance 예방정비 체크리스트 checklist loto 안전 정비" },
   { section: "guide", title: "서비스 리포트 작성기", path: "guide/report.html",

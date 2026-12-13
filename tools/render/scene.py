@@ -357,6 +357,17 @@ def gp_point(name):
     return {'old': (mx - 0.030, my + 0.004, base + 0.026), 'ind': (mx - 0.008, my + 0.004 - 0.0151 * 0.755, base + 0.0150 + 0.0151 * 0.656), 'vcr': (mx + 0.052, my + 0.004, base + 0.016),
             'new': (mx - 0.020, my - 0.062, base + 0.026), 'gasket': (mx + 0.070, my - 0.070, base + 0.003)}[name]
 
+EB_POS = (0.40, -0.40)
+
+def eb_point(name):
+    # 40편 반송 로봇 블레이드 패드 장면의 표시 점
+    mx, my = EB_POS; base = 0.89 + 0.0012
+    a = math.radians(-20); ca, sa = math.cos(a), math.sin(a)
+    L = lambda u, v: (mx - 0.020 + u * ca - v * sa, my + 0.010 + u * sa + v * ca)
+    d = {'blade': L(0.000, 0.000) + (base + 0.004,), 'pad': L(0.072, 0.016) + (base + 0.005,), 'hole': L(0.072, -0.016) + (base + 0.005,),
+         'root': L(-0.030, 0.000) + (base + 0.005,), 'old': (mx + 0.070, my - 0.060, base + 0.002), 'new': L(0.072, -0.016) + (base + 0.005,)}
+    return d[name]
+
 RG_POS = (0.40, -0.40)
 
 def rg_point(name):
@@ -1303,6 +1314,38 @@ def build_tool(state):
             box('mf_ytag', (0.040, 0.0012, 0.020), (mx + 0.005, my - 0.0156, base + 0.022 + 0.018), 'yellow', bevel=0.0003)
         else:
             gasket('mf_gk_new', mx - 0.016, my - 0.058, False)
+    ebs = state.get('eb')   # 40편: None | 'bad' | 'new' — 반송 로봇 블레이드(세라믹 포크)를 떼어 검은 매트 위에 놓음
+    if ebs:
+        MATS.setdefault('eb_cer', mat_plain('eb_cer', (0.86, 0.85, 0.82), rough=0.35, coat=0.2))
+        MATS.setdefault('eb_pad', mat_plain('eb_pad', (0.03, 0.03, 0.035), rough=0.85))
+        MATS.setdefault('eb_pad_old', mat_plain('eb_pad_old', (0.30, 0.22, 0.14), rough=0.15, coat=0.6))
+        MATS.setdefault('eb_dark', mat_plain('eb_dark', (0.10, 0.09, 0.08), rough=0.8))
+        mx, my = EB_POS; base = 0.89 + 0.0012; zb = base + 0.0010
+        a = math.radians(-20); ca, sa = math.cos(a), math.sin(a)
+        L = lambda u, v: (mx - 0.020 + u * ca - v * sa, my + 0.010 + u * sa + v * ca)
+        box('eb_mat', (0.26, 0.21, 0.0010), (mx + 0.015, my - 0.025, base + 0.0005), 'black_rubber', bevel=0.0003, rot=(0, 0, math.radians(-3)))
+        # 뿌리(로봇 팔에 물리는 쪽)와 두 갈래 포크
+        x, y = L(-0.005, 0.0); box('eb_root', (0.100, 0.046, 0.0030), (x, y, zb + 0.0015), 'eb_cer', bevel=0.0008, rot=(0, 0, a))
+        x, y = L(-0.050, 0.0); box('eb_clamp', (0.016, 0.050, 0.0050), (x, y, zb + 0.0025), 'steel_dull', bevel=0.0008, rot=(0, 0, a))
+        for k, v in enumerate((-0.012, 0.012)):
+            x, y = L(-0.050, v); cyl(f'eb_bolt{k}', 0.0028, 0.0058, (x, y, zb + 0.0029), mat='steel', verts=24, bevel=0.0003)
+        for k, v in enumerate((-0.016, 0.016)):
+            x, y = L(0.060, v); box(f'eb_prong{k}', (0.050, 0.013, 0.0027), (x, y, zb + 0.00135), 'eb_cer', bevel=0.0006, rot=(0, 0, a))
+        x, y = L(0.010, 0.0); cyl('eb_vhole', 0.0016, 0.0004, (x, y, zb + 0.0029), mat='eb_dark', verts=24, bevel=0.0001)
+        pads = {'tipL': (0.072, 0.016), 'tipR': (0.072, -0.016), 'root': (-0.030 + 0.016, 0.0)}
+        for k, (u, v) in pads.items():
+            x, y = L(u, v)
+            if ebs == 'bad' and k == 'tipR':   # 떨어져 나간 패드 자리: 홈만 남음
+                tube('eb_seat', 0.0052, 0.0038, 0.0004, (x, y, zb + 0.0029), mat='eb_dark', verts=48, bevel=0.0001)
+            elif ebs == 'bad':                  # 닳아 얇고 번들번들한 패드
+                cyl(f'eb_pad_{k}', 0.0050, 0.0006, (x, y, zb + 0.0031), mat='eb_pad_old', verts=48, bevel=0.0002)
+            else:
+                cyl(f'eb_pad_{k}', 0.0050, 0.0016, (x, y, zb + 0.0036), mat='eb_pad', verts=48, bevel=0.0004)
+        if ebs == 'bad':
+            box('eb_ytag', (0.022, 0.014, 0.0012), (mx + 0.075, my + 0.040, base + 0.0012), 'yellow', bevel=0.0003, rot=(0, 0, math.radians(8)))
+        else:   # 떼어 낸 옛 패드 세 개를 옆에 둠
+            for k, (dx, dy) in enumerate(((0.0, 0.0), (0.012, 0.004), (0.006, -0.010))):
+                cyl(f'eb_oldpad{k}', 0.0050, 0.0006, (mx + 0.070 + dx * 1.2, my - 0.060 + dy * 1.2, base + 0.0014), mat='eb_pad_old', verts=48, bevel=0.0002)
     rgs = state.get('rg')   # 39편: None | 'bad' | 'new' — RF 발생기 뒤판에서 뺀 냉각 팬과 거름 필터를 검은 매트 위에 놓음
     if rgs:
         MATS.setdefault('rg_frame', mat_plain('rg_frame', (0.06, 0.06, 0.065), rough=0.55))
@@ -1316,7 +1359,7 @@ def build_tool(state):
         for k, (dx, dy, w, h) in enumerate(((0, 0.0275, 0.060, 0.005), (0, -0.0275, 0.060, 0.005), (0.0275, 0, 0.005, 0.060), (-0.0275, 0, 0.005, 0.060))):
             box(f'rg_fan_side{k}', (w, h, 0.012), (fx + dx, fy + dy, zb + 0.006), 'rg_frame', bevel=0.0010)
         for k, (dx, dy) in enumerate(((-1, -1), (-1, 1), (1, -1), (1, 1))):   # 모서리 살
-            box(f'rg_fan_cnr{k}', (0.012, 0.012, 0.012), (fx + dx * 0.023, fy + dy * 0.023, zb + 0.006), 'rg_frame', bevel=0.0008, rot=(0, 0, PI / 4))
+            box(f'rg_fan_cnr{k}', (0.010, 0.010, 0.0118), (fx + dx * 0.0215, fy + dy * 0.0215, zb + 0.006), 'rg_frame', bevel=0.0008, rot=(0, 0, PI / 4))
         tube('rg_fan_ring', 0.0285, 0.0270, 0.0122, (fx, fy, zb + 0.006), mat='rg_frame', verts=96, bevel=0.0003)
         cyl('rg_fan_hole', 0.0270, 0.0010, (fx, fy, zb + 0.0012), mat='black_rubber', verts=96, bevel=0.0002)
         cyl('rg_fan_hub', 0.0100, 0.0110, (fx, fy, zb + 0.0062), mat='rg_blade', verts=64, bevel=0.0008)
