@@ -357,6 +357,14 @@ def gp_point(name):
     return {'old': (mx - 0.030, my + 0.004, base + 0.026), 'ind': (mx - 0.008, my + 0.004 - 0.0151 * 0.755, base + 0.0150 + 0.0151 * 0.656), 'vcr': (mx + 0.052, my + 0.004, base + 0.016),
             'new': (mx - 0.020, my - 0.062, base + 0.026), 'gasket': (mx + 0.070, my - 0.070, base + 0.003)}[name]
 
+MS_POS = (0.40, -0.40)
+
+def ms_point(name):
+    # 41편 로드락 웨이퍼 매핑 센서 장면의 표시 점
+    mx, my = MS_POS; base = 0.89 + 0.0012
+    return {'lens': (mx - 0.034, my - 0.0075, base + 0.010), 'lens2': (mx + 0.010, my - 0.0075, base + 0.010), 'body': (mx - 0.034, my + 0.004, base + 0.018),
+            'cable': (mx - 0.034, my + 0.040, base + 0.003), 'wipe': (mx + 0.070, my - 0.050, base + 0.002), 'bottle': (mx + 0.090, my + 0.010, base + 0.025)}[name]
+
 EB_POS = (0.40, -0.40)
 
 def eb_point(name):
@@ -365,7 +373,7 @@ def eb_point(name):
     a = math.radians(-20); ca, sa = math.cos(a), math.sin(a)
     L = lambda u, v: (mx - 0.020 + u * ca - v * sa, my + 0.010 + u * sa + v * ca)
     d = {'blade': L(0.000, 0.000) + (base + 0.004,), 'pad': L(0.072, 0.016) + (base + 0.005,), 'hole': L(0.072, -0.016) + (base + 0.005,),
-         'root': L(-0.030, 0.000) + (base + 0.005,), 'old': (mx + 0.070, my - 0.060, base + 0.002), 'new': L(0.072, -0.016) + (base + 0.005,)}
+         'root': L(-0.014, 0.000) + (base + 0.005,), 'old': (mx + 0.070, my - 0.060, base + 0.002), 'new': L(0.072, -0.016) + (base + 0.005,)}
     return d[name]
 
 RG_POS = (0.40, -0.40)
@@ -1314,6 +1322,36 @@ def build_tool(state):
             box('mf_ytag', (0.040, 0.0012, 0.020), (mx + 0.005, my - 0.0156, base + 0.022 + 0.018), 'yellow', bevel=0.0003)
         else:
             gasket('mf_gk_new', mx - 0.016, my - 0.058, False)
+    mss = state.get('ms')   # 41편: None | 'bad' | 'new' — 로드락 웨이퍼 매핑 광센서 한 쌍(투광·수광)을 떼어 검은 매트 위에 세워 둠
+    if mss:
+        MATS.setdefault('ms_body', mat_plain('ms_body', (0.04, 0.04, 0.045), rough=0.5))
+        MATS.setdefault('ms_fog', mat_plain('ms_fog', (0.55, 0.47, 0.36), rough=0.7))
+        MATS.setdefault('ms_red', mat_plain('ms_red', (0.9, 0.08, 0.05), rough=0.3, emis=(1.0, 0.1, 0.05), estr=3.0))
+        MATS.setdefault('ms_wipe', mat_plain('ms_wipe', (0.92, 0.92, 0.90), rough=0.95))
+        MATS.setdefault('ms_bottle', mat_plain('ms_bottle', (0.85, 0.88, 0.90), rough=0.25, coat=0.4))
+        mx, my = MS_POS; base = 0.89 + 0.0012; zb = base + 0.0010
+        box('ms_mat', (0.24, 0.20, 0.0010), (mx + 0.020, my - 0.020, base + 0.0005), 'black_rubber', bevel=0.0003, rot=(0, 0, math.radians(-3)))
+        Ry = (PI / 2, 0, 0)
+        for k, sx in enumerate((mx - 0.034, mx + 0.010)):
+            box(f'ms_body{k}', (0.026, 0.014, 0.030), (sx, my + 0.004, zb + 0.015), 'ms_body', bevel=0.0012)
+            box(f'ms_brk{k}', (0.034, 0.020, 0.0025), (sx, my + 0.004, zb + 0.00125), 'steel_dull', bevel=0.0006)
+            tube(f'ms_bezel{k}', 0.0070, 0.0052, 0.0016, (sx, my - 0.0033, zb + 0.016), Ry, mat='steel', verts=48, bevel=0.0002)
+            if mss == 'bad':   # 렌즈 겉에 누렇게 앉은 막
+                cyl(f'ms_lens{k}', 0.0053, 0.0010, (sx, my - 0.0034, zb + 0.016), Ry, mat='ms_fog' if k == 0 else 'glass', verts=48, bevel=0.0002)
+                if k == 1:
+                    cyl(f'ms_fogb{k}', 0.0030, 0.0004, (sx + 0.0012, my - 0.0040, zb + 0.0168), Ry, mat='ms_fog', verts=32, bevel=0.0001)
+            else:
+                cyl(f'ms_lens{k}', 0.0053, 0.0010, (sx, my - 0.0034, zb + 0.016), Ry, mat='glass', verts=48, bevel=0.0002)
+            cyl(f'ms_lensback{k}', 0.0050, 0.0004, (sx, my - 0.0020, zb + 0.016), Ry, mat='chamber_dark' if 'chamber_dark' in MATS else 'ms_body', verts=48, bevel=0.0001)
+            cyl(f'ms_led{k}', 0.0012, 0.0010, (sx + 0.009, my - 0.0033, zb + 0.026), Ry, mat='ms_red', verts=16, bevel=0.0001)
+            cyl(f'ms_cable{k}', 0.0022, 0.060, (sx, my + 0.040, zb + 0.0022), Ry, mat='black_rubber', verts=24, bevel=0.0003)
+        if mss == 'bad':
+            box('ms_ytag', (0.022, 0.014, 0.0012), (mx + 0.075, my + 0.045, base + 0.0012), 'yellow', bevel=0.0003, rot=(0, 0, math.radians(8)))
+        else:   # 닦은 무진 천(누런 얼룩)과 알코올 병
+            box('ms_wipe', (0.040, 0.034, 0.0008), (mx + 0.070, my - 0.050, base + 0.0014), 'ms_wipe', bevel=0.0003, rot=(0, 0, math.radians(14)))
+            cyl('ms_wipe_spot', 0.006, 0.0004, (mx + 0.064, my - 0.046, base + 0.0020), mat='ms_fog', verts=32, bevel=0.0001)
+            cyl('ms_bottle', 0.011, 0.044, (mx + 0.090, my + 0.010, base + 0.023), mat='ms_bottle', verts=48, bevel=0.0015)
+            cyl('ms_cap', 0.006, 0.010, (mx + 0.090, my + 0.010, base + 0.050), mat='ms_body', verts=32, bevel=0.0008)
     ebs = state.get('eb')   # 40편: None | 'bad' | 'new' — 반송 로봇 블레이드(세라믹 포크)를 떼어 검은 매트 위에 놓음
     if ebs:
         MATS.setdefault('eb_cer', mat_plain('eb_cer', (0.86, 0.85, 0.82), rough=0.35, coat=0.2))
