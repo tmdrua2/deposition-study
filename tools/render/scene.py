@@ -401,6 +401,15 @@ def pr_point(name):
     return {'tube': (mx + 0.020, my, zb + 0.016), 'float': (mx - 0.012, my, zb + 0.016), 'dep': (mx - 0.032, my - 0.004, zb + 0.016),
             'valve': (mx + 0.064, my - 0.016, zb + 0.016), 'new': (mx + 0.004, my, zb + 0.016), 'brush': (mx + 0.010, my - 0.060, zb + 0.003)}[name]
 
+HD_POS = (0.40, -0.40)
+
+def hd_point(name):
+    # 44편 ALD 샤워헤드 면판 장면의 표시 점
+    mx, my = HD_POS; base = 0.89 + 0.0012
+    cx, cy = mx - 0.010, my + 0.004; zt = base + 0.0010 + 0.0060
+    return {'plate': (cx + 0.050, cy - 0.030, zt), 'dep': (cx, cy, zt + 0.0006), 'clog': (cx + 0.011, cy + 0.000, zt + 0.0006),
+            'edge': (cx - 0.055, cy - 0.022, zt), 'new': (mx + 0.100, my - 0.085, base + 0.006), 'gauge': (mx - 0.030, my - 0.095, base + 0.002)}[name]
+
 SD_POS = (0.40, -0.40)
 
 def sd_point(name):
@@ -1536,6 +1545,47 @@ def build_tool(state):
         else:   # 닦는 데 쓴 가는 솔
             cyl('pr_brush_w', 0.0007, 0.090, (mx + 0.010, my - 0.060, base + 0.0020), Rx, mat='steel', verts=12, bevel=0)
             cyl('pr_brush_h', 0.0032, 0.030, (mx + 0.055, my - 0.060, base + 0.0042), Rx, mat='pr_bristle', verts=24, bevel=0.0012)
+    hds = state.get('hd')   # 44편: None | 'bad' | 'new' — ALD 챔버에서 뗀 샤워헤드 면판을 검은 매트 위에 눕혀 놓음
+    if hds:
+        MATS.setdefault('hd_hole', mat_plain('hd_hole', (0.015, 0.015, 0.016), rough=0.9))
+        MATS.setdefault('hd_dep', mat_plain('hd_dep', (0.86, 0.85, 0.82), rough=0.75))
+        MATS.setdefault('hd_haze', mat_plain('hd_haze', (0.48, 0.47, 0.44), rough=0.7, metal=0.3))
+        mx, my = HD_POS; base = 0.89 + 0.0012
+        box('hd_mat', (0.30, 0.24, 0.0010), (mx + 0.035, my - 0.040, base + 0.0005), 'black_rubber', bevel=0.0003, rot=(0, 0, math.radians(-2)))
+        import random
+        def hd_plate(tag, cx, cy, old, R=0.072):
+            m = 'steel_dull' if old else 'steel'
+            zb = base + 0.0010; zt = zb + 0.0060
+            cyl(f'hd_{tag}_body', R, 0.0060, (cx, cy, zb + 0.0030), mat=m, verts=160, bevel=0.0008)
+            tube(f'hd_{tag}_rim', R + 0.006, R - 0.001, 0.0090, (cx, cy, zb + 0.0045), mat=m, verts=160, bevel=0.0008)
+            for k in range(8):   # 가장자리 볼트 구멍
+                a = k * PI / 4 + PI / 8
+                cyl(f'hd_{tag}_bh{k}', 0.0026, 0.0004, (cx + (R + 0.0030) * math.cos(a), cy + (R + 0.0030) * math.sin(a), zb + 0.0091), mat='hd_hole', verts=20, bevel=0)
+            if old:
+                cyl(f'hd_{tag}_haze', 0.030, 0.0003, (cx, cy, zt + 0.0002), mat='hd_haze', verts=96, bevel=0)
+            rnd = random.Random(7)
+            n = 0
+            for ring in range(0, 7):
+                rr = ring * 0.0100
+                cnt = 1 if ring == 0 else ring * 6
+                for j in range(cnt):
+                    a = 2 * PI * j / cnt + ring * 0.21
+                    x, y = cx + rr * math.cos(a), cy + rr * math.sin(a)
+                    plug = old and (rr < 0.032) and rnd.random() < (0.85 if rr < 0.022 else 0.5)
+                    if plug:   # 구멍을 덮은 흰 산화막 덩이
+                        s = rnd.uniform(0.0016, 0.0024)
+                        cyl(f'hd_{tag}_p{n}', s, 0.0009, (x, y, zt + 0.0005), mat='hd_dep', verts=16, bevel=0.0003)
+                    else:
+                        cyl(f'hd_{tag}_h{n}', 0.0011, 0.0004, (x, y, zt + 0.0001), mat='hd_hole', verts=14, bevel=0)
+                    n += 1
+        hd_plate('old', mx - 0.010, my + 0.004, True)
+        if hds == 'bad':
+            box('hd_ytag', (0.022, 0.014, 0.0012), (mx + 0.115, my - 0.045, base + 0.0012), 'yellow', bevel=0.0003, rot=(0, 0, math.radians(8)))
+        else:
+            hd_plate('new', mx + 0.100, my - 0.085, False, R=0.060)
+        # 구멍 지름을 재는 핀 게이지
+        cyl('hd_gauge', 0.0006, 0.050, (mx - 0.030, my - 0.095, base + 0.0016), (0, PI / 2, 0.15), mat='steel', verts=12, bevel=0)
+        cyl('hd_gauge_h', 0.0024, 0.020, (mx + 0.004, my - 0.090, base + 0.0034), (0, PI / 2, 0.15), mat='black_rubber', verts=24, bevel=0.0006)
     sds = state.get('sd')   # 42편: None | 'bad' | 'new' — 챔버에서 꺼낸 셔터 디스크를 검은 매트 위에 놓음
     if sds:
         MATS.setdefault('sd_dep', mat_plain('sd_dep', (0.075, 0.07, 0.065), metal=0.6, rough=0.55))
