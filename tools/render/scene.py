@@ -357,6 +357,14 @@ def gp_point(name):
     return {'old': (mx - 0.030, my + 0.004, base + 0.026), 'ind': (mx - 0.008, my + 0.004 - 0.0151 * 0.755, base + 0.0150 + 0.0151 * 0.656), 'vcr': (mx + 0.052, my + 0.004, base + 0.016),
             'new': (mx - 0.020, my - 0.062, base + 0.026), 'gasket': (mx + 0.070, my - 0.070, base + 0.003)}[name]
 
+WF_POS = (0.40, -0.40)
+
+def wf_point(name):
+    # 36편 원격 플라즈마 냉각수 거름망 장면의 표시 점
+    mx, my = WF_POS; base = 0.89 + 0.0012
+    return {'screen': (mx - 0.026, my + 0.006, base + 0.012), 'scale': (mx - 0.044, my + 0.006, base + 0.016), 'cap': (mx + 0.040, my + 0.008, base + 0.010),
+            'gasket': (mx + 0.068, my - 0.036, base + 0.002), 'new': (mx - 0.020, my - 0.060, base + 0.012)}[name]
+
 TC_POS = (0.40, -0.40)
 
 def tc_point(name):
@@ -1269,6 +1277,39 @@ def build_tool(state):
             box('mf_ytag', (0.040, 0.0012, 0.020), (mx + 0.005, my - 0.0156, base + 0.022 + 0.018), 'yellow', bevel=0.0003)
         else:
             gasket('mf_gk_new', mx - 0.016, my - 0.058, False)
+    wfs = state.get('wf')   # 36편: None | 'bad' | 'new' — 원격 플라즈마 냉각수 줄 Y형 스트레이너에서 뺀 거름망과 마개를 검은 매트 위에 놓음
+    if wfs:
+        MATS.setdefault('wf_scale', mat_plain('wf_scale', (0.36, 0.22, 0.10), rough=0.85))
+        MATS.setdefault('wf_scale2', mat_plain('wf_scale2', (0.70, 0.62, 0.48), rough=0.9))
+        MATS.setdefault('wf_mesh', mat_plain('wf_mesh', (0.80, 0.80, 0.80), rough=0.25, metal=1.0))
+        MATS.setdefault('wf_mesh_old', mat_plain('wf_mesh_old', (0.26, 0.20, 0.14), rough=0.7, metal=0.5))
+        mx, my = WF_POS; base = 0.89 + 0.0012; R = (0, PI / 2, 0)
+        box('wf_mat', (0.20, 0.16, 0.0010), (mx + 0.005, my - 0.030, base + 0.0005), 'black_rubber', bevel=0.0003, rot=(0, 0, math.radians(-4)))
+        def screen(tag, cx, yy, old):
+            r = 0.0105; L = 0.058; zc = base + 0.0010 + r
+            tube(f'wf_{tag}_mesh', r, r - 0.0008, L, (cx, yy, zc), R, mat='wf_mesh_old' if old else 'wf_mesh', verts=64, bevel=0)
+            for k in range(14):   # 거름망 세로 살
+                a = k * 2 * PI / 14
+                cyl(f'wf_{tag}_rib{k}', 0.00045, L, (cx, yy + (r + 0.0002) * math.cos(a), zc + (r + 0.0002) * math.sin(a)), R, mat='wf_mesh_old' if old else 'steel', verts=8, bevel=0)
+            for side in (-1, 1):
+                tube(f'wf_{tag}_ring{side}', r + 0.0010, r - 0.0012, 0.0030, (cx + side * L / 2, yy, zc), R, mat='steel_dull' if old else 'steel', verts=64, bevel=0.0003)
+            if old:   # 겉에 붙은 갈색 물때와 하얀 스케일 덩어리
+                import random
+                rnd = random.Random(36)
+                for k in range(170):
+                    a = rnd.uniform(-0.3, PI + 0.3); x = cx + rnd.uniform(-L / 2 + 0.004, L / 2 - 0.004)
+                    sphere(f'wf_{tag}_sc{k}', rnd.uniform(0.0006, 0.0016), (x, yy + r * math.cos(a), zc + r * math.sin(a)), 'wf_scale' if k % 3 else 'wf_scale2')
+        screen('old', mx - 0.026, my + 0.006, True)
+        # 스트레이너 마개(육각 머리)
+        cx2 = mx + 0.040
+        cyl('wf_cap_hex', 0.0110, 0.0090, (cx2, my + 0.008, base + 0.0055), mat='steel_dull' if wfs == 'bad' else 'steel', verts=6, bevel=0.0008)
+        cyl('wf_cap_thr', 0.0085, 0.0100, (cx2, my + 0.008, base + 0.0055 + 0.0095), mat='steel', verts=48, bevel=0.0004)
+        tube('wf_gasket', 0.0105, 0.0080, 0.0015, (mx + 0.068, my - 0.036, base + 0.0008), mat='ep_oring_old' if ('ep_oring_old' in MATS and wfs == 'bad') else 'oring', verts=48, bevel=0.0002)
+        if wfs == 'bad':
+            box('wf_ytag', (0.022, 0.014, 0.0012), (mx + 0.012, my + 0.042, base + 0.0012), 'yellow', bevel=0.0003, rot=(0, 0, math.radians(8)))
+        else:
+            screen('new', mx - 0.020, my - 0.060, False)
+            tube('wf_gasket_new', 0.0105, 0.0080, 0.0015, (mx + 0.068, my - 0.080, base + 0.0008), mat='oring', verts=48, bevel=0.0002)
     tcs = state.get('tc')   # 35편: None | 'bad' | 'new' — ALD 히터에서 뺀 열전대(금속 피복 K형)와 미니 커넥터를 검은 매트 위에 놓음
     if tcs:
         MATS.setdefault('tc_burnt', mat_plain('tc_burnt', (0.16, 0.10, 0.08), rough=0.45, metal=0.6))
@@ -1403,7 +1444,7 @@ def build_tool(state):
             if old:
                 import random
                 rnd = random.Random(32)
-                for k in range(90):   # 갈린 알루미늄 가루
+                for k in range(170):   # 갈린 알루미늄 가루
                     a = rnd.uniform(0, 2 * PI); d = rnd.uniform(0.010, 0.020)
                     sphere(f'vc_{tag}_dust{k}', rnd.uniform(0.00025, 0.0005), (x + d * math.cos(a) * 0.6, yy + d * math.sin(a) * 0.5 - 0.004, base + 0.0012), 'vc_al_old' if k % 3 else 'steel_dull')
         coupling('old', mx + 0.052, my + 0.006, True)
