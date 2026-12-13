@@ -48,6 +48,12 @@
     `<li><button type="button" data-go="${i}"><span class="sim-rail-no">${i + 1}</span><span class="sim-rail-t">${esc(st.title)}</span>${st.hands ? '<span class="sim-rail-hand" title="자격자 작업">자격자</span>' : ""}</button></li>`
   ).join("");
 
+  // ---------- 오른쪽 카드 위 단계 번호 (5차 개편): 누르면 그 단계로 ----------
+  let dots = root.querySelector(".sim-dots");
+  if (!dots) { dots = document.createElement("ol"); dots.className = "sim-dots"; dots.setAttribute("aria-label", "단계 바로 가기"); panel.parentNode.insertBefore(dots, panel); }
+  dots.innerHTML = S.steps.map((st, i) =>
+    `<li><button type="button" data-go="${i}"${st.hands ? ' class="is-hand"' : ""} aria-label="${i + 1}단계 ${esc(st.title)}${st.hands ? " (자격자 작업)" : ""}" title="${esc(st.title)}">${i + 1}</button></li>`).join("");
+
   // ---------- 그래프 (SVG) ----------
   const W = 420, H = 220, P = { l: 52, r: 14, t: 16, b: 34 };
   const css = (v) => `var(--${v})`;
@@ -210,13 +216,19 @@
     // 화면 읽기: 카드 전체 대신 상태 한 줄만 알림
     const status = $(".sim-status");
     if (status) status.textContent = `${i + 1}/${S.steps.length}단계 ${st.title}`;
-    if (focusPanel) panel.querySelector(".sim-step-t").focus({ preventScroll: false });
+    if (focusPanel) panel.querySelector(".sim-step-t").focus({ preventScroll: true });
 
     rail.querySelectorAll("button").forEach((b) => {
       const n = Number(b.dataset.go);
       b.classList.toggle("is-done", n < i);
       if (n === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
     });
+    dots.querySelectorAll("button").forEach((b) => {
+      const n = Number(b.dataset.go);
+      b.classList.toggle("is-done", n < i);
+      if (n === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+    });
+    panel.scrollTop = 0;
     btnPrev.disabled = i === 0;
     btnNext.disabled = i === S.steps.length - 1;
     btnNext.textContent = i === S.steps.length - 2 ? "마지막 단계로" : "다음 단계";
@@ -253,6 +265,41 @@
         <p class="pr-note">값은 모두 예시입니다. 붉게 표시한 줄이 이번 상황에서 평소와 달라진 변수입니다.</p></div>`;
   }
 
+  // ---------- 예습 가이드 (5차 개편): 장비를 잘 몰라도 미리 읽고 오는 요약 + 단계별 방법 ----------
+  let guide = document.querySelector("[data-sim-guide]");
+  if (!guide) {
+    guide = document.createElement("section");
+    guide.className = "sim-guide"; guide.setAttribute("data-sim-guide", ""); guide.setAttribute("aria-labelledby", "sg-h");
+    root.parentNode.insertBefore(guide, root.nextSibling);
+  }
+  {
+    const R = S.principle, nHand = S.steps.filter((st) => st.hands).length;
+    const plain = (s) => String(s).replace(/<\/?b>/g, "");
+    guide.innerHTML = `
+      <div class="sg-head">
+        <p class="sg-kick">예습 가이드</p>
+        <h2 class="sg-h" id="sg-h">${esc(S.title)}</h2>
+        <p class="sg-lede">${esc(S.eq)} 장비 · ${S.steps.length}단계${nHand ? ` · 그중 ${nHand}단계는 자격자 작업` : ""}. 장비를 처음 보는 사람도 아래 세 칸을 먼저 읽고 위 시뮬레이션을 넘겨 보면 흐름이 잡힙니다.</p>
+      </div>
+      <ul class="sg-cards">
+        <li class="sg-card"><h3>무슨 일이 생겼나</h3><p>${esc(S.story || "")}</p><p class="sg-more">증상: ${esc(S.symptom || "")}</p></li>
+        <li class="sg-card"><h3>왜 생기나</h3>${R ? `<p><b>${esc(R.title)}</b></p><p>${rich(R.body[0])}</p>` : `<p>${esc(S.tool || "")}</p>`}${R && R.body[1] ? `<p class="sg-more">${esc(plain(R.body[1]))}</p>` : ""}</li>
+        <li class="sg-card"><h3>어떻게 고치나</h3><ol>${S.steps.map((st) => `<li${st.hands ? ' class="is-hand"' : ""}><span>${esc(st.title)}${st.hands ? '<span class="sg-tag">자격자</span>' : ""}</span></li>`).join("")}</ol></li>
+      </ul>
+      <h3 class="sg-steps-h">단계별 방법</h3>
+      <p class="sg-steps-p">단계를 누르면 하는 일과 판단 기준이 펼쳐집니다. 장면으로 보려면 펼친 칸의 버튼을 누릅니다.</p>
+      <ol class="sg-steps">${S.steps.map((st, i) => `
+        <li><details class="sg-step"><summary><span class="sg-no">${i + 1}</span><span>${esc(st.title)}${st.hands ? '<span class="sg-tag">자격자</span>' : ""}</span></summary>
+          <div class="sg-body"><p>${rich(st.do)}</p>
+            <ul>${st.judge.map((j) => `<li>${rich(j)}</li>`).join("")}</ul>
+            ${st.note ? `<p class="sg-note"><b>이번 상황</b> ${rich(st.note)}</p>` : ""}
+            <button type="button" class="sg-go" data-go="${i}" data-go-scroll>이 단계 장면 보기</button></div></details></li>`).join("")}
+      </ol>`;
+    // 원리·변수를 부품·도구 앞으로 (읽는 순서: 요약 → 단계 → 원리 → 부품)
+    const pr = document.querySelector("[data-sim-principle]"), pa = document.querySelector("[data-sim-parts]");
+    if (pr && pa && pa.compareDocumentPosition(pr) & Node.DOCUMENT_POSITION_FOLLOWING) pa.parentNode.insertBefore(pr, pa);
+  }
+
   ctl = {
     go, cur: () => cur, S,
     frame: (k) => showFrame(k, S.steps[cur]),
@@ -275,7 +322,13 @@
   q("[data-sim-next]").addEventListener("click", () => ctl && ctl.go(ctl.cur() + 1, true));
   document.addEventListener("click", (e) => {
     if (!ctl) return;
-    const g = e.target.closest(".sim-rail [data-go]"); if (g) ctl.go(Number(g.dataset.go), true);
+    const g = e.target.closest(".sim-rail [data-go], .sim-dots [data-go], .sg-go[data-go]");
+    if (g) {
+      ctl.go(Number(g.dataset.go), !g.hasAttribute("data-go-scroll"));
+      if (g.hasAttribute("data-go-scroll")) root.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    }
+    // 편 목록 펼침: 바깥을 누르면 닫음
+    const ep = document.querySelector(".sim-ep[open]"); if (ep && !e.target.closest(".sim-ep")) ep.open = false;
     const f = e.target.closest(".sim-frames [data-f]"); if (f) ctl.frame(f.dataset.f);
     const pt = e.target.closest("[data-part]"); if (pt) ctl.part(Number(pt.dataset.part));
   });
@@ -284,6 +337,37 @@
     if (e.key === "ArrowRight") { e.preventDefault(); ctl.go(ctl.cur() + 1); }
     if (e.key === "ArrowLeft") { e.preventDefault(); ctl.go(ctl.cur() - 1); }
   });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const ep = document.querySelector(".sim-ep[open]"); if (ep) { ep.open = false; ep.querySelector("summary").focus(); }
+  });
+
+  // ---------- 한 화면 맞춤 (5차 개편): 장면 높이 = 화면 높이 − 재생기 위쪽 − 아래 여백 ----------
+  //   편 페이지는 처음 열었을 때 재생기 전체(장면 + 단계 카드)가 한 화면에 들어오게,
+  //   표지는 재생기까지 내려왔을 때 한 화면에 들어오게 잡음. 너무 낮은 화면은 최소 260px
+  function fit() {
+    const vh = window.innerHeight;
+    const head = document.getElementById("site-header");
+    const headH = head ? head.getBoundingClientRect().height : 0;
+    let top;
+    if (document.body.classList.contains("sim-page")) top = root.getBoundingClientRect().top + window.scrollY;
+    else top = headH + 24;
+    const narrow = window.innerWidth <= 1100;
+    // 좁은 화면: 장면 아래 계기판·카드 머리(단계 번호, 제목 한 줄)와 아래 버튼이 함께 보이게 여유를 더 둠
+    const room = narrow ? (window.innerWidth <= 640 ? 300 : 260) : 40;
+    document.documentElement.style.setProperty("--sim-fit", Math.max(260, Math.round(vh - top - room)) + "px");
+  }
+  fit();
+  window.addEventListener("resize", fit, { passive: true });
+  window.addEventListener("load", fit);
+  // 편 목록 펼침 칸의 머리말: 지금 편 / 전체 편 수
+  const epBox = document.querySelector(".sim-ep");
+  if (epBox) {
+    const links = epBox.querySelectorAll(".sim-episodes a"), on = epBox.querySelector('.sim-episodes a[aria-current="page"] b');
+    const sum = epBox.querySelector("summary");
+    if (sum) sum.innerHTML = `${on ? `<b>${on.textContent}</b> · ` : ""}전체 ${links.length}편 보기`;
+  }
 
   window.SimPlayer = { mount };
   if (window.SIM_SCENARIO) mount(window.SIM_SCENARIO);
