@@ -667,6 +667,6 @@ body.is-cover, body[data-surface="fab"], [data-surface="fab"] {
   --border: rgba(255, 255, 255, 0.1); --border-strong: rgba(255, 255, 255, 0.2);
   --focus-ring: #409CFF;
   --bg: #000000; --bg-soft: #1C1C1E; --line: rgba(255, 255, 255, 0.1); --line-strong: rgba(255, 255, 255, 0.2);
-  --ink: #FFFFFF; --text: #F2F2F7; --muted: #98989D; --faint: #636366; --sky-deep: #409CFF; --selection: rgba(10, 132, 255, 0.35);
+  --ink: #FFFFFF; --text: #F2F2F7; --muted: #98989D; --faint: #9C9CA1; --sky-deep: #409CFF; --selection: rgba(10, 132, 255, 0.35);
 }
 body.is-cover, body[data-surface="fab"] { background: #000000; color: #F2F2F7; }

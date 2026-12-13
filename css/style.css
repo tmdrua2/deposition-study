@@ -4760,3 +4760,14 @@ h1, h2 { letter-spacing: -0.025em; }
 body.is-cover[data-hdr="steel"], body.is-cover[data-hdr="light"], body.is-cover[data-hdr="white"],
 body[data-surface="fab"] { --hdr-bg: rgba(22, 22, 24, 0.72); --hdr-ink: #FFFFFF; --hdr-line: rgba(255, 255, 255, 0.08); }
 ::selection { background: rgba(10, 132, 255, 0.4); color: #FFFFFF; }
+
+/* =============================================================
+   11차 (2026-12-13): Hallmark 점검
+   - 검색 버튼·찾기 타일의 흰 글자 대비를 4.5 이상으로 (#0A84FF -> #0071E3)
+   - 메뉴·층 이름표의 영문 대문자 + 넓은 자간은 장식이라 걷어냄 (보통 글자, 자간 0.02em)
+   ============================================================= */
+.sc-search button { background: #0071E3; }
+.sc-search button:hover { background: #0062CC; }
+.sc-tile.is-find { background: linear-gradient(135deg, #0071E3, #5E5CE6); }
+.menu-kicker, .mg-label, .mi-no, .mi-en, .mi-status, .mc-top, .mc-status,
+.floor-tag-en, .pp-h-en { text-transform: none; letter-spacing: 0.02em; }
