@@ -920,3 +920,10 @@ body.sim-page, .sim-page { -webkit-font-smoothing: antialiased; text-rendering: 
 .hub-feature-cap small { color: #64D2FF; }
 .hub-feature img { filter: saturate(1.05) contrast(1.04); }
 @media (prefers-reduced-motion: reduce) { .hub-card img { transition: none; } .hub-card:hover img { transform: none; } }
+
+/* =============================================================
+   11차 (2026-12-13): Hallmark 점검
+   - 흰 글자 + 밝은 파랑(#0A84FF)은 3.6:1로 기준(4.5) 미달 -> 채운 버튼은 #0071E3 (4.7:1), 누르면 #0062CC (5.8:1)
+   ============================================================= */
+.hub-btn.is-primary, .hub-now-link, .sim .sim-btn.is-primary { background: #0071E3; }
+.hub-btn.is-primary:hover, .hub-now-link:hover, .sim .sim-btn.is-primary:hover { background: #0062CC; }
