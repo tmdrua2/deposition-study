@@ -401,6 +401,15 @@ def pr_point(name):
     return {'tube': (mx + 0.020, my, zb + 0.016), 'float': (mx - 0.012, my, zb + 0.016), 'dep': (mx - 0.032, my - 0.004, zb + 0.016),
             'valve': (mx + 0.064, my - 0.016, zb + 0.016), 'new': (mx + 0.004, my, zb + 0.016), 'brush': (mx + 0.010, my - 0.060, zb + 0.003)}[name]
 
+BW_POS = (0.40, -0.40)
+
+def bw_point(name):
+    # 45편 받침대 승강 벨로우즈 장면의 표시 점
+    mx, my = BW_POS; base = 0.89 + 0.0012; zc = base + 0.0010 + 0.034
+    cx, cy = mx - 0.010, my + 0.010
+    return {'bellows': (cx - 0.035, cy - 0.030, zc + 0.012), 'crack': (cx - 0.0027, cy - 0.0226, zc + 0.0226), 'flange': (cx - 0.068, cy - 0.020, zc + 0.010),
+            'oring': (cx + 0.074, cy - 0.020, zc + 0.020), 'new': (mx + 0.060, my - 0.100, base + 0.030), 'helium': (mx - 0.085, my - 0.095, base + 0.010)}[name]
+
 HD_POS = (0.40, -0.40)
 
 def hd_point(name):
@@ -1545,6 +1554,43 @@ def build_tool(state):
         else:   # 닦는 데 쓴 가는 솔
             cyl('pr_brush_w', 0.0007, 0.090, (mx + 0.010, my - 0.060, base + 0.0020), Rx, mat='steel', verts=12, bevel=0)
             cyl('pr_brush_h', 0.0032, 0.030, (mx + 0.055, my - 0.060, base + 0.0042), Rx, mat='pr_bristle', verts=24, bevel=0.0012)
+    bws = state.get('bw')   # 45편: None | 'bad' | 'new' — PECVD 받침대 승강축에서 뗀 금속 벨로우즈를 검은 매트 위에 눕혀 놓음
+    if bws:
+        MATS.setdefault('bw_burn', mat_plain('bw_burn', (0.46, 0.36, 0.22), rough=0.35, metal=0.9))
+        MATS.setdefault('bw_crack', mat_plain('bw_crack', (0.01, 0.01, 0.01), rough=0.9))
+        MATS.setdefault('bw_oring', mat_plain('bw_oring', (0.04, 0.04, 0.045), rough=0.6))
+        mx, my = BW_POS; base = 0.89 + 0.0012; Rx = (0, PI / 2, 0)
+        box('bw_mat', (0.30, 0.25, 0.0010), (mx + 0.020, my - 0.045, base + 0.0005), 'black_rubber', bevel=0.0003, rot=(0, 0, math.radians(-2)))
+        def bellows(tag, cx, cy, old, R=0.032, L=0.120, n=22):
+            m = 'steel_dull' if old else 'steel'
+            zc = base + 0.0010 + R + 0.002
+            # 양쪽 플랜지
+            for k, sx in enumerate((-1, 1)):
+                tube(f'bw_{tag}_fl{k}', R + 0.010, R - 0.008, 0.007, (cx + sx * (L / 2 + 0.0035), cy, zc), Rx, mat='steel', verts=96, bevel=0.0008)
+                for b in range(6):
+                    a = b * PI / 3
+                    cyl(f'bw_{tag}_fb{k}{b}', 0.0018, 0.0075, (cx + sx * (L / 2 + 0.0035), cy + (R + 0.006) * math.cos(a), zc + (R + 0.006) * math.sin(a)), Rx, mat='hd_hole' if 'hd_hole' in MATS else 'black_rubber', verts=16, bevel=0)
+            # 주름: 굵고 가는 고리를 번갈아
+            pitch = L / n
+            for i in range(n):
+                x = cx - L / 2 + pitch * (i + 0.5)
+                big = (i % 2 == 0)
+                mm = m
+                if old and 10 <= i <= 11:
+                    mm = 'bw_burn'
+                tube(f'bw_{tag}_c{i}', R if big else R - 0.004, R - 0.010, pitch * 1.02, (x, cy, zc), Rx, mat=mm, verts=96, bevel=pitch * 0.45)
+            if old:
+                # 주름 꼭대기에 난 가는 금
+                xc = cx - L / 2 + pitch * 10.5
+                box(f'bw_{tag}_crack', (0.0010, 0.014, 0.0008), (xc, cy - R * 0.707, zc + R * 0.707), 'bw_crack', bevel=0, rot=(math.radians(45), 0, 0))
+            # 플랜지 O링(새것 쪽에만 따로 놓음)
+        MATS.setdefault('hd_hole', mat_plain('hd_hole', (0.015, 0.015, 0.016), rough=0.9))
+        bellows('old', mx - 0.010, my + 0.010, True)
+        if bws == 'bad':
+            box('bw_ytag', (0.022, 0.014, 0.0012), (mx + 0.110, my - 0.050, base + 0.0012), 'yellow', bevel=0.0003, rot=(0, 0, math.radians(8)))
+        else:
+            bellows('new', mx + 0.060, my - 0.100, False, R=0.026, L=0.100, n=20)
+            tube('bw_oring_new', 0.030, 0.027, 0.003, (mx - 0.085, my - 0.095, base + 0.0025), mat='bw_oring', verts=96, bevel=0.0012)
     hds = state.get('hd')   # 44편: None | 'bad' | 'new' — ALD 챔버에서 뗀 샤워헤드 면판을 검은 매트 위에 눕혀 놓음
     if hds:
         MATS.setdefault('hd_hole', mat_plain('hd_hole', (0.015, 0.015, 0.016), rough=0.9))
