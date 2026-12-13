@@ -816,3 +816,80 @@ body.sim-page, .sim-page { -webkit-font-smoothing: antialiased; text-rendering: 
 /* 8차 검토 반영: 허브가 overflow:hidden이면 이동 막대가 화면에 붙지 않아 clip으로, 카드 사진 아래 여백 제거 */
 .hub { overflow: clip; }
 .hub-card img { margin-bottom: 0; }
+
+/* =============================================================
+   9차 (2026-12-13): 건강 앱 다크 모드 결로 다시
+   사용자가 8차를 "너무 밝다"고 해서 건강 앱 화면을 기준으로 바꿈
+   ① 바탕 순검정, 카드 #1C1C1E, 안쪽 칸 #2C2C2E (색은 css/tokens.css 9차)
+   ② 맨 위에만 장비 색이 번지다 검정으로 사라지는 색 번짐
+   ③ 크고 굵은 흰 제목, 회색 설명, 색 있는 분류 이름
+   ④ 버튼은 파란 글자 + 옅은 파랑 바탕의 알약, 주 버튼만 꽉 찬 파랑
+   ⑤ 이동 막대·위 메뉴는 짙은 유리
+   장비별 묶음과 장비 색 구분은 8차 그대로
+   ============================================================= */
+.hub, .hub-now {
+  --fab-steel-deep: #000000; --fab-on-steel: #FFFFFF; --fab-on-steel-muted: #98989D;
+  --fab-line-on-steel: rgba(255, 255, 255, 0.12); --fab-grid-on-steel: rgba(255, 255, 255, 0.05); --fab-fill-on-steel-hover: rgba(255, 255, 255, 0.08);
+}
+.hub {
+  background-color: #000000;
+  background-image:
+    radial-gradient(70% 520px at 15% -80px, rgba(255, 149, 0, 0.42), transparent 70%),
+    radial-gradient(70% 560px at 85% -60px, rgba(175, 82, 222, 0.42), transparent 72%),
+    linear-gradient(180deg, rgba(94, 92, 230, 0.20) 0, transparent 620px);
+}
+.hub-kick { background: rgba(255, 255, 255, 0.1); box-shadow: none; color: #FFFFFF; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.hub-title { color: #FFFFFF; background: none; -webkit-text-fill-color: #FFFFFF; }
+.hub-lede { color: #C7C7CC; }
+.hub-btn { background: rgba(10, 132, 255, 0.2); box-shadow: none; color: #409CFF; }
+.hub-btn:hover { background: rgba(10, 132, 255, 0.3); }
+.hub-btn.is-primary { background: #0A84FF; color: #FFFFFF; box-shadow: 0 6px 24px rgba(10, 132, 255, 0.35); }
+.hub-btn.is-primary:hover { background: #2B95FF; }
+.hub-btn:focus-visible, .hub-feature:focus-visible, .hub-seg a:focus-visible { outline-color: #409CFF; }
+.hub-stats div { background: #1C1C1E; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.hub-stats div:nth-child(1) dt { color: #FF9F0A; }
+.hub-stats div:nth-child(2) dt { color: #64D2FF; }
+.hub-stats div:nth-child(3) dt { color: #DA8FFF; }
+.hub-stats dd { color: #FFFFFF; }
+.hub-stats dd small { color: #98989D; }
+.hub-feature { box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.hub-seg { background: rgba(28, 28, 30, 0.72); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.hub-seg a { color: #FFFFFF; }
+.hub-seg a:hover { background: rgba(255, 255, 255, 0.08); }
+.hub-seg a span { color: #98989D; }
+[data-eq="pvd"] { --c: #40C8E0; --c-ink: #64D2FF; --c-tint: rgba(64, 200, 224, 0.16); }
+[data-eq="ald"] { --c: #FFD60A; --c-ink: #FFD60A; --c-tint: rgba(255, 214, 10, 0.14); }
+[data-eq="pecvd"] { --c: #7D7AFF; --c-ink: #A5A3FF; --c-tint: rgba(125, 122, 255, 0.18); }
+[data-eq="common"] { --c: #8E8E93; --c-ink: #C7C7CC; --c-tint: rgba(142, 142, 147, 0.18); }
+.hub-eq-h { color: var(--c-ink, #FFFFFF); }
+.hub-eq-d { color: #98989D; }
+.hub-card { background: #1C1C1E; box-shadow: none; }
+.hub-card:hover { background: #242426; box-shadow: none; }
+.hub-card b { color: #FFFFFF; }
+.hub-card span { color: #98989D; }
+.hub-card.is-on { box-shadow: 0 0 0 2px var(--c); }
+.hub-now { background: #000000; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.hub-now-t { color: #FFFFFF; }
+.hub-now-eq { color: #409CFF; }
+.hub-now-s { color: #C7C7CC; }
+.hub-now-link { background: #0A84FF; }
+.hub-now-link:hover { background: #2B95FF; }
+.is-cover .sim { background: #000000; }
+
+/* 시뮬레이션 페이지: 위쪽에 장비 색 번짐, 아래 가이드는 검정 바탕 + 짙은 회색 카드 */
+.sim-page .sim-hero {
+  background-color: #000000;
+  background-image: radial-gradient(80% 420px at 20% -60px, color-mix(in srgb, var(--eq, #0A84FF) 45%, transparent), transparent 70%),
+                    radial-gradient(60% 380px at 90% -80px, rgba(175, 82, 222, 0.28), transparent 72%);
+}
+.sim .sim-btn.is-primary { background: #0A84FF; color: #FFFFFF; }
+.sim .sim-btn.is-primary:hover { background: #2B95FF; }
+.sim-dots button[aria-current="step"], .sg-step[open] .sg-no { background: var(--acc-step); color: #FFFFFF; }
+.sg-go { background: var(--acc-step-tint); color: var(--acc-step-ink); }
+.sg-go:hover { background: rgba(10, 132, 255, 0.3); }
+.sim-guide { background: #000000; }
+.sg-card { background: #1C1C1E; }
+.sg-card h3, .sim h1, .sim h2 { color: #FFFFFF; }
+.sim .sim-hands, .sg-card .sg-tag, .sg-step .sg-tag { background: rgba(255, 69, 58, 0.18); }
+.sim-ep .sim-episodes { background: rgba(28, 28, 30, 0.92); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.sim-chart, .sim-rail-hand { background: #2C2C2E; }

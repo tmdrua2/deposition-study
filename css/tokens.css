@@ -623,3 +623,50 @@ body[data-equip="basics"] {
 body[data-eq="pvd"] { --eq: var(--eq-pvd); --eq-ink: var(--eq-pvd-ink); --eq-tint: var(--eq-pvd-tint); }
 body[data-eq="ald"] { --eq: var(--eq-ald); --eq-ink: var(--eq-ald-ink); --eq-tint: var(--eq-ald-tint); }
 body[data-eq="pecvd"] { --eq: var(--eq-pecvd); --eq-ink: var(--eq-pecvd-ink); --eq-tint: var(--eq-pecvd-tint); }
+
+/* =============================================================
+   9차 (2026-12-13): 건강 앱 다크 모드 결로 (사용자가 보낸 건강 앱 화면 기준)
+   바탕 순검정(#000), 카드 짙은 회색(#1C1C1E), 안쪽 칸 #2C2C2E, 글자 흰색, 보조 글자 #98989D
+   강조색은 다크 모드용으로 한 단계 밝게. 가이드 쪽(표지·시뮬레이션·안내)만 바꾸고 장비 페이지 팔레트는 그대로
+   대비는 #1C1C1E 바탕 기준
+   ============================================================= */
+body.is-cover, body[data-surface="fab"], [data-surface="fab"] {
+  color-scheme: dark;
+  --fab-white: #1C1C1E;           /* 카드 */
+  --fab-mist: #000000;            /* 바탕 */
+  --fab-haze: #2C2C2E;            /* 안쪽 칸·구분 */
+  --fab-steel: #636366;
+  --fab-steel-ink: #98989D;       /* #1C1C1E 위 6.1 */
+  --fab-soon-ink: #8E8E93;        /* #1C1C1E 위 5.4 */
+  --fab-ink: #FFFFFF;
+  --fab-steel-deep: #000000;
+  --fab-on-steel: #FFFFFF;
+  --fab-on-steel-muted: #98989D;
+  --fab-pass: #0A84FF;
+  --fab-pass-ink: #409CFF;        /* #1C1C1E 위 6.0 */
+  --fab-pass-tint: rgba(10, 132, 255, 0.18);
+  --fab-fail: #FF453A;
+  --fab-fail-ink: #FF6961;
+  --fab-grid-on-steel: rgba(255, 255, 255, 0.05);
+  --fab-fill-on-steel: rgba(255, 255, 255, 0.06);
+  --fab-fill-on-steel-hover: rgba(255, 255, 255, 0.12);
+  --fab-line-on-steel: rgba(255, 255, 255, 0.14);
+  --fab-shadow-1: none;
+  --fab-shadow-2: 0 8px 30px rgba(0, 0, 0, 0.5);
+  --fab-shadow-3: 0 20px 60px rgba(0, 0, 0, 0.6);
+  --acc-what: #FF375F;  --acc-what-ink: #FF6482;  --acc-what-tint: rgba(255, 55, 95, 0.16);
+  --acc-why: #BF5AF2;   --acc-why-ink: #DA8FFF;   --acc-why-tint: rgba(191, 90, 242, 0.16);
+  --acc-fix: #30D158;   --acc-fix-ink: #4ADE80;   --acc-fix-tint: rgba(48, 209, 88, 0.14);
+  --acc-step: #0A84FF;  --acc-step-ink: #409CFF;  --acc-step-tint: rgba(10, 132, 255, 0.18);
+  --acc-hand: #FF9F0A;  --acc-hand-ink: #FFB340;  --acc-hand-tint: rgba(255, 159, 10, 0.16);
+  --eq-pvd: #40C8E0;   --eq-pvd-ink: #64D2FF;   --eq-pvd-tint: rgba(64, 200, 224, 0.16);
+  --eq-ald: #FFD60A;   --eq-ald-ink: #FFD60A;   --eq-ald-tint: rgba(255, 214, 10, 0.14);
+  --eq-pecvd: #7D7AFF; --eq-pecvd-ink: #A5A3FF; --eq-pecvd-tint: rgba(125, 122, 255, 0.18);
+  --surface-page: #000000; --surface-raised: #1C1C1E; --surface-sunk: #2C2C2E;
+  --text-strong: #FFFFFF; --text-body: #F2F2F7; --text-muted: #98989D;
+  --border: rgba(255, 255, 255, 0.1); --border-strong: rgba(255, 255, 255, 0.2);
+  --focus-ring: #409CFF;
+  --bg: #000000; --bg-soft: #1C1C1E; --line: rgba(255, 255, 255, 0.1); --line-strong: rgba(255, 255, 255, 0.2);
+  --ink: #FFFFFF; --text: #F2F2F7; --muted: #98989D; --faint: #636366; --sky-deep: #409CFF; --selection: rgba(10, 132, 255, 0.35);
+}
+body.is-cover, body[data-surface="fab"] { background: #000000; color: #F2F2F7; }

@@ -4732,3 +4732,31 @@ body.is-cover[data-hdr="steel"], body.is-cover[data-hdr="light"], body.is-cover[
 .gd-hero { background-image: radial-gradient(50% 80% at 100% 0%, rgba(10, 132, 255, 0.10), transparent 70%); background-color: var(--fab-mist); }
 .gd-hero h1, .gd-hero .gd-title { color: var(--fab-ink); }
 h1, h2 { letter-spacing: -0.025em; }
+
+/* =============================================================
+   9차 (2026-12-13): 건강 앱 다크 모드 결 (8차의 밝은 띠를 다시 어둡게)
+   색 값은 css/tokens.css 9차, 허브·시뮬레이션은 css/sim.css 9차
+   ============================================================= */
+.gd-hero, .sc-hero, .cover-sec.is-about, .is-cover main + footer, .sc-tile.is-find {
+  --fab-steel-deep: #000000;
+  --fab-on-steel: #FFFFFF;
+  --fab-on-steel-muted: #98989D;
+  --fab-grid-on-steel: rgba(255, 255, 255, 0.04);
+  --fab-fill-on-steel: rgba(255, 255, 255, 0.06);
+  --fab-fill-on-steel-hover: rgba(255, 255, 255, 0.12);
+  --fab-line-on-steel: rgba(255, 255, 255, 0.14);
+}
+.sc-hero, .gd-hero {
+  background-color: #000000;
+  background-image: radial-gradient(60% 420px at 10% -80px, rgba(255, 149, 0, 0.32), transparent 70%),
+                    radial-gradient(60% 440px at 90% -60px, rgba(175, 82, 222, 0.34), transparent 72%);
+}
+.sc-title, .gd-hero h1, .gd-hero .gd-title { color: #FFFFFF; }
+.sc-search button { background: #0A84FF; }
+.sc-search button:hover { background: #2B95FF; }
+.sc-tile.is-find { background: linear-gradient(135deg, #0A84FF, #5E5CE6); }
+.cover-sec.is-about { background: #1C1C1E; }
+.is-cover main + footer { background: #000000; }
+body.is-cover[data-hdr="steel"], body.is-cover[data-hdr="light"], body.is-cover[data-hdr="white"],
+body[data-surface="fab"] { --hdr-bg: rgba(22, 22, 24, 0.72); --hdr-ink: #FFFFFF; --hdr-line: rgba(255, 255, 255, 0.08); }
+::selection { background: rgba(10, 132, 255, 0.4); color: #FFFFFF; }
