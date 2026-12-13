@@ -111,6 +111,8 @@ const PAGES = [
     keywords: "시뮬레이션 simulation pecvd rf 발생기 generator 전원 출력 제한 폴드백 foldback 과열 overtemp 냉각 팬 fan 필터 filter 먼지 공랭 반사 전력 13.56" },
   { section: "guide", title: "정비 시뮬레이션: 반송 로봇 블레이드 패드가 닳아 웨이퍼가 밀릴 때 (반송)", path: "guide/sim-pvd-blade.html",
     keywords: "시뮬레이션 simulation 반송 transfer 로봇 robot 블레이드 blade 엔드 이펙터 end effector 패드 pad 마찰 미끄러짐 slip 웨이퍼 어긋남 offset 중심 센터링 긁힘 스크래치 티칭" },
+  { section: "guide", title: "정비 시뮬레이션: 로드락 매핑 센서가 흐려져 웨이퍼를 못 셀 때 (반송)", path: "guide/sim-pvd-mapsensor.html",
+    keywords: "시뮬레이션 simulation 로드락 load lock 매핑 mapping 웨이퍼 카운트 슬롯 slot 광센서 sensor 렌즈 lens 투광 수광 신호 카세트 cassette 로트 정지 크로스 슬롯" },
   { section: "guide", title: "PM 체크리스트", path: "guide/pm.html",
     keywords: "pm preventive maintenance 예방정비 체크리스트 checklist loto 안전 정비" },
   { section: "guide", title: "서비스 리포트 작성기", path: "guide/report.html",
