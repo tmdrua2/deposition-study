@@ -191,6 +191,10 @@ SHOTS = {
     'pr_disp_ok': dict(st={'pecvd': True}, room={'psu': True}, cam=((-1.66, -1.22, 1.27), (-1.53, -0.37, 1.09), 38, 4.0), scr_lines=[('PM2  DRY PUMP  PURGE N2', 34, (170, 200, 190), False), ('N2 40 slm', 72, (120, 255, 170), True), ('LIM 30   MOTOR 61 C', 40, (170, 200, 190), False), ('PUMP  OK', 56, (120, 255, 170), True)]),
     'pr_bad':     dict(st={'pr': 'bad'}, cam=((0.38, -0.63, 1.07), (0.400, -0.410, 0.905), 40, 9.0), exposure=-1.1),
     'pr_new':     dict(st={'pr': 'new'}, cam=((0.40, -0.68, 1.09), (0.41, -0.43, 0.905), 40, 9.0), exposure=-1.1),
+    'kc_disp':    dict(st={}, room={'psu': True}, cam=((-1.66, -1.22, 1.27), (-1.53, -0.37, 1.09), 38, 4.0), scr_lines=[('PVD  PM1  DC TARGET', 34, (170, 200, 190), False), ('VOLT 452 +- 14 V', 72, (255, 180, 60), True), ('POWER 9.0 kW   RATE +-4 %', 40, (170, 200, 190), False), ('VOLTAGE RIPPLE  WARN', 56, (255, 180, 60), True)]),
+    'kc_disp_ok': dict(st={}, room={'psu': True}, cam=((-1.66, -1.22, 1.27), (-1.53, -0.37, 1.09), 38, 4.0), scr_lines=[('PVD  PM1  DC TARGET', 34, (170, 200, 190), False), ('VOLT 451 +- 2 V', 72, (120, 255, 170), True), ('POWER 9.0 kW   RATE +-0.6 %', 40, (170, 200, 190), False), ('VOLTAGE RIPPLE  OK', 56, (120, 255, 170), True)]),
+    'kc_bad':     dict(st={'kc': 'bad'}, cam=((0.36, -0.64, 1.07), (0.385, -0.405, 0.912), 40, 9.0), exposure=-1.1),
+    'kc_new':     dict(st={'kc': 'new'}, cam=((0.40, -0.74, 1.15), (0.42, -0.445, 0.912), 40, 9.0), exposure=-1.1),
     'sn_disp':    dict(st={'ald': True}, room={'psu': 'ald'}, cam=((-1.66, -1.22, 1.27), (-1.53, -0.37, 1.09), 38, 4.0), scr_lines=[('ALD  PM1  VALVE RESPONSE', 34, (170, 200, 190), False), ('TMA CLOSE 26 ms', 72, (255, 180, 60), True), ('OPEN 7 ms   REF 8 ms', 40, (170, 200, 190), False), ('VALVE TIMING  WARN', 56, (255, 180, 60), True)]),
     'sn_disp_ok': dict(st={'ald': True}, room={'psu': 'ald'}, cam=((-1.66, -1.22, 1.27), (-1.53, -0.37, 1.09), 38, 4.0), scr_lines=[('ALD  PM1  VALVE RESPONSE', 34, (170, 200, 190), False), ('TMA CLOSE 8 ms', 72, (120, 255, 170), True), ('OPEN 7 ms   REF 8 ms', 40, (170, 200, 190), False), ('VALVE TIMING  OK', 56, (120, 255, 170), True)]),
     'sn_bad':     dict(st={'ald': True, 'sn': 'bad'}, cam=((0.36, -0.66, 1.08), (0.385, -0.405, 0.915), 40, 9.0), exposure=-1.1),
@@ -274,11 +278,11 @@ def run(name, res=(1600, 900), samples=128):
     S.mat_image('screen_ll', '/tmp/llg.png', estr=1.6)
     if cfg.get('scr_lines'):
         # 14편부터: 장면마다 화면 글자를 통째로 지정
-        screen_tex('/tmp/psu.png', 900, 450, cfg['scr_lines'], bg=(6, 10, 9))
+        screen_tex(f'/tmp/psu_{name}.png', 900, 450, cfg['scr_lines'], bg=(6, 10, 9))
     elif cfg.get('cw_disp'):
         # 11편: 마그네트론 냉각수 유량, 하한, 타깃 뒤 온도
         fl, lim, tt = cfg['cw_disp']; hot = float(fl) < float(lim)
-        screen_tex('/tmp/psu.png', 900, 450, [
+        screen_tex(f'/tmp/psu_{name}.png', 900, 450, [
             ('PM1  MAGNETRON COOLING', 34, (170, 200, 190), False),
             (f'FLOW {fl} L/min', 84, (255, 180, 60) if hot else (120, 255, 170), True),
             (f'LOW LIMIT {lim} L/min', 40, (170, 200, 190), False),
@@ -286,7 +290,7 @@ def run(name, res=(1600, 900), samples=128):
     elif cfg.get('ll_disp'):
         # 10편: 반송 모듈 제어기의 로드락 펌프 다운 화면
         t, spec, ror = cfg['ll_disp']; hot = int(t) > int(spec) * 1.2
-        screen_tex('/tmp/psu.png', 900, 450, [
+        screen_tex(f'/tmp/psu_{name}.png', 900, 450, [
             ('TM CTRL  LL1 PUMP DOWN', 34, (170, 200, 190), False),
             (f'TIME {t} s', 84, (255, 180, 60) if hot else (120, 255, 170), True),
             (f'SPEC <= {spec} s   760 > 0.1 Torr', 36, (170, 200, 190), False),
@@ -294,7 +298,7 @@ def run(name, res=(1600, 900), samples=128):
     elif cfg.get('sv_disp'):
         # 9편: 반송 모듈 제어기 화면 (슬릿 밸브 열림 시간, 열림 센서)
         t, lim, sen, stt = cfg['sv_disp']; hot = float(t) > float(lim)
-        screen_tex('/tmp/psu.png', 900, 450, [
+        screen_tex(f'/tmp/psu_{name}.png', 900, 450, [
             ('TM CTRL  PM1 SLIT VALVE', 34, (170, 200, 190), False),
             (stt if stt != 'ALARM' else 'OPEN TIMEOUT', 76, (255, 180, 60) if hot else (120, 255, 170), True),
             (f'OPEN {t} s  LIMIT {lim} s', 44, (170, 200, 190), False),
@@ -302,7 +306,7 @@ def run(name, res=(1600, 900), samples=128):
     elif cfg.get('mfc_disp'):
         # 8편: ALD 제어기의 퍼지 N2 유량계(MFC) 화면
         act, setp, gpc = cfg['mfc_disp']; hot = float(act) < float(setp) * 0.9
-        screen_tex('/tmp/psu.png', 900, 450, [
+        screen_tex(f'/tmp/psu_{name}.png', 900, 450, [
             ('ALD CTRL  PURGE N2  MFC 3', 34, (170, 200, 190), False),
             (f'FLOW {act} sccm', 84, (255, 180, 60) if hot else (120, 255, 170), True),
             (f'SET {setp} sccm', 40, (170, 200, 190), False),
@@ -310,7 +314,7 @@ def run(name, res=(1600, 900), samples=128):
     elif cfg.get('rps_disp'):
         # 7편: 원격 플라즈마(RPS) 세정 장치 화면 (NF3 세정 출력, 점화 재시도)
         pw, setp, rt = cfg['rps_disp']; hot = float(pw) < float(setp) * 0.9
-        screen_tex('/tmp/psu.png', 900, 450, [
+        screen_tex(f'/tmp/psu_{name}.png', 900, 450, [
             ('RPS  NF3 CHAMBER CLEAN', 36, (170, 200, 190), False),
             (f'POWER {pw} kW', 84, (255, 180, 60) if hot else (120, 255, 170), True),
             (f'SET {setp} kW', 40, (170, 200, 190), False),
@@ -318,7 +322,7 @@ def run(name, res=(1600, 900), samples=128):
     elif cfg.get('ald_disp'):
         # 6편: ALD 제어기 화면 (밸브 응답 시간, 사이클당 성장)
         v, t, gpc = cfg['ald_disp']; hot = int(t) > 20
-        screen_tex('/tmp/psu.png', 900, 450, [
+        screen_tex(f'/tmp/psu_{name}.png', 900, 450, [
             ('ALD CTRL  HfO2  CYCLE 214/400', 34, (170, 200, 190), False),
             (f'{v} RESP {t} ms', 84, (255, 180, 60) if hot else (120, 255, 170), True),
             ('SET <= 15 ms', 40, (170, 200, 190), False),
@@ -326,18 +330,18 @@ def run(name, res=(1600, 900), samples=128):
     elif cfg.get('rf_disp'):
         # 5편: RF 발생기 화면 (정방향/반사 전력, 정합기 위치)
         fw, rf, c1, c2 = cfg['rf_disp']; hot = int(rf) > 30
-        screen_tex('/tmp/psu.png', 900, 450, [
+        screen_tex(f'/tmp/psu_{name}.png', 900, 450, [
             ('RF 13.56 MHz  OUTPUT ON', 36, (170, 200, 190), False),
             (f'FWD {fw} W', 84, (120, 255, 170), True),
             (f'REF {rf} W', 84, (255, 180, 60) if hot else (120, 255, 170), True),
             (f'MATCH  C1 {c1}%  C2 {c2}%', 44, (170, 200, 190), False)], bg=(6, 10, 9))
     else:
-      screen_tex('/tmp/psu.png', 900, 450, [
+      screen_tex(f'/tmp/psu_{name}.png', 900, 450, [
         ('DC SPUTTER  OUTPUT ON', 36, (170, 200, 190), False),
         (f'{pv[0]} kW   {pv[1]} V', 92, (120, 255, 170), True),
         (f'{pv[2]} A', 60, (120, 255, 170), True),
         (f'ARC COUNT  {pv[3]}', 56, (255, 180, 60) if hotp else (120, 255, 170), True)], bg=(6, 10, 9))
-    S.mat_image('screen_psu', '/tmp/psu.png', estr=1.5)
+    S.mat_image('screen_psu', f'/tmp/psu_{name}.png', estr=1.5)
     ct, cs, lv = cfg.get('can_disp', ('75.0', '75', '61'))
     low = int(lv) < 15; cold = float(ct) < float(cs) - 5
     screen_tex('/tmp/can.png', 640, 320, [
@@ -437,6 +441,7 @@ def run(name, res=(1600, 900), samples=128):
         'ms_lens': S.ms_point('lens'), 'ms_lens2': S.ms_point('lens2'), 'ms_body': S.ms_point('body'), 'ms_cable': S.ms_point('cable'), 'ms_wipe': S.ms_point('wipe'), 'ms_bottle': S.ms_point('bottle'),
         'eb_blade': S.eb_point('blade'), 'eb_pad': S.eb_point('pad'), 'eb_hole': S.eb_point('hole'), 'eb_root': S.eb_point('root'), 'eb_old': S.eb_point('old'), 'eb_new': S.eb_point('new'),
         'pr_tube': S.pr_point('tube'), 'pr_float': S.pr_point('float'), 'pr_dep': S.pr_point('dep'), 'pr_valve': S.pr_point('valve'), 'pr_new': S.pr_point('new'), 'pr_brush': S.pr_point('brush'),
+        'kc_cable': S.kc_point('cable'), 'kc_shell': S.kc_point('shell'), 'kc_pin': S.kc_point('pin'), 'kc_burn': S.kc_point('burn'), 'kc_ring': S.kc_point('ring'), 'kc_new': S.kc_point('new'), 'kc_socket': S.kc_point('socket'),
         'sn_manifold': S.sn_point('manifold'), 'sn_coil': S.sn_point('coil'), 'sn_silencer': S.sn_point('silencer'), 'sn_clog': S.sn_point('clog'), 'sn_led': S.sn_point('led'), 'sn_new': S.sn_point('new'), 'sn_newsil': S.sn_point('newsil'),
         'bw_bellows': S.bw_point('bellows'), 'bw_crack': S.bw_point('crack'), 'bw_flange': S.bw_point('flange'), 'bw_oring': S.bw_point('oring'), 'bw_new': S.bw_point('new'), 'bw_helium': S.bw_point('helium'),
         'hd_plate': S.hd_point('plate'), 'hd_dep': S.hd_point('dep'), 'hd_clog': S.hd_point('clog'), 'hd_edge': S.hd_point('edge'), 'hd_new': S.hd_point('new'), 'hd_gauge': S.hd_point('gauge'),

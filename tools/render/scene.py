@@ -401,6 +401,16 @@ def pr_point(name):
     return {'tube': (mx + 0.020, my, zb + 0.016), 'float': (mx - 0.012, my, zb + 0.016), 'dep': (mx - 0.032, my - 0.004, zb + 0.016),
             'valve': (mx + 0.064, my - 0.016, zb + 0.016), 'new': (mx + 0.004, my, zb + 0.016), 'brush': (mx + 0.010, my - 0.060, zb + 0.003)}[name]
 
+KC_POS = (0.40, -0.40)
+
+def kc_point(name):
+    # 47편 PVD 타깃 DC 전원 케이블 커넥터 장면의 표시 점
+    mx, my = KC_POS; base = 0.89 + 0.0012; zc = base + 0.0010 + 0.016
+    cx, cy = mx - 0.020, my + 0.010
+    return {'cable': (cx - 0.090, cy + 0.004, zc), 'shell': (cx + 0.012, cy, zc + 0.012), 'pin': (cx + 0.046, cy, zc + 0.002),
+            'burn': (cx + 0.041, cy - 0.004, zc + 0.006), 'ring': (cx + 0.024, cy, zc + 0.016), 'new': (mx + 0.070, my - 0.085, base + 0.016),
+            'socket': (mx - 0.060, my - 0.085, base + 0.010)}[name]
+
 SN_POS = (0.40, -0.40)
 
 def sn_point(name):
@@ -1564,6 +1574,39 @@ def build_tool(state):
         else:   # 닦는 데 쓴 가는 솔
             cyl('pr_brush_w', 0.0007, 0.090, (mx + 0.010, my - 0.060, base + 0.0020), Rx, mat='steel', verts=12, bevel=0)
             cyl('pr_brush_h', 0.0032, 0.030, (mx + 0.055, my - 0.060, base + 0.0042), Rx, mat='pr_bristle', verts=24, bevel=0.0012)
+    kcs = state.get('kc')   # 47편: None | 'bad' | 'new' — PVD 타깃 DC 전원 케이블 끝 커넥터를 빼서 검은 매트 위에 눕혀 놓음
+    if kcs:
+        MATS.setdefault('kc_ptfe', mat_plain('kc_ptfe', (0.86, 0.85, 0.80), rough=0.55))
+        MATS.setdefault('kc_char', mat_plain('kc_char', (0.012, 0.009, 0.006), rough=0.9))
+        MATS.setdefault('kc_tan', mat_plain('kc_tan', (0.42, 0.28, 0.13), rough=0.6))
+        MATS.setdefault('kc_brass', mat_plain('kc_brass', (0.80, 0.62, 0.30), rough=0.25, metal=1.0))
+        MATS.setdefault('kc_jacket', mat_plain('kc_jacket', (0.025, 0.025, 0.028), rough=0.55, coat=0.1))
+        MATS.setdefault('kc_red', mat_plain('kc_red', (0.62, 0.05, 0.04), rough=0.45))
+        mx, my = KC_POS; base = 0.89 + 0.0012; Rx = (0, PI / 2, 0)
+        box('kc_mat', (0.30, 0.24, 0.0010), (mx + 0.020, my - 0.045, base + 0.0005), 'black_rubber', bevel=0.0003, rot=(0, 0, math.radians(-2)))
+        def plug(tag, cx, cy, old, rz=0.0):
+            zc = base + 0.0010 + 0.016
+            ca, sa = math.cos(rz), math.sin(rz)
+            P = lambda dx, dz=0.0: (cx + dx * ca, cy + dx * sa, zc + dz)
+            R = (0, PI / 2, rz)
+            pipe(f'kc_{tag}_cab', [P(-0.160, -0.010), P(-0.100, -0.002), P(-0.040, 0.0)], 0.0085, mat='kc_jacket')
+            cyl(f'kc_{tag}_boot', 0.0105, 0.030, P(-0.025), R, mat='kc_jacket', verts=64, bevel=0.002)
+            cyl(f'kc_{tag}_band', 0.0108, 0.004, P(-0.034), R, mat='kc_red', verts=64, bevel=0.0008)
+            cyl(f'kc_{tag}_shell', 0.0140, 0.032, P(0.006), R, mat=('steel_dull' if old else 'steel'), verts=96, bevel=0.0012)
+            tube(f'kc_{tag}_ring', 0.0165, 0.0140, 0.010, P(0.016), R, mat='steel', verts=96, bevel=0.0010)
+            for k in range(24):   # 너트 손잡이 홈
+                a = 2 * PI * k / 24
+                box(f'kc_{tag}_kn{k}', (0.010, 0.0012, 0.0012), (P(0.016)[0] - 0.0167 * math.sin(a) * sa, P(0.016)[1] + 0.0167 * math.sin(a) * ca, zc + 0.0167 * math.cos(a)), 'steel', bevel=0.0002, rot=(a, 0, rz))
+            cyl(f'kc_{tag}_ins', 0.0100, 0.016, P(0.030), R, mat=('kc_tan' if old else 'kc_ptfe'), verts=64, bevel=0.0010)
+            cyl(f'kc_{tag}_pin', 0.0030, 0.018, P(0.044), R, mat=('kc_char' if old else 'kc_brass'), verts=32, bevel=0.0008)
+            if old:   # 핀 둘레 그을음과 녹은 자국
+                cyl(f'kc_{tag}_soot', 0.0099, 0.0016, P(0.0382), R, mat='kc_char', verts=48, bevel=0.0003)
+                box(f'kc_{tag}_streak', (0.014, 0.0050, 0.0012), (P(0.031)[0], P(0.031)[1] - 0.0010, zc + 0.0103), 'kc_char', bevel=0.0002, rot=(0, 0, rz))
+        plug('old', mx - 0.020, my + 0.010, True)
+        if kcs == 'bad':
+            box('kc_ytag', (0.022, 0.014, 0.0012), (mx + 0.060, my - 0.040, base + 0.0012), 'yellow', bevel=0.0003, rot=(0, 0, math.radians(8)))
+        else:
+            plug('new', mx + 0.060, my - 0.085, False, rz=math.radians(-8))
     sns = state.get('sn')   # 46편: None | 'bad' | 'new' — ALD 원료 밸브를 여닫는 공압 솔레노이드 밸브 매니폴드를 떼어 검은 매트 위에 놓음
     if sns:
         MATS.setdefault('sn_al', mat_plain('sn_al', (0.62, 0.63, 0.64), rough=0.38, metal=1.0))
