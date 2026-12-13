@@ -357,6 +357,14 @@ def gp_point(name):
     return {'old': (mx - 0.030, my + 0.004, base + 0.026), 'ind': (mx - 0.008, my + 0.004 - 0.0151 * 0.755, base + 0.0150 + 0.0151 * 0.656), 'vcr': (mx + 0.052, my + 0.004, base + 0.016),
             'new': (mx - 0.020, my - 0.062, base + 0.026), 'gasket': (mx + 0.070, my - 0.070, base + 0.003)}[name]
 
+TC_POS = (0.40, -0.40)
+
+def tc_point(name):
+    # 35편 ALD 히터 열전대 장면의 표시 점
+    mx, my = TC_POS; base = 0.89 + 0.0012
+    return {'tip': (mx - 0.064, my + 0.030, base + 0.004), 'bend': (mx - 0.020, my + 0.010, base + 0.003), 'plug': (mx + 0.060, my + 0.004, base + 0.008),
+            'pin': (mx + 0.074, my + 0.004, base + 0.008), 'new': (mx - 0.010, my - 0.060, base + 0.004)}[name]
+
 EP_POS = (0.40, -0.40)
 
 def ep_point(name):
@@ -1261,6 +1269,35 @@ def build_tool(state):
             box('mf_ytag', (0.040, 0.0012, 0.020), (mx + 0.005, my - 0.0156, base + 0.022 + 0.018), 'yellow', bevel=0.0003)
         else:
             gasket('mf_gk_new', mx - 0.016, my - 0.058, False)
+    tcs = state.get('tc')   # 35편: None | 'bad' | 'new' — ALD 히터에서 뺀 열전대(금속 피복 K형)와 미니 커넥터를 검은 매트 위에 놓음
+    if tcs:
+        MATS.setdefault('tc_burnt', mat_plain('tc_burnt', (0.16, 0.10, 0.08), rough=0.45, metal=0.6))
+        MATS.setdefault('tc_plug', mat_plain('tc_plug', (0.85, 0.66, 0.08), rough=0.45))
+        MATS.setdefault('tc_plug_old', mat_plain('tc_plug_old', (0.55, 0.40, 0.10), rough=0.7))
+        mx, my = TC_POS; base = 0.89 + 0.0012; R = (0, PI / 2, 0)
+        box('tc_mat', (0.20, 0.16, 0.0010), (mx + 0.005, my - 0.030, base + 0.0005), 'black_rubber', bevel=0.0003, rot=(0, 0, math.radians(-4)))
+        def probe(tag, yy, old):
+            r = 0.0016; zc = base + 0.0010 + r
+            if old:   # 끝이 휘고 검게 탄 피복
+                cyl(f'tc_{tag}_s1', r, 0.070, (mx + 0.000, yy, zc), R, mat='steel_dull', verts=24, bevel=0.0003)
+                a = math.radians(24); L2 = 0.046
+                cyl(f'tc_{tag}_s2', r, L2, (mx - 0.035 - L2 / 2 * math.cos(a), yy + L2 / 2 * math.sin(a), zc), (0, PI / 2, -a), mat='tc_burnt', verts=24, bevel=0.0003)
+                sphere(f'tc_{tag}_tip', r * 1.05, (mx - 0.035 - L2 * math.cos(a), yy + L2 * math.sin(a), zc), 'tc_burnt')
+            else:
+                cyl(f'tc_{tag}_s1', r, 0.114, (mx - 0.022, yy, zc), R, mat='steel', verts=24, bevel=0.0003)
+                sphere(f'tc_{tag}_tip', r * 1.05, (mx - 0.079, yy, zc), 'steel')
+            # 피복 끝 전이부와 미니 커넥터(노란 K형)
+            cyl(f'tc_{tag}_tr', 0.0034, 0.012, (mx + 0.041, yy, zc + 0.0018), R, mat='steel_dull' if old else 'steel', verts=32, bevel=0.0005)
+            box(f'tc_{tag}_plug', (0.024, 0.016, 0.009), (mx + 0.060, yy, base + 0.0055), 'tc_plug_old' if old else 'tc_plug', bevel=0.0012)
+            for k, dy in enumerate((-0.0035, 0.0035)):
+                ln = 0.010 if (not old or k == 0) else 0.0075   # 헐거워져 덜 나온 핀 하나
+                box(f'tc_{tag}_pin{k}', (ln, 0.0016, 0.0010), (mx + 0.072 + ln / 2 - 0.0005, yy + dy + (0.0008 if old and k == 1 else 0), base + 0.0055), 'steel', bevel=0.0002,
+                    rot=(0, 0, math.radians(9) if old and k == 1 else 0))
+        probe('old', my + 0.004, True)
+        if tcs == 'bad':
+            box('tc_ytag', (0.022, 0.014, 0.0012), (mx + 0.020, my + 0.040, base + 0.0012), 'yellow', bevel=0.0003, rot=(0, 0, math.radians(8)))
+        else:
+            probe('new', my - 0.060, False)
     eps = state.get('ep')   # 34편: None | 'bad' | 'new' — 세정 끝점 검출용 뷰포트에서 뺀 석영 창과 누름 고리, 오링을 검은 매트 위에 놓음
     if eps:
         MATS.setdefault('glass', mat_plain('glass', (0.95, 0.97, 0.98), rough=0.02, trans=1.0, ior=1.47))
