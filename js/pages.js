@@ -99,6 +99,8 @@ const PAGES = [
     keywords: "시뮬레이션 simulation ald 정제기 purifier getter 게터 퍼지 purge n2 질소 nitrogen 수분 moisture 산소 oxygen 불순물 impurity 식각 속도 wet etch rate wer 굴절률 refractive index 막질 film quality vcr 가스켓 gasket 누설 leak" },
   { section: "guide", title: "정비 시뮬레이션: 끝점 검출 창이 흐려 세정이 끝나지 않을 때 (PECVD)", path: "guide/sim-pecvd-epd.html",
     keywords: "시뮬레이션 simulation pecvd 끝점 검출 endpoint detection epd oes 광학 방출 분광 optical emission 석영 창 quartz window 뷰포트 viewport 세정 clean nf3 원격 플라즈마 rps 시간 초과 timeout 광섬유 fiber 오링 o-ring" },
+  { section: "guide", title: "정비 시뮬레이션: 히터 열전대가 떠서 온도가 흔들릴 때 (ALD)", path: "guide/sim-ald-heatertc.html",
+    keywords: "시뮬레이션 simulation ald 히터 heater 열전대 thermocouple tc k형 온도 흔들림 temperature 편차 deviation 균일도 uniformity 커넥터 connector 피복 sheath pid" },
   { section: "guide", title: "PM 체크리스트", path: "guide/pm.html",
     keywords: "pm preventive maintenance 예방정비 체크리스트 checklist loto 안전 정비" },
   { section: "guide", title: "서비스 리포트 작성기", path: "guide/report.html",
