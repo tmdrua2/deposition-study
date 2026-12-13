@@ -927,3 +927,18 @@ body.sim-page, .sim-page { -webkit-font-smoothing: antialiased; text-rendering: 
    ============================================================= */
 .hub-btn.is-primary, .hub-now-link, .sim .sim-btn.is-primary { background: #0071E3; }
 .hub-btn.is-primary:hover, .hub-now-link:hover, .sim .sim-btn.is-primary:hover { background: #0062CC; }
+
+/* =============================================================
+   12차 (2026-12-13): Hallmark 마감 다듬기
+   - 제목 위 알약 이름표와 숫자 3개 줄은 장비 칩의 편 수와 겹쳐 걷어냄
+   - 카드 아랫줄: 첫 줄은 눈에 보이는 증상(밝게), 다음 줄은 원인·할 일(흐리게)로 나눠 고르기 쉽게
+   - 숫자는 고정폭 숫자(tabular-nums)로 맞춤
+   ============================================================= */
+.hub-card { display: flex; flex-direction: column; }
+.hub-card span { display: grid; gap: 2px; margin-top: auto; font-variant-numeric: tabular-nums; }
+.hub-card span i { color: #E5E5EA; font-style: normal; font-weight: 500; }
+.hub-card:hover span i, .hub-card:focus-visible span i { color: #FFFFFF; }
+.hub-actions { margin-top: var(--sp-6); }
+.hub-copy { padding-bottom: var(--sp-2); }
+.hub-feature-cap span { font-variant-numeric: tabular-nums; }
+.sim-hero dd { font-variant-numeric: tabular-nums; }
