@@ -4699,3 +4699,36 @@ body.sec-page[data-equip="pvd"] .sec-band .sec-scrolly-head .verify-tag, body.se
 /* 표지 사진 아래 다음 편 링크 (2026-12-12) */
 .sc-sim-more { max-width: var(--cover-max); margin: var(--sp-3) 0 0; color: var(--fab-steel-ink); font-size: var(--fs-sm); }
 .sc-sim-more a { display: inline-flex; align-items: center; min-height: var(--tap); margin-left: var(--sp-2); color: var(--fab-pass-ink); font-weight: var(--fw-semibold); }
+
+/* =============================================================
+   8차 (2026-12-13): 사이트 전체를 애플식 밝은 화면으로
+   애플 화면에서 가져온 원칙
+   ① 밝은 바탕(흰색 · #F5F5F7)을 띠마다 번갈아, 어두운 면은 실사 장면 하나에만
+   ② 크고 굵은 제목, 좁은 자간, 넉넉한 여백
+   ③ 둥근 흰 카드(22~28px), 넓고 옅은 그림자
+   ④ 누를 수 있는 것은 파랑(#0071E3) 한 가지, 강조는 내용 종류별 색으로만
+   ⑤ 위 메뉴 막대는 반투명 유리
+   짙은 스틸이던 띠는 변수만 밝게 바꿔서 그대로 쓰고, 흰 글자였던 제목만 따로 검정으로 돌림
+   ============================================================= */
+.gd-hero, .sc-hero, .cover-sec.is-about, .is-cover main + footer, .sc-tile.is-find {
+  --fab-steel-deep: #FFFFFF;
+  --fab-on-steel: #1D1D1F;
+  --fab-on-steel-muted: #6E6E73;
+  --fab-grid-on-steel: rgba(0, 0, 0, 0.04);
+  --fab-fill-on-steel: rgba(0, 0, 0, 0.04);
+  --fab-fill-on-steel-hover: rgba(0, 0, 0, 0.08);
+  --fab-line-on-steel: rgba(0, 0, 0, 0.12);
+}
+.sc-hero { background-image: radial-gradient(50% 60% at 90% 0%, rgba(10, 132, 255, 0.10), transparent 70%), radial-gradient(40% 50% at 0% 100%, rgba(14, 165, 164, 0.08), transparent 70%); background-color: var(--fab-mist); }
+.sc-title { color: var(--fab-ink); }
+.sc-search button { background: #0071E3; }
+.sc-search button:hover { background: #0077ED; }
+.sc-tile.is-find { background: linear-gradient(135deg, #0071E3, #5E5CE6); }
+.is-find .sc-tile-link, .is-find .sc-tile-link * { color: #FFFFFF; }
+.cover-sec.is-about { background: var(--fab-white); }
+.is-cover main + footer { background: var(--fab-mist); }
+body.is-cover[data-hdr="steel"], body.is-cover[data-hdr="light"], body.is-cover[data-hdr="white"] { --hdr-bg: rgba(245, 245, 247, 0.8); --hdr-ink: #1D1D1F; --hdr-line: rgba(0, 0, 0, 0.08); }
+#site-header { -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+.gd-hero { background-image: radial-gradient(50% 80% at 100% 0%, rgba(10, 132, 255, 0.10), transparent 70%); background-color: var(--fab-mist); }
+.gd-hero h1, .gd-hero .gd-title { color: var(--fab-ink); }
+h1, h2 { letter-spacing: -0.025em; }

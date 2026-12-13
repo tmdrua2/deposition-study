@@ -24,12 +24,35 @@
       <div class="hub-bg" aria-hidden="true"><img data-hub-bg src="img/sim/pvd/hero-960.webp" alt="" width="960" height="540" decoding="async"></div>
       <div class="hub-in">
         <div class="hub-head">
-          <h1 class="hub-title" id="hub-title">어떤 문제가 생겼나요?</h1>
-          <p class="hub-lede">증상을 고르면 승인부터 원인 확인, 부품 교체, 인계까지 정비 과정이 실사 장면으로 바로 이어집니다.</p>
+          <div class="hub-copy">
+            <p class="hub-kick">증착 장비 정비 가이드</p>
+            <h1 class="hub-title" id="hub-title">어떤 문제가 생겼나요?</h1>
+            <p class="hub-lede">증상을 고르면 승인부터 원인 확인, 부품 교체, 인계까지 정비 과정이 실사 장면으로 바로 이어집니다. 장비를 잘 몰라도 단계마다 무엇을 보고 어떻게 판단하는지 함께 익힐 수 있습니다.</p>
+            <div class="hub-actions">
+              <a class="hub-btn is-primary" href="guide/sim-pvd-vacuum.html">1편부터 시작하기</a>
+              <a class="hub-btn" href="#cover-title">증상으로 검색하기</a>
+            </div>
+            <dl class="hub-stats">
+              <div><dt>정비 시뮬레이션</dt><dd>34<small>편</small></dd></div>
+              <div><dt>다루는 장비</dt><dd>3<small>종</small></dd></div>
+              <div><dt>한 편 단계</dt><dd>8~9<small>단계</small></dd></div>
+            </dl>
+          </div>
+          <a class="hub-feature" href="guide/sim-pvd-vacuum.html">
+            <img src="img/sim/pvd/hero-960.webp" alt="PVD 스퍼터 장비 전경 CG" width="960" height="540" decoding="async">
+            <span class="hub-feature-cap"><small>처음이라면 이 편부터</small><b>진공이 안 잡힐 때</b><span>베이스 압력 높음 · 펌프 다운 느림 · 9단계</span></span>
+          </a>
         </div>
+        <nav class="hub-seg" aria-label="장비 종류로 이동">
+          <a href="#eq-pvd" data-eq="pvd"><i aria-hidden="true"></i>PVD 스퍼터<span>14</span></a>
+          <a href="#eq-pecvd" data-eq="pecvd"><i aria-hidden="true"></i>PECVD<span>10</span></a>
+          <a href="#eq-ald" data-eq="ald"><i aria-hidden="true"></i>ALD<span>8</span></a>
+          <a href="#eq-common" data-eq="common"><i aria-hidden="true"></i>반송 · 공통<span>2</span></a>
+        </nav>
         <div class="hub-pick">
-          <div class="hub-eq" data-eq="pvd">
+          <div class="hub-eq" data-eq="pvd" id="eq-pvd">
             <h2 class="hub-eq-h">PVD 스퍼터</h2>
+            <p class="hub-eq-d">타깃을 이온으로 두드려 금속 막을 쌓는 장비. 진공, 아크, 냉각 문제가 많습니다.</p>
             <ul>
               <li><a class="hub-card" data-pick="pvd-vacuum" href="guide/sim-pvd-vacuum.html" data-bg="img/sim/pvd/hero-960.webp"><img src="img/sim/pvd/leak-960.webp" alt="" width="960" height="540" loading="lazy" decoding="async"><b>진공이 안 잡힐 때</b><span>베이스 압력 높음 · 펌프 다운 느림</span></a></li>
               <li><a class="hub-card" data-pick="pvd-arc" href="guide/sim-pvd-arc.html" data-bg="img/sim/pvd/hero-960.webp"><img src="img/sim/pvd/arc_target-960.webp" alt="" width="960" height="540" loading="lazy" decoding="async"><b>아크가 잦아질 때</b><span>아크 횟수 증가 · 파티클</span></a></li>
@@ -47,8 +70,9 @@
               <li><a class="hub-card" data-pick="pvd-degas" href="guide/sim-pvd-degas.html" data-bg="img/sim/pvd/dg_disp-960.webp"><img src="img/sim/pvd/dg_bad-960.webp" alt="" width="960" height="540" loading="lazy" decoding="async"><b>디개스 램프가 나가 막 저항이 오를 때</b><span>웨이퍼 온도 부족 · 끊긴 필라멘트</span></a></li>
             </ul>
           </div>
-          <div class="hub-eq" data-eq="pecvd">
+          <div class="hub-eq" data-eq="pecvd" id="eq-pecvd">
             <h2 class="hub-eq-h">PECVD</h2>
+            <p class="hub-eq-d">플라즈마로 기체를 쪼개 낮은 온도에서 막을 쌓는 장비. RF와 압력 문제가 중심입니다.</p>
             <ul>
               <li><a class="hub-card" data-pick="pecvd-rate" href="guide/sim-pecvd-rate.html" data-bg="img/sim/pecvd/pe_hero-960.webp"><img src="img/sim/pecvd/pe_sh_dirty-960.webp" alt="" width="960" height="540" loading="lazy" decoding="async"><b>증착 속도가 떨어질 때</b><span>속도 저하 · RF 반사 전력 증가</span></a></li>
               <li><a class="hub-card" data-pick="pecvd-particle" href="guide/sim-pecvd-particle.html" data-bg="img/sim/pecvd/pe_hero-960.webp"><img src="img/sim/pecvd/pp_wall_dirty-960.webp" alt="" width="960" height="540" loading="lazy" decoding="async"><b>파티클이 늘어날 때</b><span>가장자리 파티클 · 세정 출력 저하</span></a></li>
@@ -62,8 +86,9 @@
               <li><a class="hub-card" data-pick="pecvd-epd" href="guide/sim-pecvd-epd.html" data-bg="img/sim/pecvd/ep_disp-960.webp"><img src="img/sim/pecvd/ep_bad-960.webp" alt="" width="960" height="540" loading="lazy" decoding="async"><b>끝점 검출 창이 흐려 세정이 끝나지 않을 때</b><span>세정 시간 초과 · 막이 앉은 석영 창</span></a></li>
             </ul>
           </div>
-          <div class="hub-eq" data-eq="ald">
+          <div class="hub-eq" data-eq="ald" id="eq-ald">
             <h2 class="hub-eq-h">ALD</h2>
+            <p class="hub-eq-d">원료를 번갈아 넣어 원자층 단위로 쌓는 장비. 밸브, 퍼지, 원료 온도가 핵심입니다.</p>
             <ul>
               <li><a class="hub-card" data-pick="ald-gpc" href="guide/sim-ald-gpc.html" data-bg="img/sim/ald/ald_overview-960.webp"><img src="img/sim/ald/ald_valves-960.webp" alt="" width="960" height="540" loading="lazy" decoding="async"><b>사이클당 성장이 떨어질 때</b><span>막이 얇아짐 · 밸브 응답 지연</span></a></li>
               <li><a class="hub-card" data-pick="ald-purge" href="guide/sim-ald-purge.html" data-bg="img/sim/ald/ald_overview-960.webp"><img src="img/sim/ald/ap_mfc-960.webp" alt="" width="960" height="540" loading="lazy" decoding="async"><b>두께가 두꺼워지고 쏠릴 때</b><span>입구 쪽 두꺼움 · 퍼지 유량 부족</span></a></li>
@@ -75,8 +100,9 @@
               <li><a class="hub-card" data-pick="ald-purifier" href="guide/sim-ald-purifier.html" data-bg="img/sim/ald/gp_disp-960.webp"><img src="img/sim/ald/gp_bad-960.webp" alt="" width="960" height="540" loading="lazy" decoding="async"><b>퍼지 N₂ 정제기 수명이 다해 막이 무를 때</b><span>식각 속도 오름 · 색이 변한 표시창</span></a></li>
             </ul>
           </div>
-          <div class="hub-eq" data-eq="common">
+          <div class="hub-eq" data-eq="common" id="eq-common">
             <h2 class="hub-eq-h">반송 · 장비 공통</h2>
+            <p class="hub-eq-d">웨이퍼를 옮기는 로드락과 슬릿 밸브처럼 어느 장비에나 있는 부분입니다.</p>
             <ul>
               <li><a class="hub-card" data-pick="pvd-slit" href="guide/sim-pvd-slit.html" data-bg="img/sim/pvd/overview-960.webp"><img src="img/sim/pvd/sv_close-960.webp" alt="" width="960" height="540" loading="lazy" decoding="async"><b>웨이퍼 반송이 멈출 때</b><span>슬릿 밸브 열림 초과 · 로봇 대기</span></a></li>
               <li><a class="hub-card" data-pick="pvd-ll" href="guide/sim-pvd-ll.html" data-bg="img/sim/pvd/ll_closed-960.webp"><img src="img/sim/pvd/ll_lid-960.webp" alt="" width="960" height="540" loading="lazy" decoding="async"><b>로드락 펌프 다운이 느릴 때</b><span>펌프 다운 두 배 · 뚜껑 오링 누설</span></a></li>
