@@ -107,6 +107,8 @@ const PAGES = [
     keywords: "시뮬레이션 simulation pvd 스퍼터 sputter 클램프 링 clamp ring 가장자리 edge 두께 thickness 그늘 shadow 막 deposit 들뜸 flake 파티클 particle 시즈닝" },
   { section: "guide", title: "정비 시뮬레이션: 셔터 디스크에 막이 쌓여 제자리로 못 돌아올 때 (PVD)", path: "guide/sim-pvd-shutter.html",
     keywords: "시뮬레이션 simulation 셔터 shutter 디스크 disk 셔터 디스크 예비 방전 버닝 burn-in 페이스팅 pasting 제자리 home 시간 초과 timeout 토크 torque 보관 자리 garage 막 쌓임 반입" },
+  { section: "guide", title: "정비 시뮬레이션: 타깃 전원 케이블 커넥터가 헐거워 증착 속도가 흔들릴 때 (PVD)", path: "guide/sim-pvd-hvconn.html",
+    keywords: "시뮬레이션 simulation pvd 커넥터 connector 전원 케이블 power cable DC 타깃 전압 target voltage 출렁임 ripple 증착 속도 deposition rate 두께 균일도 thickness 접촉 저항 contact resistance 그을림 burn 열화상 thermal 토크 torque" },
   { section: "guide", title: "정비 시뮬레이션: 원료 밸브가 새어 막이 두꺼워질 때 (ALD)", path: "guide/sim-ald-valve.html",
     keywords: "시뮬레이션 simulation ald 원료 밸브 valve 다이어프램 diaphragm 리크바이 leak-by 새는 누설 TMA Al2O3 사이클당 성장 gpc 두께 파티클 가루 VCR 개스킷" },
   { section: "guide", title: "정비 시뮬레이션: 샤워헤드 구멍이 막혀 가운데가 얇아질 때 (ALD)", path: "guide/sim-ald-showerhead.html",
