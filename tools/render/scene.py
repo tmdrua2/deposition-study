@@ -362,7 +362,7 @@ MS_POS = (0.40, -0.40)
 def ms_point(name):
     # 41편 로드락 웨이퍼 매핑 센서 장면의 표시 점
     mx, my = MS_POS; base = 0.89 + 0.0012
-    return {'lens': (mx - 0.034, my - 0.0075, base + 0.010), 'lens2': (mx + 0.010, my - 0.0075, base + 0.010), 'body': (mx - 0.034, my + 0.004, base + 0.018),
+    return {'lens': (mx - 0.034, my - 0.0045, base + 0.017), 'lens2': (mx + 0.010, my - 0.0045, base + 0.017), 'body': (mx - 0.034, my - 0.0035, base + 0.0275),
             'cable': (mx - 0.034, my + 0.040, base + 0.003), 'wipe': (mx + 0.070, my - 0.050, base + 0.002), 'bottle': (mx + 0.090, my + 0.010, base + 0.025)}[name]
 
 EB_POS = (0.40, -0.40)
@@ -392,6 +392,15 @@ def dv_point(name):
     vx, vy = mx - 0.020, my + 0.010
     return {'act': (vx, vy - 0.010, base + 0.046), 'body': (vx - 0.008, vy - 0.012, base + 0.012), 'dep': (vx + 0.0219, vy - 0.0262, base + 0.0105),
             'port': (vx - 0.0219, vy + 0.0262, base + 0.0105), 'gasket': (mx - 0.021, my - 0.075, base + 0.002), 'new': (mx + 0.080, my - 0.072, base + 0.040)}[name]
+
+SD_POS = (0.40, -0.40)
+
+def sd_point(name):
+    # 42편 셔터 디스크 장면의 표시 점
+    mx, my = SD_POS; base = 0.89 + 0.0012
+    cx, cy = mx - 0.010, my + 0.004
+    return {'disk': (cx + 0.030, cy - 0.020, base + 0.006), 'dep': (cx - 0.018, cy + 0.016, base + 0.008), 'edge': (cx - 0.052, cy - 0.020, base + 0.007),
+            'arm': (cx + 0.082, cy + 0.004, base + 0.006), 'flake': (mx - 0.040, my - 0.088, base + 0.002), 'new': (mx + 0.090, my - 0.080, base + 0.005)}[name]
 
 CL_POS = (0.40, -0.40)
 
@@ -1487,6 +1496,38 @@ def build_tool(state):
             box('cl_ytag', (0.022, 0.014, 0.0012), (mx + 0.070, my + 0.030, base + 0.0012), 'yellow', bevel=0.0003, rot=(0, 0, math.radians(8)))
         else:
             cl_ring('new', mx + 0.090, my - 0.080, False)
+    sds = state.get('sd')   # 42편: None | 'bad' | 'new' — 챔버에서 꺼낸 셔터 디스크를 검은 매트 위에 놓음
+    if sds:
+        MATS.setdefault('sd_dep', mat_plain('sd_dep', (0.075, 0.07, 0.065), metal=0.6, rough=0.55))
+        MATS.setdefault('sd_flake', mat_plain('sd_flake', (0.11, 0.10, 0.095), metal=0.6, rough=0.5))
+        mx, my = SD_POS; base = 0.89 + 0.0012
+        box('sd_mat', (0.27, 0.22, 0.0010), (mx + 0.035, my - 0.040, base + 0.0005), 'black_rubber', bevel=0.0003, rot=(0, 0, math.radians(-2)))
+        def sd_disk(tag, cx, cy, old):
+            m = 'steel_dull' if old else 'steel'
+            cyl(f'sd_{tag}_body', 0.058, 0.0030, (cx, cy, base + 0.0010 + 0.0015), mat=m, verts=128, bevel=0.0006)
+            # 팔에 물리는 목: 디스크 가장자리에서 바깥으로
+            box(f'sd_{tag}_neck', (0.034, 0.018, 0.0040), (cx + 0.070, cy, base + 0.0010 + 0.0020), m, bevel=0.0006)
+            cyl(f'sd_{tag}_hub', 0.0085, 0.0060, (cx + 0.084, cy, base + 0.0010 + 0.0030), mat='steel', verts=48, bevel=0.0006)
+            tube(f'sd_{tag}_bush', 0.0062, 0.0040, 0.0064, (cx + 0.084, cy, base + 0.0010 + 0.0032), mat='steel_dull', verts=48, bevel=0.0003)
+            for k, dy in enumerate((-0.006, 0.006)):
+                cyl(f'sd_{tag}_bolt{k}', 0.0022, 0.0050, (cx + 0.064, cy + dy, base + 0.0010 + 0.0042), mat='steel', verts=24, bevel=0.0003)
+            if old:   # 윗면에 두껍게 쌓인 막, 가장자리로 갈수록 두꺼운 턱과 들뜬 조각
+                cyl(f'sd_{tag}_dep', 0.054, 0.0016, (cx, cy, base + 0.0010 + 0.0038), mat='sd_dep', verts=128, bevel=0.0005)
+                tube(f'sd_{tag}_ridge', 0.0585, 0.050, 0.0034, (cx, cy, base + 0.0010 + 0.0040), mat='sd_dep', verts=128, bevel=0.0008)
+                import random
+                rnd = random.Random(42)
+                for k in range(16):
+                    a = rnd.uniform(0, 2 * PI); rr = rnd.uniform(0.046, 0.057)
+                    box(f'sd_{tag}_fk{k}', (rnd.uniform(0.002, 0.005), rnd.uniform(0.0015, 0.004), 0.0004), (cx + rr * math.cos(a), cy + rr * math.sin(a), base + 0.0010 + 0.0058), 'sd_flake', bevel=0.0001, rot=(rnd.uniform(-0.3, 0.3), rnd.uniform(-0.3, 0.3), rnd.uniform(0, PI)))
+        sd_disk('old', mx - 0.010, my + 0.004, True)
+        import random
+        rnd = random.Random(84)
+        for k in range(14):   # 매트에 떨어진 조각
+            box(f'sd_fall{k}', (rnd.uniform(0.002, 0.005), rnd.uniform(0.0015, 0.004), 0.0004), (mx - 0.040 + rnd.uniform(-0.014, 0.014), my - 0.088 + rnd.uniform(-0.008, 0.008), base + 0.0012), 'sd_flake', bevel=0.0001, rot=(0, 0, rnd.uniform(0, PI)))
+        if sds == 'bad':
+            box('sd_ytag', (0.022, 0.014, 0.0012), (mx + 0.110, my - 0.035, base + 0.0012), 'yellow', bevel=0.0003, rot=(0, 0, math.radians(8)))
+        else:
+            sd_disk('new', mx + 0.090, my - 0.080, False)
     wfs = state.get('wf')   # 36편: None | 'bad' | 'new' — 원격 플라즈마 냉각수 줄 Y형 스트레이너에서 뺀 거름망과 마개를 검은 매트 위에 놓음
     if wfs:
         MATS.setdefault('wf_scale', mat_plain('wf_scale', (0.36, 0.22, 0.10), rough=0.85))
