@@ -203,7 +203,7 @@
     // 설명
     const ch = st.chart && CHARTS[st.chart];
     panel.innerHTML = `
-      <p class="sim-count"><span>${i + 1}</span> / ${S.steps.length} 단계</p>
+      <div class="sim-ring-row"><svg class="sim-ring" viewBox="0 0 44 44" aria-hidden="true"><circle class="sim-ring-bg" cx="22" cy="22" r="18" pathLength="100"/><circle class="sim-ring-fg" cx="22" cy="22" r="18" pathLength="100" style="stroke-dashoffset:${(100 - (i + 1) / S.steps.length * 100).toFixed(1)}"/></svg><p class="sim-count"><span>${i + 1}</span> / ${S.steps.length} 단계</p></div>
       <h2 class="sim-step-t" tabindex="-1">${esc(st.title)}</h2>
       ${st.hands ? '<p class="sim-hands"><span class="gd-dot" aria-hidden="true"></span>자격자 작업 · 고객사가 승인한 범위에서만</p>' : ""}
       <p class="sim-do">${rich(st.do)}</p>
@@ -282,9 +282,9 @@
         <p class="sg-lede">${esc(S.eq)} 장비 · ${S.steps.length}단계${nHand ? ` · 그중 ${nHand}단계는 자격자 작업` : ""}. 장비를 처음 보는 사람도 아래 세 칸을 먼저 읽고 위 시뮬레이션을 넘겨 보면 흐름이 잡힙니다.</p>
       </div>
       <ul class="sg-cards">
-        <li class="sg-card"><h3>무슨 일이 생겼나</h3><p>${esc(S.story || "")}</p><p class="sg-more">증상: ${esc(S.symptom || "")}</p></li>
-        <li class="sg-card"><h3>왜 생기나</h3>${R ? `<p><b>${esc(R.title)}</b></p><p>${rich(R.body[0])}</p>` : `<p>${esc(S.tool || "")}</p>`}${R && R.body[1] ? `<p class="sg-more">${esc(plain(R.body[1]))}</p>` : ""}</li>
-        <li class="sg-card"><h3>어떻게 고치나</h3><ol>${S.steps.map((st) => `<li${st.hands ? ' class="is-hand"' : ""}><span>${esc(st.title)}${st.hands ? '<span class="sg-tag">자격자</span>' : ""}</span></li>`).join("")}</ol></li>
+        <li class="sg-card is-what"><p class="sg-cat"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 18 17H2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 8v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="14.4" r="1" fill="currentColor"/></svg>증상</p><h3>무슨 일이 생겼나</h3><p>${esc(S.story || "")}</p><p class="sg-more">증상: ${esc(S.symptom || "")}</p></li>
+        <li class="sg-card is-why"><p class="sg-cat"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.8 8a2.3 2.3 0 1 1 3.2 2.1c-.7.3-1 .8-1 1.5v.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1" fill="currentColor"/></svg>원리</p><h3>왜 생기나</h3>${R ? `<p><b>${esc(R.title)}</b></p><p>${rich(R.body[0])}</p>` : `<p>${esc(S.tool || "")}</p>`}${R && R.body[1] ? `<p class="sg-more">${esc(plain(R.body[1]))}</p>` : ""}</li>
+        <li class="sg-card is-fix"><p class="sg-cat"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5 8 14.5 16 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>해결</p><h3>어떻게 고치나</h3><ol>${S.steps.map((st) => `<li${st.hands ? ' class="is-hand"' : ""}><span>${esc(st.title)}${st.hands ? '<span class="sg-tag">자격자</span>' : ""}</span></li>`).join("")}</ol></li>
       </ul>
       <h3 class="sg-steps-h">단계별 방법</h3>
       <p class="sg-steps-p">단계를 누르면 하는 일과 판단 기준이 펼쳐집니다. 장면으로 보려면 펼친 칸의 버튼을 누릅니다.</p>

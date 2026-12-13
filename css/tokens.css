@@ -593,3 +593,22 @@ body[data-equip="basics"] {
   --sim-chart-now: #FF3B30;
   --sim-chart-alt: #2997FF;
 }
+
+/* =============================================================
+   6차 (2026-12-13): 건강·운동 기록 앱처럼 또렷하게
+   바탕은 묶음 회색(#F2F2F7), 흰 카드, 굵고 큰 제목. 내용 종류마다 강조색 하나씩
+   (증상 빨강 · 원리 보라 · 해결 초록 · 단계 파랑 · 자격자 주황). 보조 글자는 더 진하게
+   ============================================================= */
+:root, [data-surface="fab"] {
+  --fab-mist: #F2F2F7;
+  --fab-haze: #E5E5EA;
+  --fab-steel-ink: #48484A;       /* #F2F2F7 위 8.4 */
+  --fab-soon-ink: #636366;        /* #F2F2F7 위 5.3 */
+  --fab-ink: #000000;
+  --acc-what: #E8335A;   --acc-what-ink: #C0163F;  --acc-what-tint: #FDEBEF;   /* 흰 위 글자 5.9 */
+  --acc-why: #8B5CF6;    --acc-why-ink: #6D28D9;   --acc-why-tint: #F1ECFE;    /* 흰 위 7.1 */
+  --acc-fix: #22B45A;    --acc-fix-ink: #157A3C;   --acc-fix-tint: #E7F7EC;    /* 흰 위 5.4 */
+  --acc-step: #0A84FF;   --acc-step-ink: #0060DF;  --acc-step-tint: #E6F1FF;   /* 흰 위 5.6 */
+  --acc-hand: #FF8A00;   --acc-hand-ink: #B35400;  --acc-hand-tint: #FFF1E0;   /* 흰 위 4.8 */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "맑은 고딕", system-ui, sans-serif;
+}

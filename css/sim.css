@@ -571,3 +571,83 @@
   .sg-step:not([open]) .sg-body { display: grid; }
 }
 @media (max-width: 640px) { .sim .sim-side { padding: 0; } }
+
+/* =============================================================
+   6차 (2026-12-13): 색감·글꼴·가독성 (틀은 5차 그대로)
+   - 제목은 더 크고 굵게(800), 본문은 16~17px, 줄 간격 넉넉히
+   - 카드 위에 작은 색 아이콘 + 분류 이름 (증상/원리/해결)
+   - 오른쪽 카드 위 진행 고리: 몇 단계 중 몇 번째인지 한눈에
+   ============================================================= */
+body.sim-page, .sim-page { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+.sim-page .sim-hero h1 { font-weight: 800; letter-spacing: -0.03em; font-size: clamp(1.5rem, 2.4vw, 2rem); }
+.sim-page .sim-facts dt { font-weight: 500; }
+.sim-page .sim-facts div:first-child { background: var(--acc-what-tint); box-shadow: none; }
+.sim-page .sim-facts div:first-child dd, .sim-page .sim-facts div:first-child dt { color: var(--acc-what-ink); }
+
+/* 진행 고리 */
+.sim-ring-row { display: flex; align-items: center; gap: var(--sp-3); margin: 0 0 var(--sp-2); }
+.sim-ring { flex: none; width: 40px; height: 40px; transform: rotate(-90deg); }
+.sim-ring circle { fill: none; stroke-width: 6; }
+.sim-ring-bg { stroke: var(--acc-step-tint); }
+.sim-ring-fg { stroke: var(--acc-step); stroke-linecap: round; stroke-dasharray: 100; transition: stroke-dashoffset var(--dur-base, .3s) var(--ease-standard); }
+.sim .sim-ring-row .sim-count { margin: 0; color: var(--fab-steel-ink); font-size: var(--fs-sm); font-weight: 600; }
+.sim .sim-ring-row .sim-count span { color: var(--acc-step-ink); font-size: var(--fs-lg); font-weight: 800; font-variant-numeric: tabular-nums; }
+.sim .sim-progress { display: none; }   /* 고리가 대신함 */
+
+.sim-dots button.is-done { background: var(--acc-step-tint); color: var(--acc-step-ink); }
+.sim-dots button[aria-current="step"] { background: var(--acc-step); color: #FFFFFF; }
+.sim-dots button.is-hand { box-shadow: inset 0 0 0 2px var(--acc-hand); }
+.sim-dots button[aria-current="step"].is-hand { box-shadow: 0 0 0 2px var(--fab-white), 0 0 0 4px var(--acc-hand); }
+
+.sim .sim-step-t { font-weight: 800; letter-spacing: -0.025em; font-size: clamp(1.375rem, 1.7vw, 1.625rem); }
+.sim .sim-do { color: var(--fab-ink); font-size: 1.0625rem; line-height: 1.7; }
+.sim .sim-h { color: var(--fab-ink); font-size: var(--fs-md); font-weight: 700; }
+.sim .sim-judge { font-size: 1rem; line-height: 1.65; }
+.sim .sim-hands { background: var(--acc-hand-tint); color: var(--acc-hand-ink); font-weight: 600; border-radius: var(--r-md); }
+.sim .sim-hands .gd-dot { background: var(--acc-hand); }
+.sim .sim-note { background: var(--acc-step-tint); }
+.sim .sim-btn { min-height: 50px; font-size: var(--fs-md); }
+.sim .sim-btn.is-primary { background: var(--acc-step-ink); }
+.sim .sim-btn.is-primary:hover { background: #0057CC; }
+
+/* 예습 가이드 */
+.sg-kick { color: var(--acc-step-ink); font-weight: 700; }
+.sg-h { font-weight: 800; letter-spacing: -0.035em; font-size: clamp(2rem, 3.8vw, 2.875rem); }
+.sg-lede { color: var(--fab-steel-ink); font-size: 1.125rem; }
+.sg-card { gap: var(--sp-3); padding: var(--sp-5) var(--sp-5) var(--sp-6); background: var(--fab-white); box-shadow: var(--fab-shadow-1); border-radius: var(--r-xl); }
+.sim-guide { background: var(--fab-mist); }
+.sg-cat { display: flex; align-items: center; gap: 6px; margin: 0; font-size: var(--fs-sm) !important; font-weight: 700; }
+.sg-cat svg { width: 18px; height: 18px; }
+.sg-card.is-what .sg-cat { color: var(--acc-what-ink); }
+.sg-card.is-why .sg-cat { color: var(--acc-why-ink); }
+.sg-card.is-fix .sg-cat { color: var(--acc-fix-ink); }
+.sg-card h3 { font-size: 1.375rem; font-weight: 800; letter-spacing: -0.025em; }
+.sg-card p { color: var(--fab-ink); font-size: 1rem; line-height: 1.7; }
+.sg-card .sg-more { color: var(--fab-steel-ink); font-size: var(--fs-sm) !important; border-top: 1px solid var(--fab-haze); padding-top: var(--sp-3); }
+.sg-card li { font-size: 1rem; line-height: 1.55; }
+.sg-card li::before { color: var(--acc-fix-ink); font-weight: 800; }
+.sg-card .sg-tag, .sg-step .sg-tag { background: var(--acc-hand-tint); color: var(--acc-hand-ink); }
+
+.sg-steps-h { font-size: clamp(1.5rem, 2.4vw, 1.875rem); font-weight: 800; letter-spacing: -0.03em; }
+.sg-steps-p { font-size: var(--fs-md); }
+.sg-step { background: var(--fab-white); box-shadow: var(--fab-shadow-1); }
+.sg-step > summary { font-size: 1.0625rem; min-height: 60px; }
+.sg-no { width: 30px; height: 30px; background: var(--acc-step-tint); color: var(--acc-step-ink); font-weight: 800; font-size: var(--fs-sm); }
+.sg-step[open] .sg-no { background: var(--acc-step); color: #FFFFFF; }
+.sg-body p, .sg-body ul { font-size: 1rem; }
+.sg-body .sg-note { background: var(--fab-mist); }
+.sg-go { background: var(--acc-step-tint); color: var(--acc-step-ink); }
+.sg-go:hover { background: #D6E8FF; }
+
+/* 아래 띠 */
+.sim-page .pr-h { font-weight: 800; letter-spacing: -0.03em; }
+.sim-page .sim-principle { background: var(--fab-white); }
+.sim-page .pr-vars { background: var(--fab-mist); }
+.sim-page .sim-parts { background: var(--fab-mist); }
+.sim-page .sp-part, .sim-page .sp-tools li { background: var(--fab-white); box-shadow: var(--fab-shadow-1); }
+.sim-page .sp-part:hover { background: var(--acc-step-tint); }
+.sim-page .sim-more { background: var(--fab-white); }
+.sim-page .sim-mistakes li { background: var(--fab-mist); box-shadow: inset 4px 0 0 var(--acc-what); }
+
+@media (prefers-reduced-motion: reduce) { .sim-ring-fg { transition: none; } }
+@media print { .sim-ring { display: none; } }
