@@ -893,3 +893,30 @@ body.sim-page, .sim-page { -webkit-font-smoothing: antialiased; text-rendering: 
 .sim .sim-hands, .sg-card .sg-tag, .sg-step .sg-tag { background: rgba(255, 69, 58, 0.18); }
 .sim-ep .sim-episodes { background: rgba(28, 28, 30, 0.92); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
 .sim-chart, .sim-rail-hand { background: #2C2C2E; }
+
+/* =============================================================
+   10차 (2026-12-13): 실사 장면이 살아 보이게 다듬기
+   ① 장면 둘레에 머리카락 굵기 테두리와 가장자리 어둡게(비네팅), 렌즈처럼 위쪽 옅은 반사
+   ② 카드 사진은 아래쪽이 카드 색으로 자연스럽게 녹아들게
+   ③ 어두운 카드마다 아주 옅은 안쪽 테두리로 면을 구분 (애플 다크 모드 방식)
+   ④ 대표 장면 설명 띠는 짙은 유리
+   검토 반영: 장면 보기 버튼이 밝은 바탕에 흰 글자라 안 보이던 것 고침
+   ============================================================= */
+.sim-stage { box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.sim-stage::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(120% 90% at 50% 45%, transparent 60%, rgba(0, 0, 0, 0.35) 100%),
+              linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 22%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.sim-frames button[aria-pressed="true"] { color: #000000; }
+.sim-panel, .sg-card, .hub-card, .hub-stats div, .cover-sec.is-about { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.hub-card.is-on { box-shadow: 0 0 0 2px var(--c), inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.hub-card { position: relative; }
+.hub-card img { -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent); mask-image: linear-gradient(180deg, #000 72%, transparent); transition: transform 500ms var(--ease-standard); }
+.hub-card:hover img { transform: scale(1.03); }
+.hub-card { overflow: hidden; }
+.hub-feature-cap { background: rgba(20, 20, 22, 0.62); -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
+.hub-feature-cap small { color: #64D2FF; }
+.hub-feature img { filter: saturate(1.05) contrast(1.04); }
+@media (prefers-reduced-motion: reduce) { .hub-card img { transition: none; } .hub-card:hover img { transform: none; } }
