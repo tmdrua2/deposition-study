@@ -357,6 +357,15 @@ def gp_point(name):
     return {'old': (mx - 0.030, my + 0.004, base + 0.026), 'ind': (mx - 0.008, my + 0.004 - 0.0151 * 0.755, base + 0.0150 + 0.0151 * 0.656), 'vcr': (mx + 0.052, my + 0.004, base + 0.016),
             'new': (mx - 0.020, my - 0.062, base + 0.026), 'gasket': (mx + 0.070, my - 0.070, base + 0.003)}[name]
 
+CL_POS = (0.40, -0.40)
+
+def cl_point(name):
+    # 37편 클램프 링 장면의 표시 점
+    mx, my = CL_POS; base = 0.89 + 0.0012
+    cx, cy = mx - 0.010, my + 0.004
+    return {'ring': (cx + 0.050, cy - 0.012, base + 0.004), 'dep': (cx - 0.020, cy + 0.030, base + 0.006), 'lip': (cx + 0.024, cy - 0.018, base + 0.005),
+            'flake': (mx - 0.035, my - 0.085, base + 0.002), 'new': (mx + 0.136, my - 0.080, base + 0.004)}[name]
+
 WF_POS = (0.40, -0.40)
 
 def wf_point(name):
@@ -1277,6 +1286,34 @@ def build_tool(state):
             box('mf_ytag', (0.040, 0.0012, 0.020), (mx + 0.005, my - 0.0156, base + 0.022 + 0.018), 'yellow', bevel=0.0003)
         else:
             gasket('mf_gk_new', mx - 0.016, my - 0.058, False)
+    cls = state.get('cl')   # 37편: None | 'bad' | 'new' — 웨이퍼 가장자리를 누르는 클램프 링을 빼서 검은 매트 위에 놓음
+    if cls:
+        MATS.setdefault('cl_dep', mat_plain('cl_dep', (0.17, 0.15, 0.14), metal=0.85, rough=0.6))
+        MATS.setdefault('cl_flake', mat_plain('cl_flake', (0.62, 0.48, 0.34), metal=0.9, rough=0.35))
+        mx, my = CL_POS; base = 0.89 + 0.0012
+        box('cl_mat', (0.27, 0.22, 0.0010), (mx + 0.035, my - 0.040, base + 0.0005), 'black_rubber', bevel=0.0003, rot=(0, 0, math.radians(-2)))
+        def cl_ring(tag, cx, cy, old):
+            tube(f'cl_{tag}_body', 0.056, 0.036, 0.0040, (cx, cy, base + 0.0010 + 0.0020), mat='steel_dull' if old else 'steel', verts=128, bevel=0.0006)
+            tube(f'cl_{tag}_lip', 0.038, 0.032, 0.0016, (cx, cy, base + 0.0010 + 0.0008), mat='steel_dull' if old else 'steel', verts=128, bevel=0.0003)
+            for k in range(6):   # 누름 발
+                a = k * 2 * PI / 6 + 0.2
+                box(f'cl_{tag}_tab{k}', (0.006, 0.004, 0.0012), (cx + 0.034 * math.cos(a), cy + 0.034 * math.sin(a), base + 0.0010 + 0.0006), 'steel_dull' if old else 'steel', bevel=0.0002, rot=(0, 0, a))
+            if old:   # 윗면과 안쪽 테에 두껍게 쌓인 막, 들뜬 조각
+                tube(f'cl_{tag}_dep', 0.054, 0.034, 0.0014, (cx, cy, base + 0.0010 + 0.0047), mat='cl_dep', verts=128, bevel=0.0004)
+                import random
+                rnd = random.Random(37)
+                for k in range(26):
+                    a = rnd.uniform(0, 2 * PI); rr = rnd.uniform(0.036, 0.052)
+                    box(f'cl_{tag}_fk{k}', (rnd.uniform(0.002, 0.005), rnd.uniform(0.0015, 0.004), 0.0004), (cx + rr * math.cos(a), cy + rr * math.sin(a), base + 0.0010 + 0.0056), 'cl_flake', bevel=0.0001, rot=(rnd.uniform(-0.3, 0.3), rnd.uniform(-0.3, 0.3), rnd.uniform(0, PI)))
+        cl_ring('old', mx - 0.010, my + 0.004, True)
+        import random
+        rnd = random.Random(73)
+        for k in range(14):   # 매트에 떨어진 조각
+            box(f'cl_fall{k}', (rnd.uniform(0.002, 0.005), rnd.uniform(0.0015, 0.004), 0.0004), (mx - 0.035 + rnd.uniform(-0.014, 0.014), my - 0.085 + rnd.uniform(-0.008, 0.008), base + 0.0012), 'cl_flake', bevel=0.0001, rot=(0, 0, rnd.uniform(0, PI)))
+        if cls == 'bad':
+            box('cl_ytag', (0.022, 0.014, 0.0012), (mx + 0.070, my + 0.030, base + 0.0012), 'yellow', bevel=0.0003, rot=(0, 0, math.radians(8)))
+        else:
+            cl_ring('new', mx + 0.090, my - 0.080, False)
     wfs = state.get('wf')   # 36편: None | 'bad' | 'new' — 원격 플라즈마 냉각수 줄 Y형 스트레이너에서 뺀 거름망과 마개를 검은 매트 위에 놓음
     if wfs:
         MATS.setdefault('wf_scale', mat_plain('wf_scale', (0.36, 0.22, 0.10), rough=0.85))
@@ -1285,7 +1322,7 @@ def build_tool(state):
         MATS.setdefault('wf_mesh_old', mat_plain('wf_mesh_old', (0.26, 0.20, 0.14), rough=0.7, metal=0.5))
         mx, my = WF_POS; base = 0.89 + 0.0012; R = (0, PI / 2, 0)
         box('wf_mat', (0.20, 0.16, 0.0010), (mx + 0.005, my - 0.030, base + 0.0005), 'black_rubber', bevel=0.0003, rot=(0, 0, math.radians(-4)))
-        def screen(tag, cx, yy, old):
+        def wf_scr(tag, cx, yy, old):
             r = 0.0105; L = 0.058; zc = base + 0.0010 + r
             tube(f'wf_{tag}_mesh', r, r - 0.0008, L, (cx, yy, zc), R, mat='wf_mesh_old' if old else 'wf_mesh', verts=64, bevel=0)
             for k in range(14):   # 거름망 세로 살
@@ -1299,7 +1336,7 @@ def build_tool(state):
                 for k in range(170):
                     a = rnd.uniform(-0.3, PI + 0.3); x = cx + rnd.uniform(-L / 2 + 0.004, L / 2 - 0.004)
                     sphere(f'wf_{tag}_sc{k}', rnd.uniform(0.0006, 0.0016), (x, yy + r * math.cos(a), zc + r * math.sin(a)), 'wf_scale' if k % 3 else 'wf_scale2')
-        screen('old', mx - 0.026, my + 0.006, True)
+        wf_scr('old', mx - 0.026, my + 0.006, True)
         # 스트레이너 마개(육각 머리)
         cx2 = mx + 0.040
         cyl('wf_cap_hex', 0.0110, 0.0090, (cx2, my + 0.008, base + 0.0055), mat='steel_dull' if wfs == 'bad' else 'steel', verts=6, bevel=0.0008)
@@ -1308,7 +1345,7 @@ def build_tool(state):
         if wfs == 'bad':
             box('wf_ytag', (0.022, 0.014, 0.0012), (mx + 0.012, my + 0.042, base + 0.0012), 'yellow', bevel=0.0003, rot=(0, 0, math.radians(8)))
         else:
-            screen('new', mx - 0.020, my - 0.060, False)
+            wf_scr('new', mx - 0.020, my - 0.060, False)
             tube('wf_gasket_new', 0.0105, 0.0080, 0.0015, (mx + 0.068, my - 0.080, base + 0.0008), mat='oring', verts=48, bevel=0.0002)
     tcs = state.get('tc')   # 35편: None | 'bad' | 'new' — ALD 히터에서 뺀 열전대(금속 피복 K형)와 미니 커넥터를 검은 매트 위에 놓음
     if tcs:
