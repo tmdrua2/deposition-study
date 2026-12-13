@@ -103,6 +103,8 @@ const PAGES = [
     keywords: "시뮬레이션 simulation ald 히터 heater 열전대 thermocouple tc k형 온도 흔들림 temperature 편차 deviation 균일도 uniformity 커넥터 connector 피복 sheath pid" },
   { section: "guide", title: "정비 시뮬레이션: 원격 플라즈마 냉각수 거름망이 막혀 세정이 멈출 때 (PECVD)", path: "guide/sim-pecvd-rpswater.html",
     keywords: "시뮬레이션 simulation pecvd rps 원격 플라즈마 remote plasma 냉각수 cooling water pcw 유량 flow 거름망 스트레이너 strainer 필터 filter 물때 scale 세정 clean 과열 overheat" },
+  { section: "guide", title: "정비 시뮬레이션: 클램프 링에 막이 쌓여 가장자리가 얇아질 때 (PVD)", path: "guide/sim-pvd-clamp.html",
+    keywords: "시뮬레이션 simulation pvd 스퍼터 sputter 클램프 링 clamp ring 가장자리 edge 두께 thickness 그늘 shadow 막 deposit 들뜸 flake 파티클 particle 시즈닝" },
   { section: "guide", title: "PM 체크리스트", path: "guide/pm.html",
     keywords: "pm preventive maintenance 예방정비 체크리스트 checklist loto 안전 정비" },
   { section: "guide", title: "서비스 리포트 작성기", path: "guide/report.html",
