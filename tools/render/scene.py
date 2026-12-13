@@ -357,6 +357,14 @@ def gp_point(name):
     return {'old': (mx - 0.030, my + 0.004, base + 0.026), 'ind': (mx - 0.008, my + 0.004 - 0.0151 * 0.755, base + 0.0150 + 0.0151 * 0.656), 'vcr': (mx + 0.052, my + 0.004, base + 0.016),
             'new': (mx - 0.020, my - 0.062, base + 0.026), 'gasket': (mx + 0.070, my - 0.070, base + 0.003)}[name]
 
+EP_POS = (0.40, -0.40)
+
+def ep_point(name):
+    # 34편 세정 끝점 검출 창(OES 뷰포트)에서 뺀 석영 창 장면의 표시 점
+    mx, my = EP_POS; base = 0.89 + 0.0012
+    return {'film': (mx - 0.034, my + 0.008, base + 0.0075), 'old': (mx - 0.020, my + 0.004, base + 0.0075), 'oring': (mx + 0.047, my - 0.040, base + 0.003),
+            'flange': (mx + 0.046, my + 0.010, base + 0.006), 'new': (mx - 0.010, my - 0.062, base + 0.0075)}[name]
+
 GV_PLATE = (0.41, -0.405, 0.89 + 0.0012 + 0.008)
 
 def gv_point(name):
@@ -1253,6 +1261,38 @@ def build_tool(state):
             box('mf_ytag', (0.040, 0.0012, 0.020), (mx + 0.005, my - 0.0156, base + 0.022 + 0.018), 'yellow', bevel=0.0003)
         else:
             gasket('mf_gk_new', mx - 0.016, my - 0.058, False)
+    eps = state.get('ep')   # 34편: None | 'bad' | 'new' — 세정 끝점 검출용 뷰포트에서 뺀 석영 창과 누름 고리, 오링을 검은 매트 위에 놓음
+    if eps:
+        MATS.setdefault('glass', mat_plain('glass', (0.95, 0.97, 0.98), rough=0.02, trans=1.0, ior=1.47))
+        MATS.setdefault('ep_film', mat_plain('ep_film', (0.28, 0.17, 0.07), rough=0.55, trans=0.0, alpha=0.82))
+        MATS.setdefault('ep_film2', mat_plain('ep_film2', (0.80, 0.78, 0.72), rough=0.8, alpha=0.70))
+        MATS.setdefault('ep_oring_old', mat_plain('ep_oring_old', (0.030, 0.026, 0.024), rough=0.95))
+        mx, my = EP_POS; base = 0.89 + 0.0012
+        box('ep_mat', (0.20, 0.16, 0.0010), (mx + 0.005, my - 0.032, base + 0.0005), 'black_rubber', bevel=0.0003, rot=(0, 0, math.radians(-4)))
+        def window(tag, cx, cy, old):
+            r = 0.026; t = 0.006; zc = base + 0.0010 + t / 2
+            cyl(f'ep_{tag}_qz', r, t, (cx, cy, zc), mat='glass', verts=96, bevel=0.0010)
+            if old:   # 챔버 쪽 면에 앉은 막: 가운데는 갈색, 가장자리는 오링이 가려 맑음
+                cyl(f'ep_{tag}_film', r - 0.0035, 0.0004, (cx, cy, zc + t / 2 + 0.0002), mat='ep_film', verts=96, bevel=0)
+                tube(f'ep_{tag}_film2', r - 0.0035, r - 0.0075, 0.0005, (cx, cy, zc + t / 2 + 0.0004), mat='ep_film2', verts=96, bevel=0)
+                import random
+                rnd = random.Random(34)
+                for k in range(70):   # 군데군데 하얀 플루오린화물 얼룩
+                    a = rnd.uniform(0, 2 * PI); d = rnd.uniform(0.0, r - 0.006)
+                    cyl(f'ep_{tag}_sp{k}', rnd.uniform(0.0006, 0.0018), 0.0003, (cx + d * math.cos(a), cy + d * math.sin(a), zc + t / 2 + 0.0006), mat='ep_film2', verts=16, bevel=0)
+        window('old', mx - 0.020, my + 0.004, True)
+        # 누름 고리(창 플랜지)와 오링
+        fx, fy = mx + 0.046, my + 0.010
+        tube('ep_flange', 0.024, 0.016, 0.0045, (fx, fy, base + 0.0033), mat='steel', verts=96, bevel=0.0006)
+        for k in range(6):
+            a = k * PI / 3
+            cyl(f'ep_fh{k}', 0.0018, 0.0050, (fx + 0.020 * math.cos(a), fy + 0.020 * math.sin(a), base + 0.0034), mat='vc_slot' if 'vc_slot' in MATS else 'black_rubber', verts=16, bevel=0)
+        torus('ep_oring', 0.0200, 0.0016, (mx + 0.066, my - 0.040, base + 0.0016), mat='ep_oring_old' if eps == 'bad' else 'oring')
+        if eps == 'bad':
+            box('ep_ytag', (0.022, 0.014, 0.0012), (mx + 0.012, my + 0.042, base + 0.0012), 'yellow', bevel=0.0003, rot=(0, 0, math.radians(8)))
+        else:
+            window('new', mx - 0.010, my - 0.062, False)
+            torus('ep_oring_new', 0.0200, 0.0016, (mx + 0.068, my - 0.086, base + 0.0016), mat='oring')
     gps = state.get('gp')   # 33편: None | 'bad' | 'new' — 퍼지 N2 줄에서 뺀 정제기 카트리지를 검은 매트 위에 놓음
     if gps:
         MATS.setdefault('gp_lbl', mat_plain('gp_lbl', (0.90, 0.90, 0.88), rough=0.7))

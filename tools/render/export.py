@@ -24,6 +24,7 @@ SCEN={
     'pecvd-pressure': ['pe_overview','tv_disp','tv_dirty','tv_clean','tv_disp_ok','pe_hero'],
     'pecvd-heater': ['pe_overview','ht_disp','ht_bad','ht_fixed','ht_disp_ok','pe_hero'],
     'pecvd-rfconn': ['pe_overview','rc_disp','rc_bad','rc_ok','rc_disp_ok','pe_hero'],
+    'pecvd-epd': ['pe_overview','ep_disp','ep_bad','ep_new','ep_disp_ok','pe_hero'],
     'ald-purifier': ['ald_overview','gp_disp','gp_bad','gp_new','gp_disp_ok'],
     'pecvd-tunecap': ['pe_overview','vc_disp','vc_bad','vc_new','vc_disp_ok','pe_hero'],
     'degas': ['overview','dg_disp','dg_bad','dg_new','dg_disp_ok','hero'],
@@ -43,10 +44,10 @@ SCEN={
   'ald-gpc': ['ald_overview','ald_valves','ald_disp','ald_canister','ald_valve_off','ald_valves_ok','ald_disp_ok'],
 }
 # 데이터 파일 이름이 sim-pvd-<편>-data.js 꼴이 아닌 편 (PECVD 편부터)
-FILE={'pecvd-rate': 'sim-pecvd-rate-data.js', 'ald-gpc': 'sim-ald-gpc-data.js', 'pecvd-particle': 'sim-pecvd-particle-data.js', 'ald-purge': 'sim-ald-purge-data.js', 'ald-canister': 'sim-ald-canister-data.js', 'pecvd-pressure': 'sim-pecvd-pressure-data.js', 'pecvd-heater': 'sim-pecvd-heater-data.js', 'ald-lineheater': 'sim-ald-lineheater-data.js', 'pecvd-rfconn': 'sim-pecvd-rfconn-data.js', 'ald-trap': 'sim-ald-trap-data.js', 'pecvd-liftpin': 'sim-pecvd-liftpin-data.js', 'pecvd-mfc': 'sim-pecvd-mfc-data.js', 'ald-cmzero': 'sim-ald-cmzero-data.js', 'pecvd-gndstrap': 'sim-pecvd-gndstrap-data.js', 'ald-ozone': 'sim-ald-ozone-data.js', 'pecvd-tunecap': 'sim-pecvd-tunecap-data.js', 'ald-purifier': 'sim-ald-purifier-data.js'}
+FILE={'pecvd-rate': 'sim-pecvd-rate-data.js', 'ald-gpc': 'sim-ald-gpc-data.js', 'pecvd-particle': 'sim-pecvd-particle-data.js', 'ald-purge': 'sim-ald-purge-data.js', 'ald-canister': 'sim-ald-canister-data.js', 'pecvd-pressure': 'sim-pecvd-pressure-data.js', 'pecvd-heater': 'sim-pecvd-heater-data.js', 'ald-lineheater': 'sim-ald-lineheater-data.js', 'pecvd-rfconn': 'sim-pecvd-rfconn-data.js', 'ald-trap': 'sim-ald-trap-data.js', 'pecvd-liftpin': 'sim-pecvd-liftpin-data.js', 'pecvd-mfc': 'sim-pecvd-mfc-data.js', 'ald-cmzero': 'sim-ald-cmzero-data.js', 'pecvd-gndstrap': 'sim-pecvd-gndstrap-data.js', 'ald-ozone': 'sim-ald-ozone-data.js', 'pecvd-tunecap': 'sim-pecvd-tunecap-data.js', 'ald-purifier': 'sim-ald-purifier-data.js', 'pecvd-epd': 'sim-pecvd-epd-data.js'}
 # 그림 폴더(7편 pp_ 장면도 pecvd 폴더): 재생기가 시나리오 id 앞부분(pvd, pecvd, ald)으로 폴더를 고르므로 pe_ 장면은 img/sim/pecvd, ald_ 장면은 img/sim/ald 로
 def dir_of(n):
-    d=f'{REPO}/img/sim/pecvd' if n.startswith(('pe_', 'pp_', 'tv_', 'ht_', 'rc_', 'lp_', 'mf_', 'gs_', 'vc_')) else f'{REPO}/img/sim/ald' if n.startswith(('ald_', 'ap_', 'can_', 'lh_', 'tp_', 'zm_', 'oz_', 'gp_')) else dst
+    d=f'{REPO}/img/sim/pecvd' if n.startswith(('pe_', 'pp_', 'tv_', 'ht_', 'rc_', 'lp_', 'mf_', 'gs_', 'vc_', 'ep_')) else f'{REPO}/img/sim/ald' if n.startswith(('ald_', 'ap_', 'can_', 'lh_', 'tp_', 'zm_', 'oz_', 'gp_')) else dst
     os.makedirs(d, exist_ok=True); return d
 names=sorted({n for v in SCEN.values() for n in v if os.path.exists(f'{OUT}/{n}.png')})
 pts={}
@@ -59,6 +60,7 @@ for n in names:
     pts[n]={k:[v[0],v[1]] for k,v in j.items() if v[2]>0 and 0.03<v[0]<0.97 and 0.03<v[1]<0.97}
 # 리드에 붙은 부품(타깃·노듈)과 실드 조각은 계산 위치가 어긋나 그림에서 직접 잰 값으로 덮어씀 (0~1, 왼쪽 위 기준)
 FIX={
+  'ep_bad': {'ep_oring': [0.845, 0.60]},
   'arc_target': {'target_face': [0.61, 0.64], 'nodule': [0.67, 0.31]},
   'arc_shield': {'shield_flake': [0.34, 0.38]},
   'unif_target': {'erosion_ring': [0.50, 0.70], 'erosion_deep': [0.67, 0.37]},
