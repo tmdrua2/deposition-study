@@ -369,7 +369,7 @@
   if (epBox) {
     const links = epBox.querySelectorAll(".sim-episodes a"), on = epBox.querySelector('.sim-episodes a[aria-current="page"] b');
     const sum = epBox.querySelector("summary");
-    if (sum) sum.innerHTML = `${on ? `<b>${on.textContent}</b> · ` : ""}전체 ${links.length}편 보기`;
+    if (sum) sum.innerHTML = `${on ? `<b>${on.textContent}</b> 보는 중, ` : ""}전체 ${links.length}편 목록`;
   }
 
   window.SimPlayer = { mount };
