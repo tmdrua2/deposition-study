@@ -111,6 +111,8 @@ const PAGES = [
     keywords: "시뮬레이션 simulation ald 원료 밸브 valve 다이어프램 diaphragm 리크바이 leak-by 새는 누설 TMA Al2O3 사이클당 성장 gpc 두께 파티클 가루 VCR 개스킷" },
   { section: "guide", title: "정비 시뮬레이션: RF 발생기 냉각 팬과 필터가 막혀 출력이 줄 때 (PECVD)", path: "guide/sim-pecvd-rfgen.html",
     keywords: "시뮬레이션 simulation pecvd rf 발생기 generator 전원 출력 제한 폴드백 foldback 과열 overtemp 냉각 팬 fan 필터 filter 먼지 공랭 반사 전력 13.56" },
+  { section: "guide", title: "정비 시뮬레이션: 드라이 펌프 퍼지 질소 유량계가 막혀 펌프가 뜨거워질 때 (PECVD)", path: "guide/sim-pecvd-purgen2.html",
+    keywords: "시뮬레이션 simulation 드라이 펌프 dry pump 퍼지 purge 질소 N2 유량계 flowmeter 로터미터 rotameter 뜨개 float 펌프 온도 과열 가루 powder 실레인 배기 exhaust""" },
   { section: "guide", title: "정비 시뮬레이션: 반송 로봇 블레이드 패드가 닳아 웨이퍼가 밀릴 때 (반송)", path: "guide/sim-pvd-blade.html",
     keywords: "시뮬레이션 simulation 반송 transfer 로봇 robot 블레이드 blade 엔드 이펙터 end effector 패드 pad 마찰 미끄러짐 slip 웨이퍼 어긋남 offset 중심 센터링 긁힘 스크래치 티칭" },
   { section: "guide", title: "정비 시뮬레이션: 로드락 매핑 센서가 흐려져 웨이퍼를 못 셀 때 (반송)", path: "guide/sim-pvd-mapsensor.html",
