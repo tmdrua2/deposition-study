@@ -109,6 +109,8 @@ const PAGES = [
     keywords: "시뮬레이션 simulation 셔터 shutter 디스크 disk 셔터 디스크 예비 방전 버닝 burn-in 페이스팅 pasting 제자리 home 시간 초과 timeout 토크 torque 보관 자리 garage 막 쌓임 반입" },
   { section: "guide", title: "정비 시뮬레이션: 원료 밸브가 새어 막이 두꺼워질 때 (ALD)", path: "guide/sim-ald-valve.html",
     keywords: "시뮬레이션 simulation ald 원료 밸브 valve 다이어프램 diaphragm 리크바이 leak-by 새는 누설 TMA Al2O3 사이클당 성장 gpc 두께 파티클 가루 VCR 개스킷" },
+  { section: "guide", title: "정비 시뮬레이션: 샤워헤드 구멍이 막혀 가운데가 얇아질 때 (ALD)", path: "guide/sim-ald-showerhead.html",
+    keywords: "시뮬레이션 simulation ald 샤워헤드 showerhead 면판 faceplate 구멍 막힘 clog 가운데 center 얇음 두께 균일도 uniformity 두께 지도 thickness map 시즈닝 seasoning 핀 게이지 pin gauge Al2O3" },
   { section: "guide", title: "정비 시뮬레이션: RF 발생기 냉각 팬과 필터가 막혀 출력이 줄 때 (PECVD)", path: "guide/sim-pecvd-rfgen.html",
     keywords: "시뮬레이션 simulation pecvd rf 발생기 generator 전원 출력 제한 폴드백 foldback 과열 overtemp 냉각 팬 fan 필터 filter 먼지 공랭 반사 전력 13.56" },
   { section: "guide", title: "정비 시뮬레이션: 드라이 펌프 퍼지 질소 유량계가 막혀 펌프가 뜨거워질 때 (PECVD)", path: "guide/sim-pecvd-purgen2.html",
