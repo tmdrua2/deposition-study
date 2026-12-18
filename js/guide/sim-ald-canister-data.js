@@ -17,10 +17,10 @@ window.SIM_SCENARIO = {
   hud: [["level", "원료 잔량"], ["temp", "용기 온도"], ["line", "공급 배관"], ["leak", "누설 시험"]],
 
   frames: {
-    low:    { src: "can_low",    alt: "ALD 원료 캐비닛 안 흰 전구체 용기. 위쪽 화면에 TEMAHf SOURCE LOW, 75.0 C, LEVEL 8%가 주황색으로 표시된다." },
-    capped: { src: "can_capped", alt: "용기 위 밸브 세 개 가까이. 장비 쪽 배관 두 개가 들어 올려져 끝에 파란 마개가 씌워져 있고, 노란 잠금 꼬리표가 달려 있다. 용기 쪽 이음에도 마개가 있다." },
-    newCan: { src: "can_new",    alt: "새 전구체 용기가 놓이고 배관 두 개가 다시 용기 밸브에 이어진 모습. 용기 옆에 새 라벨과 파란 로트 표가 붙어 있다." },
-    ok:     { src: "can_ok",     alt: "원료 캐비닛 전경. 위쪽 화면에 75.0 C, LEVEL 98%가 초록색으로 표시된다." }
+    low:    { clip: true, src: "can_low",    alt: "ALD 원료 캐비닛 안 흰 전구체 용기. 위쪽 화면에 TEMAHf SOURCE LOW, 75.0 C, LEVEL 8%가 주황색으로 표시된다." },
+    capped: { clip: true, src: "can_capped", alt: "용기 위 밸브 세 개 가까이. 장비 쪽 배관 두 개가 들어 올려져 끝에 파란 마개가 씌워져 있고, 노란 잠금 꼬리표가 달려 있다. 용기 쪽 이음에도 마개가 있다." },
+    newCan: { clip: true, src: "can_new",    alt: "새 전구체 용기가 놓이고 배관 두 개가 다시 용기 밸브에 이어진 모습. 용기 옆에 새 라벨과 파란 로트 표가 붙어 있다." },
+    ok:     { clip: true, src: "can_ok",     alt: "원료 캐비닛 전경. 위쪽 화면에 75.0 C, LEVEL 98%가 초록색으로 표시된다." }
   },
 
   steps: [
