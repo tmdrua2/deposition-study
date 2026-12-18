@@ -17,13 +17,13 @@ window.SIM_SCENARIO = {
   hud: [["pa", "파티클 (장당)"], ["rps", "세정 장치 출력"], ["ign", "점화 재시도"], ["wall", "실드 상태"]],
 
   frames: {
-    overview:  { src: "pe_overview",   alt: "클린룸 안 PECVD 챔버 전경. 챔버 위에 회색 RF 정합기 상자가 있고, 오른쪽에 스로틀 밸브와 흰 보온재를 감은 배기관이 바닥으로 내려간다." },
-    hero:      { src: "pe_hero",       alt: "공정 중인 PECVD 챔버. 둥근 뷰포트 창 안으로 분홍빛 플라즈마가 보인다." },
-    rps:       { src: "pp_rps",        alt: "장비 옆 랙의 원격 플라즈마 세정 장치 화면. 설정 6.0 kW 위에 출력 4.1 kW가 주황색으로 표시되고, 아래에 점화 재시도 3회가 주황색으로 보인다." },
-    wallDirty: { src: "pp_wall_dirty", alt: "리드를 연 PECVD 챔버 안쪽. 둥근 실드 벽 곳곳에 흰 막 조각이 들떠 붙어 있고, 아래 히터 가장자리에 흰 가루가 고리 모양으로 떨어져 있다." },
-    shDirty:   { src: "pe_sh_dirty",   alt: "들어 올린 리드 아랫면의 샤워헤드. 가스 구멍 사이로 흰 분말 얼룩이 퍼져 있고, 가장자리 쪽에 분말이 두껍게 쌓였다." },
-    wallClean: { src: "pp_wall_clean", alt: "습식 세정을 마친 챔버 안쪽. 실드 벽이 고르게 매끈하고, 히터 가장자리에도 가루가 남아 있지 않다." },
-    rpsOk:     { src: "pp_rps_ok",     alt: "수리 뒤 원격 플라즈마 세정 장치 화면. 출력 6.0 kW와 점화 재시도 0회가 초록색으로 표시된다." },
+    overview:  { clip: true, src: "pe_overview",   alt: "클린룸 안 PECVD 챔버 전경. 챔버 위에 회색 RF 정합기 상자가 있고, 오른쪽에 스로틀 밸브와 흰 보온재를 감은 배기관이 바닥으로 내려간다." },
+    hero:      { clip: true, src: "pe_hero",       alt: "공정 중인 PECVD 챔버. 둥근 뷰포트 창 안으로 분홍빛 플라즈마가 보인다." },
+    rps:       { clip: true, src: "pp_rps",        alt: "장비 옆 랙의 원격 플라즈마 세정 장치 화면. 설정 6.0 kW 위에 출력 4.1 kW가 주황색으로 표시되고, 아래에 점화 재시도 3회가 주황색으로 보인다." },
+    wallDirty: { clip: true, src: "pp_wall_dirty", alt: "리드를 연 PECVD 챔버 안쪽. 둥근 실드 벽 곳곳에 흰 막 조각이 들떠 붙어 있고, 아래 히터 가장자리에 흰 가루가 고리 모양으로 떨어져 있다." },
+    shDirty:   { clip: true, src: "pe_sh_dirty",   alt: "들어 올린 리드 아랫면의 샤워헤드. 가스 구멍 사이로 흰 분말 얼룩이 퍼져 있고, 가장자리 쪽에 분말이 두껍게 쌓였다." },
+    wallClean: { clip: true, src: "pp_wall_clean", alt: "습식 세정을 마친 챔버 안쪽. 실드 벽이 고르게 매끈하고, 히터 가장자리에도 가루가 남아 있지 않다." },
+    rpsOk:     { clip: true, src: "pp_rps_ok",     alt: "수리 뒤 원격 플라즈마 세정 장치 화면. 출력 6.0 kW와 점화 재시도 0회가 초록색으로 표시된다." },
   },
 
   steps: [
