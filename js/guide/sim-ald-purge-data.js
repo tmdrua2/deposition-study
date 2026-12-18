@@ -18,11 +18,11 @@ window.SIM_SCENARIO = {
   hud: [["gpc", "사이클당 성장"], ["unif", "두께 균일도"], ["purge", "퍼지 N₂ 유량"], ["pa", "파티클"]],
 
   frames: {
-    overview: { src: "ald_overview",  alt: "클린룸 안 ALD 챔버 전경. 챔버 뚜껑 위에 흰 공압 밸브 네 개가 나란히 선 밸브 블록이 있고, 베이지색 히터 자켓을 감은 배관이 위로 올라간다." },
-    mfc:      { src: "ap_mfc",        alt: "장비 옆 ALD 제어기 화면. 퍼지 N₂ 유량계 3번의 실제 유량 186 sccm과 사이클당 성장 1.18 Å이 주황색으로 표시되고, 설정값은 500 sccm으로 적혀 있다." },
-    valves:   { src: "ald_valves_ok", alt: "챔버 뚜껑 위 ALD 밸브 블록 가까이. 흰 공압 밸브 네 개의 표시등이 모두 초록색이다." },
-    mfcOk:    { src: "ap_mfc_ok",     alt: "수리 뒤 ALD 제어기 화면. 퍼지 N₂ 유량 499 sccm과 사이클당 성장 1.02 Å이 초록색으로 표시된다." },
-    dispOk:   { src: "ald_disp_ok",   alt: "ALD 제어기의 밸브 화면. V2 밸브 응답 12 ms와 사이클당 성장 1.02 Å이 초록색으로 표시된다." },
+    overview: { clip: true, src: "ald_overview",  alt: "클린룸 안 ALD 챔버 전경. 챔버 뚜껑 위에 흰 공압 밸브 네 개가 나란히 선 밸브 블록이 있고, 베이지색 히터 자켓을 감은 배관이 위로 올라간다." },
+    mfc:      { clip: true, src: "ap_mfc",        alt: "장비 옆 ALD 제어기 화면. 퍼지 N₂ 유량계 3번의 실제 유량 186 sccm과 사이클당 성장 1.18 Å이 주황색으로 표시되고, 설정값은 500 sccm으로 적혀 있다." },
+    valves:   { clip: true, src: "ald_valves_ok", alt: "챔버 뚜껑 위 ALD 밸브 블록 가까이. 흰 공압 밸브 네 개의 표시등이 모두 초록색이다." },
+    mfcOk:    { clip: true, src: "ap_mfc_ok",     alt: "수리 뒤 ALD 제어기 화면. 퍼지 N₂ 유량 499 sccm과 사이클당 성장 1.02 Å이 초록색으로 표시된다." },
+    dispOk:   { clip: true, src: "ald_disp_ok",   alt: "ALD 제어기의 밸브 화면. V2 밸브 응답 12 ms와 사이클당 성장 1.02 Å이 초록색으로 표시된다." },
   },
 
   steps: [

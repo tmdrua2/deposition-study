@@ -18,11 +18,11 @@ window.SIM_SCENARIO = {
   hud: [["pump", "펌프 다운"], ["ror", "압력 상승률"], ["gauge", "LL 압력"], ["seal", "뚜껑 실링"]],
 
   frames: {
-    closed:  { src: "ll_closed",    alt: "반송 모듈 앞에 붙은 스테인리스 로드락. 위 뚜껑 가운데 둥근 창과 손잡이가 있고, 오른쪽 옆 진공 게이지 표시창에 9.8E-2 Torr가 주황색으로 떠 있다." },
-    disp:    { src: "ll_disp",      alt: "장비 옆 반송 모듈 제어기 화면. LL1 펌프 다운 95초와 압력 상승률 2.1 mTorr/min이 주황색으로 표시되고, 기준은 45초 이하로 적혀 있다." },
-    lid:     { src: "ll_lid",       alt: "뚜껑을 뒤로 젖혀 연 로드락 안. 윗면 둘레를 따라 검은 오링이 있고, 앞쪽 오링 위로 가는 흰 섬유 한 가닥이 걸쳐 있다. 바닥 받침 위에 웨이퍼 한 장이 보인다." },
-    lidClean:{ src: "ll_lid_clean", alt: "세정과 오링 교체를 마친 로드락 윗면. 검은 오링이 둘레 전체에서 깨끗하고 걸친 것이 없다." },
-    dispOk:  { src: "ll_disp_ok",   alt: "수리 뒤 반송 모듈 제어기 화면. LL1 펌프 다운 44초와 압력 상승률 0.3 mTorr/min이 초록색으로 표시된다." },
+    closed:  { clip: true, src: "ll_closed",    alt: "반송 모듈 앞에 붙은 스테인리스 로드락. 위 뚜껑 가운데 둥근 창과 손잡이가 있고, 오른쪽 옆 진공 게이지 표시창에 9.8E-2 Torr가 주황색으로 떠 있다." },
+    disp:    { clip: true, src: "ll_disp",      alt: "장비 옆 반송 모듈 제어기 화면. LL1 펌프 다운 95초와 압력 상승률 2.1 mTorr/min이 주황색으로 표시되고, 기준은 45초 이하로 적혀 있다." },
+    lid:     { clip: true, src: "ll_lid",       alt: "뚜껑을 뒤로 젖혀 연 로드락 안. 윗면 둘레를 따라 검은 오링이 있고, 앞쪽 오링 위로 가는 흰 섬유 한 가닥이 걸쳐 있다. 바닥 받침 위에 웨이퍼 한 장이 보인다." },
+    lidClean:{ clip: true, src: "ll_lid_clean", alt: "세정과 오링 교체를 마친 로드락 윗면. 검은 오링이 둘레 전체에서 깨끗하고 걸친 것이 없다." },
+    dispOk:  { clip: true, src: "ll_disp_ok",   alt: "수리 뒤 반송 모듈 제어기 화면. LL1 펌프 다운 44초와 압력 상승률 0.3 mTorr/min이 초록색으로 표시된다." },
   },
 
   steps: [
