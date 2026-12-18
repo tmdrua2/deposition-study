@@ -11,6 +11,7 @@
   if (!root) return;
   const ROOT_ = document.body.dataset.root || "";
   let ctl = null;   // 지금 띄운 시나리오의 조작 함수 (표지에서 문제를 바꾸면 새로 만듦)
+  let onStep = null; // 13차: 단계가 바뀔 때 자동 재생이 알림을 받음
 
   // 시나리오 하나를 재생기에 올림. 표지(index.html)에서는 문제를 고를 때마다 다시 부름
   function mount(S0, startStep) {
@@ -167,6 +168,20 @@
     }).join("");
   }
 
+  // ---------- 13차: 카메라 푸시 인. 이 단계의 첫 표시 점 쪽으로 천천히 다가감 (점이 없으면 가운데) ----------
+  function aim(el, st, key) {
+    const pts = (S.points || {})[S.frames[key].src] || {};
+    const sp = (st.spots || []).find((s) => (!s.frame || s.frame === key) && pts[s.at]);
+    const p = sp ? pts[sp.at] : [0.55, 0.5];
+    // 가장자리 점은 화면 밖으로 밀려나지 않게 안쪽으로 당김
+    const cl = (v) => Math.min(0.8, Math.max(0.2, v));
+    el.style.setProperty("--fx", (cl(p[0]) * 100).toFixed(1) + "%");
+    el.style.setProperty("--fy", (cl(p[1]) * 100).toFixed(1) + "%");
+    el.style.setProperty("--push", sp ? "1.16" : "1.06");
+    // 표시 점은 사진과 같은 기준점·배율로 함께 움직여 부품 위에 붙어 있게 함
+    ["--fx", "--fy", "--push"].forEach((v) => spotsEl.style.setProperty(v, el.style.getPropertyValue(v)));
+  }
+
   // ---------- 장면 바꾸기 ----------
   let cur = -1, curFrame = null;
   function showFrame(key, st) {
@@ -174,7 +189,17 @@
     layers.setAttribute("aria-label", S.frames[key].alt);
     Object.entries(layer).forEach(([k, el]) => {
       const on = k === key;
-      if (on && !el.classList.contains("is-on")) { el.classList.remove("is-drift"); void el.offsetWidth; if (!calm) el.classList.add("is-drift"); }
+      if (on && (!el.classList.contains("is-on") || st !== el._st)) {
+        // 새 장면이면 초점 맞추기 + 다가가기, 같은 장면의 다음 단계면 새 부위로 다시 다가가기(컷 전환)
+        const fresh = !el.classList.contains("is-on");
+        el.classList.remove("is-drift", "is-enter"); spotsEl.classList.remove("is-drift");
+        aim(el, st, key); void el.offsetWidth;
+        if (!calm) {
+          el.classList.add("is-drift"); spotsEl.classList.add("is-drift");
+          if (fresh) { el.classList.add("is-enter"); clearTimeout(el._enter); el._enter = setTimeout(() => el.classList.remove("is-enter"), 1100); }
+        }
+      }
+      if (on) el._st = st;
       el.classList.toggle("is-on", on);
       if (on) el.querySelector("img").loading = "eager";
     });
@@ -200,7 +225,7 @@
       const g = hudEl.querySelector(`[data-k="${k}"]`), [v, state] = st.hud[k];
       g.dataset.state = state;
       const vEl = g.querySelector(".sim-gauge-v");
-      if (vEl.textContent !== v) { vEl.textContent = v; if (!calm) { g.classList.remove("is-changed"); void g.offsetWidth; g.classList.add("is-changed"); } }
+      if (vEl.dataset.base !== v) { vEl.dataset.base = v; vEl.textContent = v; if (!calm) { g.classList.remove("is-changed"); void g.offsetWidth; g.classList.add("is-changed"); } }
     });
 
     // 설명
@@ -236,6 +261,7 @@
     btnNext.disabled = i === S.steps.length - 1;
     btnNext.textContent = i === S.steps.length - 2 ? "마지막 단계로" : "다음 단계";
     $(".sim-progress i").style.width = ((i + 1) / S.steps.length * 100).toFixed(1) + "%";
+    if (onStep) onStep(i, st);
     try { history.replaceState(null, "", location.search + "#step-" + (i + 1)); } catch (e) { /* 일부 보기 화면(file://·미리보기 틀)은 주소 바꾸기를 막음 */ }
   }
 
@@ -370,6 +396,97 @@
     const links = epBox.querySelectorAll(".sim-episodes a"), on = epBox.querySelector('.sim-episodes a[aria-current="page"] b');
     const sum = epBox.querySelector("summary");
     if (sum) sum.innerHTML = `${on ? `<b>${on.textContent}</b> 보는 중, ` : ""}전체 ${links.length}편 목록`;
+  }
+
+  // =============================================================
+  // 13차 (2026-12-13): 영상처럼 살아 있는 재생기
+  //   ① ●LIVE + 경과 시간: 장비 화면을 실시간으로 보는 느낌
+  //   ② 알람·주의 계기 값이 실제 센서처럼 조금씩 흔들림 (데이터 값 기준 ±1~2 %)
+  //   ③ 자동 재생: 단계를 영상처럼 차례로 넘김. 글 길이에 맞춰 머무는 시간을 잡고(5~14초) 진행 막대로 보여 줌
+  //   움직임 줄이기·정지 화면 설정이면 ①② 멈춤, ③은 누를 때만 (막대 없이)
+  // =============================================================
+  const calmNow = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches || !!(window.MotionPref && window.MotionPref.reason());
+  const modeP = root.querySelector(".sim-mode");
+  let live = null;
+  if (modeP && !modeP.querySelector(".sim-live")) {
+    live = document.createElement("span"); live.className = "sim-live"; live.setAttribute("aria-hidden", "true");
+    live.innerHTML = "<i></i>LIVE <span>00:00</span>";
+    modeP.insertBefore(live, modeP.firstChild);
+  }
+  const t0 = Date.now();
+  const mmss = (sec) => String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
+  // 숫자 하나가 든 값(예: 3.2E-6 Torr, 412 W, 18.4 %)만 흔듦. 마지막 자리 단위로 움직여 자릿수가 바뀌지 않게
+  function wobble(base) {
+    const m = /^([^0-9+-]*)([+-]?\d+(?:\.(\d+))?)(.*)$/.exec(base);
+    if (!m || /[0-9]/.test(m[4].replace(/E[-+]?\d+/i, "").replace(/[⁰-⁹⁻]/g, ""))) return base;
+    const n = parseFloat(m[2]), dec = (m[3] || "").length, unit = Math.pow(10, -dec);
+    if (unit > Math.abs(n) * 0.08) return base; // 자릿수가 적은 값(±4 % 등)은 한 칸만 움직여도 크게 튀므로 그대로 둠
+    const span = Math.max(unit, Math.abs(n) * 0.015);
+    let v = n + (Math.random() * 2 - 1) * span;
+    v = Math.round(v / unit) * unit;
+    if (n > 0 && v <= 0) v = n;
+    return m[1] + v.toFixed(dec) + m[4];
+  }
+  if (!calmNow()) {
+    setInterval(() => {
+      if (document.hidden) return;
+      if (live) live.lastChild.textContent = mmss(Math.floor((Date.now() - t0) / 1000));
+      root.querySelectorAll('.sim-gauge[data-state="alarm"] .sim-gauge-v, .sim-gauge[data-state="warn"] .sim-gauge-v').forEach((vEl) => {
+        if (vEl.dataset.base) vEl.textContent = wobble(vEl.dataset.base);
+      });
+    }, 800);
+  } else if (live) live.lastChild.textContent = "";
+
+  // ③ 자동 재생
+  const nav = root.querySelector(".sim-nav");
+  const PLAY = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4.2v11.6a.8.8 0 0 0 1.2.7l9.2-5.8a.8.8 0 0 0 0-1.4L7.2 3.5a.8.8 0 0 0-1.2.7z" fill="currentColor"/></svg>';
+  const PAUSE = '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="4" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="11.4" y="4" width="3.6" height="12" rx="1" fill="currentColor"/></svg>';
+  let playBtn = null, reel = null, playing = false, timer = 0;
+  if (nav && !nav.querySelector(".sim-play")) {
+    playBtn = document.createElement("button");
+    playBtn.type = "button"; playBtn.className = "sim-btn sim-play"; playBtn.setAttribute("aria-pressed", "false");
+    nav.insertBefore(playBtn, nav.firstChild); nav.classList.add("has-play");
+    const stg = root.querySelector(".sim-stage");
+    if (stg) { reel = document.createElement("div"); reel.className = "sim-reel"; reel.setAttribute("aria-hidden", "true"); reel.innerHTML = "<i></i>"; stg.appendChild(reel); }
+  }
+  function paintPlay() {
+    if (!playBtn) return;
+    playBtn.innerHTML = playing ? PAUSE : PLAY;
+    playBtn.setAttribute("aria-pressed", String(playing));
+    playBtn.setAttribute("aria-label", playing ? "자동 재생 멈춤" : "자동 재생");
+    playBtn.title = playing ? "자동 재생 멈춤 (스페이스)" : "자동 재생 (스페이스)";
+  }
+  function dwell(st) {
+    const len = String(st.do || "").length + (st.judge || []).join("").length * 0.5;
+    return Math.round(Math.min(14000, Math.max(5000, 3500 + len * 45)));
+  }
+  function arm(i, st) {
+    clearTimeout(timer);
+    if (!playing || !ctl) return;
+    const last = i >= ctl.S.steps.length - 1;
+    const ms = dwell(st);
+    if (reel) { const bar = reel.firstChild; root.style.setProperty("--reel", ms + "ms"); bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = ""; }
+    timer = setTimeout(() => { if (last) stop(); else ctl.go(ctl.cur() + 1, false); }, ms);
+  }
+  function start() {
+    if (!ctl) return;
+    if (ctl.cur() >= ctl.S.steps.length - 1) ctl.go(0, false); // 끝에서 누르면 처음부터
+    playing = true; root.classList.add("is-playing"); paintPlay();
+    arm(ctl.cur(), ctl.S.steps[ctl.cur()]);
+  }
+  function stop() { playing = false; clearTimeout(timer); root.classList.remove("is-playing"); paintPlay(); }
+  onStep = (i, st) => { if (playing) arm(i, st); };
+  if (playBtn) {
+    paintPlay();
+    playBtn.addEventListener("click", () => (playing ? stop() : start()));
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== " " || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (/^(INPUT|TEXTAREA|SELECT|BUTTON|A|SUMMARY)$/.test(e.target.tagName || "")) return;
+      if (!root.contains(e.target) && e.target !== document.body) return;
+      const r = root.getBoundingClientRect(); if (r.bottom < 80 || r.top > window.innerHeight * 0.5) return; // 재생기가 화면에 있을 때만 (아니면 스페이스는 평소처럼 스크롤)
+      e.preventDefault(); playing ? stop() : start();
+    });
+    document.addEventListener("visibilitychange", () => { if (document.hidden && playing) stop(); });
   }
 
   window.SimPlayer = { mount };

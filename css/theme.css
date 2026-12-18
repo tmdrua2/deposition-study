@@ -1,0 +1,190 @@
+/* =============================================================
+   13차 (2026-12-13): 라이트 모드 + 살아 움직이는 재생기
+   ① html[data-theme="light"]일 때만 가이드 쪽(표지·시뮬레이션·안내)을 애플 라이트 결로
+      바탕 #F2F2F7, 카드 #FFFFFF, 글자 #1D1D1F, 보조 글자 #6E6E73 (흰 바탕 5.0:1)
+      강조색은 라이트 모드용으로 한 단계 짙게. 장면 사진은 그대로 (CG 장면은 어두운 무대)
+   ② 전환 버튼: 오른쪽 아래 떠 있는 유리 원
+   ③ 재생기 움직임: 카메라가 점검 부위로 다가가는 푸시 인, 장면 바뀔 때 초점 맞추기,
+      실시간 표시(●LIVE + 경과 시간), 알람 계기 값 흔들림, 자동 재생 진행 막대
+   ④ 컴퓨터 화면: 재생기 전체(장면 + 단계 카드 + 버튼)가 한 화면에
+   ============================================================= */
+
+/* ---------- ① 라이트 모드 색 ---------- */
+html[data-theme="light"] body.is-cover, html[data-theme="light"] body[data-surface="fab"], html[data-theme="light"] [data-surface="fab"] {
+  color-scheme: light;
+  --fab-white: #FFFFFF; --fab-mist: #F2F2F7; --fab-haze: #E5E5EA; --fab-steel: #C7C7CC;
+  --fab-steel-ink: #6E6E73; --fab-soon-ink: #6E6E73; --fab-ink: #1D1D1F;
+  --fab-steel-deep: #F2F2F7; --fab-on-steel: #1D1D1F; --fab-on-steel-muted: #6E6E73;
+  --fab-pass: #007AFF; --fab-pass-ink: #0066CC; --fab-pass-tint: rgba(0, 122, 255, 0.1);
+  --fab-fail: #FF3B30; --fab-fail-ink: #D70015;
+  --fab-grid-on-steel: rgba(0, 0, 0, 0.04); --fab-fill-on-steel: rgba(0, 0, 0, 0.04); --fab-fill-on-steel-hover: rgba(0, 0, 0, 0.07); --fab-line-on-steel: rgba(0, 0, 0, 0.1);
+  --fab-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --fab-shadow-2: 0 2px 6px rgba(0, 0, 0, 0.04), 0 10px 30px rgba(0, 0, 0, 0.07);
+  --fab-shadow-3: 0 4px 12px rgba(0, 0, 0, 0.06), 0 24px 60px rgba(0, 0, 0, 0.14);
+  --acc-what: #FF2D55; --acc-what-ink: #D30F45; --acc-what-tint: rgba(255, 45, 85, 0.1);
+  --acc-why: #AF52DE;  --acc-why-ink: #8944AB;  --acc-why-tint: rgba(175, 82, 222, 0.1);
+  --acc-fix: #34C759;  --acc-fix-ink: #248A3D;  --acc-fix-tint: rgba(52, 199, 89, 0.12);
+  --acc-step: #007AFF; --acc-step-ink: #0066CC; --acc-step-tint: rgba(0, 122, 255, 0.1);
+  --acc-hand: #FF9500; --acc-hand-ink: #C93400; --acc-hand-tint: rgba(255, 149, 0, 0.12);
+  --eq-pvd: #0FA0BE;   --eq-pvd-ink: #00708A;   --eq-pvd-tint: rgba(15, 160, 190, 0.12);
+  --eq-ald: #F5B700;   --eq-ald-ink: #8A6100;   --eq-ald-tint: rgba(245, 183, 0, 0.16);
+  --eq-pecvd: #5856D6; --eq-pecvd-ink: #4B48C9; --eq-pecvd-tint: rgba(88, 86, 214, 0.12);
+  --surface-page: #F2F2F7; --surface-raised: #FFFFFF; --surface-sunk: #F2F2F7;
+  --text-strong: #1D1D1F; --text-body: #1D1D1F; --text-muted: #6E6E73;
+  --border: rgba(0, 0, 0, 0.1); --border-strong: rgba(0, 0, 0, 0.2); --focus-ring: #0066CC;
+  --bg: #F2F2F7; --bg-soft: #FFFFFF; --line: rgba(0, 0, 0, 0.1); --line-strong: rgba(0, 0, 0, 0.2);
+  --ink: #1D1D1F; --text: #1D1D1F; --muted: #6E6E73; --faint: #6E6E73; --sky-deep: #0066CC; --selection: rgba(0, 122, 255, 0.2);
+}
+html[data-theme="light"] body.is-cover, html[data-theme="light"] body[data-surface="fab"] { background: #F2F2F7; color: #1D1D1F; }
+html[data-theme="light"] .hub, html[data-theme="light"] .hub-now {
+  --fab-steel-deep: #F2F2F7; --fab-on-steel: #1D1D1F; --fab-on-steel-muted: #6E6E73;
+  --fab-line-on-steel: rgba(0, 0, 0, 0.1); --fab-grid-on-steel: rgba(0, 0, 0, 0.05); --fab-fill-on-steel-hover: rgba(0, 0, 0, 0.06);
+}
+html[data-theme="light"] .hub {
+  background-color: #F2F2F7;
+  background-image:
+    radial-gradient(70% 520px at 15% -80px, rgba(255, 149, 0, 0.22), transparent 70%),
+    radial-gradient(70% 560px at 85% -60px, rgba(175, 82, 222, 0.2), transparent 72%),
+    linear-gradient(180deg, rgba(94, 92, 230, 0.08) 0, transparent 620px);
+}
+html[data-theme="light"] .hub-kick { background: rgba(0, 0, 0, 0.05); color: #1D1D1F; }
+html[data-theme="light"] .hub-title { color: #1D1D1F; -webkit-text-fill-color: #1D1D1F; }
+html[data-theme="light"] .hub-lede { color: #424245; }
+html[data-theme="light"] .hub-btn { background: rgba(0, 122, 255, 0.1); color: #0066CC; }
+html[data-theme="light"] .hub-btn:hover { background: rgba(0, 122, 255, 0.16); }
+html[data-theme="light"] .hub-btn.is-primary { background: #0071E3; color: #FFFFFF; box-shadow: 0 6px 20px rgba(0, 113, 227, 0.25); }
+html[data-theme="light"] .hub-btn.is-primary:hover { background: #0062CC; }
+html[data-theme="light"] .hub-btn:focus-visible, html[data-theme="light"] .hub-feature:focus-visible, html[data-theme="light"] .hub-seg a:focus-visible { outline-color: #0066CC; }
+html[data-theme="light"] .hub-stats div { background: #FFFFFF; }
+html[data-theme="light"] .hub-stats div:nth-child(1) dt { color: #C93400; }
+html[data-theme="light"] .hub-stats div:nth-child(2) dt { color: #00708A; }
+html[data-theme="light"] .hub-stats div:nth-child(3) dt { color: #8944AB; }
+html[data-theme="light"] .hub-stats dd { color: #1D1D1F; }
+html[data-theme="light"] .hub-stats dd small { color: #6E6E73; }
+html[data-theme="light"] .hub-feature { box-shadow: 0 24px 60px rgba(0, 0, 0, 0.16), 0 0 0 1px rgba(0, 0, 0, 0.06); }
+html[data-theme="light"] .hub-seg { background: rgba(255, 255, 255, 0.78); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08), inset 0 0 0 1px rgba(0, 0, 0, 0.06); }
+html[data-theme="light"] .hub-seg a { color: #1D1D1F; }
+html[data-theme="light"] .hub-seg a:hover { background: rgba(0, 0, 0, 0.05); }
+html[data-theme="light"] .hub-seg a span { color: #6E6E73; }
+html[data-theme="light"] [data-eq="pvd"] { --c: #0FA0BE; --c-ink: #00708A; --c-tint: rgba(15, 160, 190, 0.12); }
+html[data-theme="light"] [data-eq="ald"] { --c: #F5B700; --c-ink: #8A6100; --c-tint: rgba(245, 183, 0, 0.16); }
+html[data-theme="light"] [data-eq="pecvd"] { --c: #5856D6; --c-ink: #4B48C9; --c-tint: rgba(88, 86, 214, 0.12); }
+html[data-theme="light"] [data-eq="common"] { --c: #8E8E93; --c-ink: #48484A; --c-tint: rgba(142, 142, 147, 0.14); }
+html[data-theme="light"] .hub-eq-h { color: var(--c-ink, #1D1D1F); }
+html[data-theme="light"] .hub-eq-d { color: #6E6E73; }
+html[data-theme="light"] .hub-card { background: #FFFFFF; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), inset 0 0 0 1px rgba(0, 0, 0, 0.04); }
+html[data-theme="light"] .hub-card:hover { background: #FFFFFF; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1); }
+html[data-theme="light"] .hub-card b { color: #1D1D1F; }
+html[data-theme="light"] .hub-card span { color: #6E6E73; }
+html[data-theme="light"] .hub-card span i { color: #3A3A3C; }
+html[data-theme="light"] .hub-card:hover span i, html[data-theme="light"] .hub-card:focus-visible span i { color: #1D1D1F; }
+html[data-theme="light"] .hub-card.is-on { box-shadow: 0 0 0 2px var(--c); }
+html[data-theme="light"] .hub-now { background: #F2F2F7; border-top-color: rgba(0, 0, 0, 0.08); }
+html[data-theme="light"] .hub-now-t { color: #1D1D1F; }
+html[data-theme="light"] .hub-now-eq { color: #0066CC; }
+html[data-theme="light"] .hub-now-s { color: #424245; }
+/* 대표 장면 설명 띠는 사진 위에 얹히므로 라이트에서도 어두운 유리 그대로 */
+html[data-theme="light"] .is-cover .sim { background: #F2F2F7; }
+html[data-theme="light"] .sim-page .sim-hero {
+  background-color: #F2F2F7;
+  background-image: radial-gradient(80% 420px at 20% -60px, color-mix(in srgb, var(--eq, #007AFF) 22%, transparent), transparent 70%),
+                    radial-gradient(60% 380px at 90% -80px, rgba(175, 82, 222, 0.12), transparent 72%);
+}
+html[data-theme="light"] .sim-guide { background: #F2F2F7; }
+html[data-theme="light"] .sg-card { background: #FFFFFF; }
+html[data-theme="light"] .sg-card h3, html[data-theme="light"] .sim h1, html[data-theme="light"] .sim h2 { color: #1D1D1F; }
+html[data-theme="light"] .sim .sim-hands, html[data-theme="light"] .sg-card .sg-tag, html[data-theme="light"] .sg-step .sg-tag { background: rgba(255, 59, 48, 0.1); }
+html[data-theme="light"] .sim-ep .sim-episodes { background: rgba(255, 255, 255, 0.94); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.16), inset 0 0 0 1px rgba(0, 0, 0, 0.06); }
+html[data-theme="light"] .sim-chart, html[data-theme="light"] .sim-rail-hand { background: #F2F2F7; }
+html[data-theme="light"] .sim-stage { box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.06); }
+html[data-theme="light"] .sim-panel, html[data-theme="light"] .sg-card, html[data-theme="light"] .hub-stats div, html[data-theme="light"] .cover-sec.is-about { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05); }
+html.is-theming body, html.is-theming body * { transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease !important; }
+
+/* ---------- ② 전환 버튼 ---------- */
+.theme-toggle {
+  position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 90;
+  display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: rgba(44, 44, 46, 0.72); color: #FFD60A;
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+.theme-toggle svg { width: 22px; height: 22px; }
+.theme-toggle:hover { transform: scale(1.06); }
+.theme-toggle:active { transform: scale(0.96); }
+.theme-toggle:focus-visible { outline: 2px solid #409CFF; outline-offset: 3px; }
+html[data-theme="light"] .theme-toggle { background: rgba(255, 255, 255, 0.8); color: #3A3A3C; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), inset 0 0 0 1px rgba(0, 0, 0, 0.08); }
+html[data-theme="light"] .theme-toggle:focus-visible { outline-color: #0066CC; }
+/* 좁은 화면: 재생기 아래 버튼 줄(화면 아래에 붙음)을 가리지 않게 위로 */
+@media (max-width: 1100px) { .sim-page .theme-toggle, .is-cover .theme-toggle { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); width: 42px; height: 42px; } }
+@media print { .theme-toggle { display: none; } }
+
+/* ---------- ③ 재생기 움직임 ---------- */
+/* 카메라 푸시 인: 점검 부위(첫 표시 점) 쪽으로 천천히 다가감. 기준점은 sim-player.js가 --fx --fy로 줌 */
+.sim .sim-layer img { transform-origin: var(--fx, 55%) var(--fy, 50%); }
+.sim .sim-layer.is-drift img { animation: sim-push var(--sim-push, 11s) cubic-bezier(0.25, 0.1, 0.25, 1) forwards; }
+@keyframes sim-push { from { transform: scale(1.0); } to { transform: scale(var(--push, 1.14)); } }
+/* 표시 점 층도 같은 기준점·배율로 다가가고, 점 하나하나는 거꾸로 줄여 글자 크기는 그대로 (점의 기준은 동그라미 중심) */
+.sim .sim-spots { transform-origin: var(--fx, 55%) var(--fy, 50%); }
+.sim .sim-spots.is-drift { animation: sim-push var(--sim-push, 11s) cubic-bezier(0.25, 0.1, 0.25, 1) forwards; }
+.sim .sim-spots.is-drift .sim-spot { transform-origin: 9px 50%; animation: sim-unpush var(--sim-push, 11s) cubic-bezier(0.25, 0.1, 0.25, 1) forwards; }
+.sim .sim-spots.is-drift .sim-spot.is-left { transform-origin: calc(100% - 9px) 50%; }
+@keyframes sim-unpush { from { scale: 1; } to { scale: calc(1 / var(--push, 1.14)); } }
+/* 장면이 바뀔 때 초점이 맞춰지듯 */
+.sim .sim-layer.is-enter { animation: sim-focus 1s cubic-bezier(0.2, 0.7, 0.2, 1); }
+@keyframes sim-focus { from { filter: blur(10px) brightness(1.18) saturate(0.8); } 60% { filter: blur(1px) brightness(1.03); } to { filter: none; } }
+/* 화면 위를 아주 옅게 흐르는 주사선: 모니터로 보는 느낌 */
+.sim .sim-stage::before {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; opacity: 0.5;
+  background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px),
+              linear-gradient(180deg, transparent 0, rgba(255, 255, 255, 0.05) 50%, transparent 100%);
+  background-size: 100% 100%, 100% 30%; background-repeat: repeat, no-repeat;
+  animation: sim-scan 7s linear infinite;
+}
+@keyframes sim-scan { from { background-position: 0 0, 0 -40%; } to { background-position: 0 0, 0 140%; } }
+/* ●LIVE + 경과 시간 */
+.sim-live { display: inline-flex; align-items: center; gap: 6px; margin-right: 2px; color: #FFFFFF; font-weight: 700; font-size: 0.72rem; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.sim-live i { width: 7px; height: 7px; border-radius: 50%; background: #FF453A; box-shadow: 0 0 0 0 rgba(255, 69, 58, 0.6); animation: sim-rec 1.6s ease-in-out infinite; }
+.sim-live span { font-weight: 500; opacity: 0.85; }
+@keyframes sim-rec { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(255, 69, 58, 0.55); } 50% { opacity: 0.45; box-shadow: 0 0 0 5px rgba(255, 69, 58, 0); } }
+.sim .sim-mode::before { display: none; }
+/* 알람 계기 값이 살아 있는 듯 흔들림 (sim-player.js가 숫자를 조금씩 바꿈) */
+.sim-gauge[data-state="alarm"] .sim-gauge-v { animation: sim-alarm 1.2s ease-in-out infinite; }
+@keyframes sim-alarm { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }
+/* 자동 재생: 장면 아래 진행 막대 */
+.sim-reel { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; height: 3px; background: rgba(255, 255, 255, 0.12); pointer-events: none; opacity: 0; transition: opacity 0.3s ease; }
+.sim-reel i { display: block; height: 100%; width: 0; background: #0A84FF; }
+.sim.is-playing .sim-reel { opacity: 1; }
+.sim.is-playing .sim-reel i { animation: sim-reel var(--reel, 9s) linear forwards; }
+@keyframes sim-reel { to { width: 100%; } }
+.sim .sim-nav.has-play { grid-template-columns: 46px 1fr 1.5fr; }
+.sim .sim-play { display: grid; place-items: center; width: 46px; padding: 0; }
+.sim .sim-play svg { width: 18px; height: 18px; }
+.sim .sim-play[aria-pressed="true"] { background: var(--fab-pass-tint); color: var(--fab-pass-ink); }
+/* 정지 화면 · 움직임 줄이기 */
+.sim.is-calm .sim-stage::before, .sim.is-calm .sim-live i, .sim.is-calm .sim-gauge[data-state="alarm"] .sim-gauge-v, .sim.is-calm .sim-layer.is-enter { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sim .sim-stage::before, .sim-live i, .sim-gauge[data-state="alarm"] .sim-gauge-v, .sim .sim-layer.is-enter, .sim .sim-layer.is-drift img, .sim .sim-spots.is-drift, .sim .sim-spots.is-drift .sim-spot { animation: none; }
+}
+
+/* ---------- ④ 컴퓨터 화면: 재생기 한 화면 ---------- */
+@media (min-width: 1101px) {
+  /* 머리 띠를 한 줄로 줄여 재생기를 위로 */
+  .sim-page .sim-hero { padding: var(--sp-3) 0 var(--sp-2); }
+  .sim-page .sim-topbar { margin-bottom: var(--sp-2); }
+  .sim-page .sim-hero h1 { font-size: clamp(1.25rem, 1.7vw, 1.6rem); }
+  .sim-page .sim-facts div:nth-child(2) { display: none; }
+  .sim-page .sim, .is-cover .sim { padding-bottom: var(--sp-3); }
+  /* 오른쪽 카드: 단계 번호와 버튼은 늘 보이고, 긴 설명만 카드 안에서 스크롤 */
+  .sim .sim-side { min-width: 340px; }
+  .sim .sim-dots { padding: var(--sp-3) var(--sp-4) 0; gap: 5px; }
+  .sim .sim-dots button { width: 28px; height: 28px; }
+  .sim .sim-panel { padding: var(--sp-3) var(--sp-4) var(--sp-4); }
+  .sim .sim-nav { padding: var(--sp-2) var(--sp-4) var(--sp-3); }
+}
+
+/* 휴대폰(640px 이하)은 장면 틀 밖으로 계기판이 나오도록 잘라 내지 않으므로, 다가가기는 사진만 살짝(예전 방식) */
+@media (max-width: 640px) {
+  .sim .sim-layer.is-drift img { animation-name: sim-drift; }
+  .sim .sim-spots.is-drift, .sim .sim-spots.is-drift .sim-spot { animation: none; }
+}
