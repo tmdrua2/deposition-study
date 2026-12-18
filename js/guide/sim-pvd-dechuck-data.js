@@ -17,13 +17,13 @@ window.SIM_SCENARIO = {
   hud: [["xfer", "이송 상태"], ["pin", "리프트 핀 전류"], ["he", "뒷면 헬륨 누설"], ["esc", "척 사용 시간"]],
 
   frames: {
-    overview: { src: "overview",      alt: "클린룸 안 PVD 스퍼터 챔버 전경. 가운데 원통형 챔버, 오른쪽에 게이트 밸브와 크라이오 펌프가 붙어 있다." },
-    hero:     { src: "hero",          alt: "공정 중인 PVD 챔버. 둥근 뷰포트 창 안으로 아르곤 플라즈마 빛이 보인다." },
-    lidOpen:  { src: "lid_open",      alt: "리드를 경첩 쪽으로 들어 올린 챔버. 위 플랜지 홈에 검은 오링이 보이고 안쪽에 실드와 척이 있다." },
-    stuck:    { src: "dechuck_stuck", alt: "챔버 안 척 위의 은색 웨이퍼. 오른쪽 가장자리는 검은 척 표면에 붙어 있고 왼쪽만 아래에서 리프트 핀에 들려 비스듬히 기울어져 있다." },
-    esc:      { src: "dechuck_esc",   alt: "웨이퍼를 꺼낸 정전 척 윗면. 검은 세라믹 표면 가장자리를 따라 갈색 증착물 얼룩이 고리처럼 묻어 있고 리프트 핀 구멍 세 개가 보인다." },
-    escClean: { src: "dechuck_esc_clean", alt: "세정을 마친 정전 척 윗면. 검은 세라믹 표면이 가장자리까지 고르게 깨끗하고 리프트 핀 구멍 세 개와 가스 홈 고리가 보인다." },
-    ok:       { src: "dechuck_ok",    alt: "수리 뒤 시험 중인 척. 은색 웨이퍼가 리프트 핀에 들려 척 위로 수평으로 떠 있고, 아래 틈이 둘레 전체에서 고르다." },
+    overview: { clip: true, src: "overview",      alt: "클린룸 안 PVD 스퍼터 챔버 전경. 가운데 원통형 챔버, 오른쪽에 게이트 밸브와 크라이오 펌프가 붙어 있다." },
+    hero:     { clip: true, src: "hero",          alt: "공정 중인 PVD 챔버. 둥근 뷰포트 창 안으로 아르곤 플라즈마 빛이 보인다." },
+    lidOpen:  { clip: true, src: "lid_open",      alt: "리드를 경첩 쪽으로 들어 올린 챔버. 위 플랜지 홈에 검은 오링이 보이고 안쪽에 실드와 척이 있다." },
+    stuck:    { clip: true, src: "dechuck_stuck", alt: "챔버 안 척 위의 은색 웨이퍼. 오른쪽 가장자리는 검은 척 표면에 붙어 있고 왼쪽만 아래에서 리프트 핀에 들려 비스듬히 기울어져 있다." },
+    esc:      { clip: true, src: "dechuck_esc",   alt: "웨이퍼를 꺼낸 정전 척 윗면. 검은 세라믹 표면 가장자리를 따라 갈색 증착물 얼룩이 고리처럼 묻어 있고 리프트 핀 구멍 세 개가 보인다." },
+    escClean: { clip: true, src: "dechuck_esc_clean", alt: "세정을 마친 정전 척 윗면. 검은 세라믹 표면이 가장자리까지 고르게 깨끗하고 리프트 핀 구멍 세 개와 가스 홈 고리가 보인다." },
+    ok:       { clip: true, src: "dechuck_ok",    alt: "수리 뒤 시험 중인 척. 은색 웨이퍼가 리프트 핀에 들려 척 위로 수평으로 떠 있고, 아래 틈이 둘레 전체에서 고르다." },
   },
 
   steps: [

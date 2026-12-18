@@ -17,13 +17,13 @@ window.SIM_SCENARIO = {
   hud: [["rate", "증착 속도"], ["ref", "RF 반사 전력"], ["tv", "스로틀 밸브"], ["clean", "세정 후 RF 시간"]],
 
   frames: {
-    overview: { src: "pe_overview", alt: "클린룸 안 PECVD 챔버 전경. 챔버 위에 회색 RF 정합기 상자가 있고, 오른쪽에 스로틀 밸브와 흰 보온재를 감은 배기관이 바닥으로 내려간다." },
-    hero:     { src: "pe_hero",     alt: "공정 중인 PECVD 챔버. 둥근 뷰포트 창 안으로 분홍빛 플라즈마가 보인다." },
-    rf:       { src: "pe_rf",       alt: "장비 옆 RF 발생기 화면. 정방향 1000 W 아래 반사 전력 85 W가 주황색으로 표시되고, 정합기 C1 62 %, C2 18 %가 보인다." },
-    match:    { src: "pe_match",    alt: "챔버 리드 위 RF 정합기 상자 앞면. 초록 전원등 옆에 주황색 튜닝 한계 표시등이 켜져 있고, 오른쪽 옆면에 RF 케이블이 꽂혀 있다." },
-    shDirty:  { src: "pe_sh_dirty", alt: "들어 올린 리드 아랫면의 샤워헤드. 촘촘한 가스 구멍 사이로 흰 분말 얼룩이 퍼져 있고, 가장자리 쪽은 구멍 상당수가 덮여 보이지 않는다." },
-    shClean:  { src: "pe_sh_clean", alt: "교체한 새 샤워헤드 아랫면. 가스 구멍이 가장자리까지 고르게 뚫려 있고 얼룩이 없다." },
-    rfOk:     { src: "pe_rf_ok",    alt: "수리 뒤 RF 발생기 화면. 정방향 1000 W, 반사 전력 4 W가 초록색으로 표시되고, 정합기 C1 47 %, C2 35 %가 보인다." },
+    overview: { clip: true, src: "pe_overview", alt: "클린룸 안 PECVD 챔버 전경. 챔버 위에 회색 RF 정합기 상자가 있고, 오른쪽에 스로틀 밸브와 흰 보온재를 감은 배기관이 바닥으로 내려간다." },
+    hero:     { clip: true, src: "pe_hero",     alt: "공정 중인 PECVD 챔버. 둥근 뷰포트 창 안으로 분홍빛 플라즈마가 보인다." },
+    rf:       { clip: true, src: "pe_rf",       alt: "장비 옆 RF 발생기 화면. 정방향 1000 W 아래 반사 전력 85 W가 주황색으로 표시되고, 정합기 C1 62 %, C2 18 %가 보인다." },
+    match:    { clip: true, src: "pe_match",    alt: "챔버 리드 위 RF 정합기 상자 앞면. 초록 전원등 옆에 주황색 튜닝 한계 표시등이 켜져 있고, 오른쪽 옆면에 RF 케이블이 꽂혀 있다." },
+    shDirty:  { clip: true, src: "pe_sh_dirty", alt: "들어 올린 리드 아랫면의 샤워헤드. 촘촘한 가스 구멍 사이로 흰 분말 얼룩이 퍼져 있고, 가장자리 쪽은 구멍 상당수가 덮여 보이지 않는다." },
+    shClean:  { clip: true, src: "pe_sh_clean", alt: "교체한 새 샤워헤드 아랫면. 가스 구멍이 가장자리까지 고르게 뚫려 있고 얼룩이 없다." },
+    rfOk:     { clip: true, src: "pe_rf_ok",    alt: "수리 뒤 RF 발생기 화면. 정방향 1000 W, 반사 전력 4 W가 초록색으로 표시되고, 정합기 C1 47 %, C2 35 %가 보인다." },
   },
 
   steps: [
