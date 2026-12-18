@@ -361,8 +361,39 @@ def run(name, res=(1600, 900), samples=128):
     S.lights()
     loc, tgt, lens, fs = cfg['cam']
     cam = S.camera(loc, tgt, lens, fs)
-    s.render.filepath = f'{OUT}/{name}.png'
-    bpy.ops.render.render(write_still=True)
+    clip = os.environ.get('CLIP')
+    if clip:
+        # 13차: 영상 컷. 마지막 프레임이 사진(스틸)과 똑같은 구도가 되도록,
+        # 조금 뒤·옆에서 출발해 천천히 다가오며 멈춤 (이징 아웃). 표시 점 좌표는 마지막 프레임 기준 그대로
+        from mathutils import Vector
+        nf = int(os.environ.get('CLIP_FRAMES', '72'))
+        back = float(os.environ.get('CLIP_BACK', '0.22'))
+        side = float(os.environ.get('CLIP_SIDE', '0.06'))
+        L, T = Vector(loc), Vector(tgt); d = T - L
+        right = d.cross(Vector((0, 0, 1))).normalized()
+        s.frame_start, s.frame_end = 1, nf
+        s.render.fps = 24
+        for f in range(1, nf + 1):
+            u = (f - 1) / (nf - 1); e = 1 - (1 - u) ** 3   # ease-out cubic
+            k = 1 - e
+            p = L - d * (back * k) + right * (side * k * d.length) + Vector((0, 0, 0.03 * k * d.length))
+            cam.location = p
+            cam.rotation_euler = (T - p).to_track_quat('-Z', 'Y').to_euler()
+            if fs: cam.data.dof.focus_distance = (T - p).length
+            cam.keyframe_insert('location', frame=f); cam.keyframe_insert('rotation_euler', frame=f)
+            if fs: cam.data.dof.keyframe_insert('focus_distance', frame=f)
+        os.makedirs(f'{OUT}/clip_{name}', exist_ok=True)
+        s.render.filepath = f'{OUT}/clip_{name}/f_'
+        s.render.image_settings.file_format = 'JPEG'; s.render.image_settings.quality = 92
+        a0 = int(os.environ.get('CLIP_FROM', '1')); a1 = int(os.environ.get('CLIP_TO', str(nf)))
+        s.frame_start, s.frame_end = a0, a1
+        s.render.use_persistent_data = True   # 카메라만 움직이므로 장면 데이터를 프레임마다 다시 만들지 않음
+        s.cycles.use_adaptive_sampling = True; s.cycles.adaptive_threshold = 0.03
+        bpy.ops.render.render(animation=True)
+        s.frame_set(nf)
+    else:
+        s.render.filepath = f'{OUT}/{name}.png'
+        bpy.ops.render.render(write_still=True)
     # hotspot coordinates for the web player
     pts = {
         'viewport': (math.cos(math.radians(-112)) * (S.R_CH + 0.14), math.sin(math.radians(-112)) * (S.R_CH + 0.14), S.H0 + 0.17),
