@@ -19,12 +19,12 @@ window.SIM_SCENARIO = {
   hud: [["kw", "DC 전력"], ["v", "타깃 전압"], ["arc", "아크 / 웨이퍼"], ["life", "타깃 사용량"]],
 
   frames: {
-    overview: { src: "overview",   alt: "클린룸 안 PVD 스퍼터 챔버 전경. 가운데 원통형 챔버, 오른쪽에 게이트 밸브와 크라이오 펌프가 붙어 있다." },
-    hero:     { src: "hero",       alt: "공정 중인 PVD 챔버. 둥근 뷰포트 창 안으로 아르곤 플라즈마 빛이 보인다." },
-    psu:      { src: "arc_psu",    alt: "장비 옆 전원 랙의 DC 스퍼터 전원 장치. 화면에 12.0 kW, 471 V, 25.5 A와 주황색 ARC COUNT 1,284가 보인다." },
-    lidOpen:  { src: "lid_open",   alt: "리드를 경첩 쪽으로 들어 올린 챔버. 위 플랜지 홈에 검은 오링이 보이고 안쪽에 실드가 있다." },
-    target:   { src: "arc_target", alt: "들어 올린 리드 아랫면의 타깃. 고리 모양 침식 띠 둘레에 검은 점 같은 노듈이 흩어져 있다." },
-    shield:   { src: "arc_shield", alt: "리드를 연 챔버 안쪽. 막이 쌓여 짙은 회색이 된 실드 벽 곳곳에 들뜬 막 조각이 밝게 일어나 있다." },
+    overview: { clip: true, src: "overview",   alt: "클린룸 안 PVD 스퍼터 챔버 전경. 가운데 원통형 챔버, 오른쪽에 게이트 밸브와 크라이오 펌프가 붙어 있다." },
+    hero:     { clip: true, src: "hero",       alt: "공정 중인 PVD 챔버. 둥근 뷰포트 창 안으로 아르곤 플라즈마 빛이 보인다." },
+    psu:      { clip: true, src: "arc_psu",    alt: "장비 옆 전원 랙의 DC 스퍼터 전원 장치. 화면에 12.0 kW, 471 V, 25.5 A와 주황색 ARC COUNT 1,284가 보인다." },
+    lidOpen:  { clip: true, src: "lid_open",   alt: "리드를 경첩 쪽으로 들어 올린 챔버. 위 플랜지 홈에 검은 오링이 보이고 안쪽에 실드가 있다." },
+    target:   { clip: true, src: "arc_target", alt: "들어 올린 리드 아랫면의 타깃. 고리 모양 침식 띠 둘레에 검은 점 같은 노듈이 흩어져 있다." },
+    shield:   { clip: true, src: "arc_shield", alt: "리드를 연 챔버 안쪽. 막이 쌓여 짙은 회색이 된 실드 벽 곳곳에 들뜬 막 조각이 밝게 일어나 있다." },
   },
 
   steps: [
