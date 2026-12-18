@@ -18,12 +18,12 @@ window.SIM_SCENARIO = {
   hud: [["unif", "균일도 (1σ)"], ["thk", "평균 두께"], ["rpm", "마그넷 회전"], ["life", "타깃 사용량"]],
 
   frames: {
-    overview: { src: "overview",    alt: "클린룸 안 PVD 스퍼터 챔버 전경. 가운데 원통형 챔버, 오른쪽에 게이트 밸브와 크라이오 펌프가 붙어 있다." },
-    hero:     { src: "hero",        alt: "공정 중인 PVD 챔버. 둥근 뷰포트 창 안으로 아르곤 플라즈마 빛이 보인다." },
-    magnet:   { src: "unif_magnet", alt: "챔버 리드 위 마그네트론 회전 모터. 앞면 작은 화면에 주황색 38 rpm과 SET 60 rpm이 보인다." },
-    magnetOk: { src: "unif_magnet_ok", alt: "수리 뒤 마그네트론 회전 모터. 앞면 화면에 초록색 60 rpm과 SET 60 rpm이 보인다." },
-    lidOpen:  { src: "lid_open",    alt: "리드를 경첩 쪽으로 들어 올린 챔버. 위 플랜지 홈에 검은 오링이 보이고 안쪽에 실드가 있다." },
-    target:   { src: "unif_target", alt: "들어 올린 리드 아랫면의 타깃. 고리 모양 침식 띠 안에 짙고 깊게 파인 자국이 오른쪽 위로 길게 치우쳐 나 있다." },
+    overview: { clip: true, src: "overview",    alt: "클린룸 안 PVD 스퍼터 챔버 전경. 가운데 원통형 챔버, 오른쪽에 게이트 밸브와 크라이오 펌프가 붙어 있다." },
+    hero:     { clip: true, src: "hero",        alt: "공정 중인 PVD 챔버. 둥근 뷰포트 창 안으로 아르곤 플라즈마 빛이 보인다." },
+    magnet:   { clip: true, src: "unif_magnet", alt: "챔버 리드 위 마그네트론 회전 모터. 앞면 작은 화면에 주황색 38 rpm과 SET 60 rpm이 보인다." },
+    magnetOk: { clip: true, src: "unif_magnet_ok", alt: "수리 뒤 마그네트론 회전 모터. 앞면 화면에 초록색 60 rpm과 SET 60 rpm이 보인다." },
+    lidOpen:  { clip: true, src: "lid_open",    alt: "리드를 경첩 쪽으로 들어 올린 챔버. 위 플랜지 홈에 검은 오링이 보이고 안쪽에 실드가 있다." },
+    target:   { clip: true, src: "unif_target", alt: "들어 올린 리드 아랫면의 타깃. 고리 모양 침식 띠 안에 짙고 깊게 파인 자국이 오른쪽 위로 길게 치우쳐 나 있다." },
   },
 
   steps: [
