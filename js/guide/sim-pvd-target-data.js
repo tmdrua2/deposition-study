@@ -16,13 +16,13 @@ window.SIM_SCENARIO = {
   hud: [["life", "타깃 사용량"], ["rate", "증착 속도"], ["vac", "진공"], ["arc", "아크 횟수"]],
 
   frames: {
-    overview: { src: "overview",   alt: "클린룸 안 PVD 스퍼터 챔버 전경. 가운데 원통형 챔버 위에 마그네트론과 타깃이 든 리드가 있다." },
-    disp:     { src: "tg_disp",    alt: "DC 전원 장치 화면. TARGET LIFE 1,176 / 1,200 kWh와 DEP RATE -6 %가 주황색으로 표시된다." },
-    lidOpen:  { src: "lid_open",   alt: "리드를 경첩 쪽으로 들어 올린 챔버. 위 플랜지 홈에 검은 오링이 보이고 안쪽에 실드가 있다." },
-    worn:     { src: "tg_worn",    alt: "들어 올린 리드 아래 Ti 타깃 면. 가운데를 둘러싼 넓은 고리 모양 침식 띠가 어둡고 깊게 파여 있다." },
-    newT:     { src: "tg_new",     alt: "새 Ti 타깃이 달린 리드 아래 면. 표면이 고르고, 가장자리에 파란 보호 띠가 아직 붙어 있다." },
-    burn:     { src: "tg_burn",    alt: "DC 전원 화면. BURN-IN STEP 3 / 6, 3.0 kW, ARC COUNT 37이 주황색으로 표시된다." },
-    dispOk:   { src: "tg_disp_ok", alt: "DC 전원 화면. TARGET LIFE 14 / 1,200 kWh, BURN-IN DONE, ARC COUNT 0이 초록색으로 표시된다." }
+    overview: { clip: true, src: "overview",   alt: "클린룸 안 PVD 스퍼터 챔버 전경. 가운데 원통형 챔버 위에 마그네트론과 타깃이 든 리드가 있다." },
+    disp:     { clip: true, src: "tg_disp",    alt: "DC 전원 장치 화면. TARGET LIFE 1,176 / 1,200 kWh와 DEP RATE -6 %가 주황색으로 표시된다." },
+    lidOpen:  { clip: true, src: "lid_open",   alt: "리드를 경첩 쪽으로 들어 올린 챔버. 위 플랜지 홈에 검은 오링이 보이고 안쪽에 실드가 있다." },
+    worn:     { clip: true, src: "tg_worn",    alt: "들어 올린 리드 아래 Ti 타깃 면. 가운데를 둘러싼 넓은 고리 모양 침식 띠가 어둡고 깊게 파여 있다." },
+    newT:     { clip: true, src: "tg_new",     alt: "새 Ti 타깃이 달린 리드 아래 면. 표면이 고르고, 가장자리에 파란 보호 띠가 아직 붙어 있다." },
+    burn:     { clip: true, src: "tg_burn",    alt: "DC 전원 화면. BURN-IN STEP 3 / 6, 3.0 kW, ARC COUNT 37이 주황색으로 표시된다." },
+    dispOk:   { clip: true, src: "tg_disp_ok", alt: "DC 전원 화면. TARGET LIFE 14 / 1,200 kWh, BURN-IN DONE, ARC COUNT 0이 초록색으로 표시된다." }
   },
 
   steps: [
