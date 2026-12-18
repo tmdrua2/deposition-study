@@ -17,12 +17,12 @@ window.SIM_SCENARIO = {
   hud: [["flow", "후면 헬륨 유량"], ["press", "후면 헬륨 압력"], ["wafer", "시험 웨이퍼"], ["seal", "척 실링 띠"]],
 
   frames: {
-    overview: { src: "overview",   alt: "클린룸 안 PVD 챔버 전경. 둥근 챔버 위에 원통형 마그네트론이 있고, 오른쪽에 게이트 밸브와 크라이오 펌프가 붙어 있다." },
-    disp:     { src: "he_disp",    alt: "장비 옆 랙의 후면 헬륨 제어 화면. 유량 4.8 sccm이 주황색으로 크게 표시되고, 압력 8.0 Torr, 평소 유량 1.2, 아래에 누설 높음 경고가 주황색으로 보인다." },
-    escDirty: { src: "he_dirty",   alt: "리드를 연 챔버 안의 검은 정전척. 가스 홈 두 줄 바깥으로 매끈한 실링 띠가 있고, 앞쪽 띠 위에 작은 금속 조각들이 흩어져 있으며 띠를 가로지르는 짧은 긁힌 자국이 보인다." },
-    escClean: { src: "he_clean",   alt: "세정을 마친 정전척. 실링 띠가 끊김 없이 고르게 매끈하고 조각이 남아 있지 않다." },
-    dispOk:   { src: "he_disp_ok", alt: "수리 뒤 후면 헬륨 제어 화면. 유량 1.1 sccm과 누설 정상이 초록색으로 표시된다." },
-    hero:     { src: "hero",       alt: "공정 중인 PVD 챔버. 둥근 뷰포트 창 안으로 보랏빛 플라즈마가 보인다." },
+    overview: { clip: true, src: "overview",   alt: "클린룸 안 PVD 챔버 전경. 둥근 챔버 위에 원통형 마그네트론이 있고, 오른쪽에 게이트 밸브와 크라이오 펌프가 붙어 있다." },
+    disp:     { clip: true, src: "he_disp",    alt: "장비 옆 랙의 후면 헬륨 제어 화면. 유량 4.8 sccm이 주황색으로 크게 표시되고, 압력 8.0 Torr, 평소 유량 1.2, 아래에 누설 높음 경고가 주황색으로 보인다." },
+    escDirty: { clip: true, src: "he_dirty",   alt: "리드를 연 챔버 안의 검은 정전척. 가스 홈 두 줄 바깥으로 매끈한 실링 띠가 있고, 앞쪽 띠 위에 작은 금속 조각들이 흩어져 있으며 띠를 가로지르는 짧은 긁힌 자국이 보인다." },
+    escClean: { clip: true, src: "he_clean",   alt: "세정을 마친 정전척. 실링 띠가 끊김 없이 고르게 매끈하고 조각이 남아 있지 않다." },
+    dispOk:   { clip: true, src: "he_disp_ok", alt: "수리 뒤 후면 헬륨 제어 화면. 유량 1.1 sccm과 누설 정상이 초록색으로 표시된다." },
+    hero:     { clip: true, src: "hero",       alt: "공정 중인 PVD 챔버. 둥근 뷰포트 창 안으로 보랏빛 플라즈마가 보인다." },
   },
 
   steps: [
