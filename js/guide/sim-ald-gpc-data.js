@@ -18,13 +18,13 @@ window.SIM_SCENARIO = {
   hud: [["gpc", "사이클당 성장"], ["resp", "V2 밸브 응답"], ["can", "전구체 용기"], ["cyc", "V2 개폐 횟수"]],
 
   frames: {
-    overview: { src: "ald_overview",  alt: "클린룸 안 ALD 챔버 전경. 챔버 뚜껑 위에 흰 공압 밸브 네 개가 나란히 선 밸브 블록이 있고, 베이지색 히터 자켓을 감은 배관이 위로 올라간다." },
-    disp:     { src: "ald_disp",      alt: "장비 옆 ALD 제어기 화면. V2 밸브 응답 41 ms와 사이클당 성장 0.82 Å이 주황색으로 표시되고, 기준은 15 ms 이하로 적혀 있다." },
-    can:      { src: "ald_canister",  alt: "문을 연 전구체 캐비닛 안쪽. 베이지색 히터 자켓을 두른 원통형 용기 위로 밸브 세 개가 있고, 위쪽 표시창에 75.0 °C와 잔량 61 %가 보인다." },
-    valves:   { src: "ald_valves",    alt: "챔버 뚜껑 위 ALD 밸브 블록 가까이. 흰 공압 밸브 네 개 가운데 왼쪽에서 두 번째 밸브만 표시등이 주황색이고 나머지는 초록색이다." },
-    seat:     { src: "ald_valve_off", alt: "두 번째 밸브를 떼어 낸 자리. 둥근 금속 시트 가운데 구멍 둘레에 누런 갈색 분해물이 고리 모양으로 남아 있고, 바깥쪽에 오링과 볼트 구멍 네 개가 보인다." },
-    valvesOk: { src: "ald_valves_ok", alt: "새 밸브로 교체한 뒤의 밸브 블록. 밸브 네 개의 표시등이 모두 초록색이다." },
-    dispOk:   { src: "ald_disp_ok",   alt: "수리 뒤 ALD 제어기 화면. V2 밸브 응답 12 ms와 사이클당 성장 1.02 Å이 초록색으로 표시된다." },
+    overview: { clip: true, src: "ald_overview",  alt: "클린룸 안 ALD 챔버 전경. 챔버 뚜껑 위에 흰 공압 밸브 네 개가 나란히 선 밸브 블록이 있고, 베이지색 히터 자켓을 감은 배관이 위로 올라간다." },
+    disp:     { clip: true, src: "ald_disp",      alt: "장비 옆 ALD 제어기 화면. V2 밸브 응답 41 ms와 사이클당 성장 0.82 Å이 주황색으로 표시되고, 기준은 15 ms 이하로 적혀 있다." },
+    can:      { clip: true, src: "ald_canister",  alt: "문을 연 전구체 캐비닛 안쪽. 베이지색 히터 자켓을 두른 원통형 용기 위로 밸브 세 개가 있고, 위쪽 표시창에 75.0 °C와 잔량 61 %가 보인다." },
+    valves:   { clip: true, src: "ald_valves",    alt: "챔버 뚜껑 위 ALD 밸브 블록 가까이. 흰 공압 밸브 네 개 가운데 왼쪽에서 두 번째 밸브만 표시등이 주황색이고 나머지는 초록색이다." },
+    seat:     { clip: true, src: "ald_valve_off", alt: "두 번째 밸브를 떼어 낸 자리. 둥근 금속 시트 가운데 구멍 둘레에 누런 갈색 분해물이 고리 모양으로 남아 있고, 바깥쪽에 오링과 볼트 구멍 네 개가 보인다." },
+    valvesOk: { clip: true, src: "ald_valves_ok", alt: "새 밸브로 교체한 뒤의 밸브 블록. 밸브 네 개의 표시등이 모두 초록색이다." },
+    dispOk:   { clip: true, src: "ald_disp_ok",   alt: "수리 뒤 ALD 제어기 화면. V2 밸브 응답 12 ms와 사이클당 성장 1.02 Å이 초록색으로 표시된다." },
   },
 
   steps: [
