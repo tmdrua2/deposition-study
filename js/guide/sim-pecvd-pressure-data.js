@@ -17,12 +17,12 @@ window.SIM_SCENARIO = {
   hud: [["p", "챔버 압력"], ["pos", "스로틀 개도"], ["lrn", "자동 학습"], ["flap", "스로틀 판"]],
 
   frames: {
-    overview: { src: "pe_overview", alt: "클린룸 안 PECVD 챔버 전경. 챔버 오른쪽에 스로틀 밸브와 구동 모터 상자가 있고, 흰 보온재를 감은 배기관이 바닥으로 내려간다." },
-    disp:     { src: "tv_disp",     alt: "압력 제어기 화면. 2.00 ± 0.16 Torr와 스로틀 개도 31~47 %가 표시되고, 아래에 학습 실패가 주황색으로 보인다." },
-    tvDirty:  { src: "tv_dirty",    alt: "배기관을 떼어 낸 스로틀 밸브 출구. 둥근 플랜지 안쪽으로 비스듬히 열린 버터플라이 판이 보이고, 판과 안쪽 벽에 흰 가루가 점점이 붙어 있다." },
-    tvClean:  { src: "tv_clean",    alt: "세정을 마친 스로틀 밸브 출구. 버터플라이 판과 안쪽 벽이 매끈한 금속색이고, 플랜지 홈에 새 오링이 끼워져 있다." },
-    dispOk:   { src: "tv_disp_ok",  alt: "수리 뒤 압력 제어기 화면. 2.00 ± 0.01 Torr와 스로틀 개도 36 %, 학습 정상이 초록색으로 표시된다." },
-    hero:     { src: "pe_hero",     alt: "공정 중인 PECVD 챔버. 둥근 뷰포트 창 안으로 분홍빛 플라즈마가 보인다." },
+    overview: { clip: true, src: "pe_overview", alt: "클린룸 안 PECVD 챔버 전경. 챔버 오른쪽에 스로틀 밸브와 구동 모터 상자가 있고, 흰 보온재를 감은 배기관이 바닥으로 내려간다." },
+    disp:     { clip: true, src: "tv_disp",     alt: "압력 제어기 화면. 2.00 ± 0.16 Torr와 스로틀 개도 31~47 %가 표시되고, 아래에 학습 실패가 주황색으로 보인다." },
+    tvDirty:  { clip: true, src: "tv_dirty",    alt: "배기관을 떼어 낸 스로틀 밸브 출구. 둥근 플랜지 안쪽으로 비스듬히 열린 버터플라이 판이 보이고, 판과 안쪽 벽에 흰 가루가 점점이 붙어 있다." },
+    tvClean:  { clip: true, src: "tv_clean",    alt: "세정을 마친 스로틀 밸브 출구. 버터플라이 판과 안쪽 벽이 매끈한 금속색이고, 플랜지 홈에 새 오링이 끼워져 있다." },
+    dispOk:   { clip: true, src: "tv_disp_ok",  alt: "수리 뒤 압력 제어기 화면. 2.00 ± 0.01 Torr와 스로틀 개도 36 %, 학습 정상이 초록색으로 표시된다." },
+    hero:     { clip: true, src: "pe_hero",     alt: "공정 중인 PECVD 챔버. 둥근 뷰포트 창 안으로 분홍빛 플라즈마가 보인다." },
   },
 
   steps: [
