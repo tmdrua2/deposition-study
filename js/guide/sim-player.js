@@ -41,8 +41,25 @@
     pic.className = "sim-layer"; pic.dataset.frame = key;
     pic.innerHTML =
       `<img src="${IMG}${f.src}-1600.webp" srcset="${IMG}${f.src}-960.webp 960w, ${IMG}${f.src}-1600.webp 1600w" sizes="(max-width: 1100px) 100vw, 64vw" alt="${esc(f.alt)}" width="1600" height="900" decoding="async" loading="${i === 0 ? "eager" : "lazy"}">`;
+    // 14차: 렌더한 짧은 영상이 있는 장면은 영상 층을 겹침 (마지막 프레임 = 위 사진과 같은 구도)
+    if (f.clip && !calm) {
+      const v = document.createElement("video");
+      v.className = "sim-clip"; v.muted = true; v.playsInline = true; v.preload = "none";
+      v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
+      v.src = `${IMG}${f.src}.mp4`;
+      v.addEventListener("playing", () => pic.classList.add("is-clip-on"));
+      pic.appendChild(v); pic._vid = v;
+    }
     layers.appendChild(pic); layer[key] = pic;
   });
+
+  // 영상이 끝나거나 실패하면 사진으로 넘기고 그때부터 천천히 다가가기
+  function endClip(el, push) {
+    if (!el._vid || !el.classList.contains("is-clip")) return;
+    el.classList.remove("is-clip", "is-clip-on"); spotsEl.classList.remove("is-hold");
+    el._vid.pause();
+    if (push && !calm) { el.classList.remove("is-drift"); void el.offsetWidth; el.classList.add("is-drift"); spotsEl.classList.add("is-drift"); }
+  }
 
   // 7차: 장비 종류(PVD·ALD·PECVD)를 body에 적어 색을 나눔
   { const m = /sim-(pvd|ald|pecvd)-/.exec(location.pathname); if (m) document.body.dataset.eq = m[1]; }
@@ -192,13 +209,23 @@
       if (on && (!el.classList.contains("is-on") || st !== el._st)) {
         // 새 장면이면 초점 맞추기 + 다가가기, 같은 장면의 다음 단계면 새 부위로 다시 다가가기(컷 전환)
         const fresh = !el.classList.contains("is-on");
+        endClip(el, false);
         el.classList.remove("is-drift", "is-enter"); spotsEl.classList.remove("is-drift");
         aim(el, st, key); void el.offsetWidth;
-        if (!calm) {
+        if (fresh && el._vid) {
+          // 영상 재생 중에는 표시 점을 숨기고, 끝나면 사진 위에 점을 띄움
+          const v = el._vid, done = () => endClip(el, true);
+          el.classList.add("is-clip"); spotsEl.classList.add("is-hold");
+          v.onended = done; v.onerror = done;
+          try { v.currentTime = 0; } catch (e) { /* 아직 안 불러옴 */ }
+          const pr = v.play(); if (pr && pr.catch) pr.catch(done);
+          clearTimeout(el._clipT); el._clipT = setTimeout(done, 9000);
+        } else if (!calm) {
           el.classList.add("is-drift"); spotsEl.classList.add("is-drift");
           if (fresh) { el.classList.add("is-enter"); clearTimeout(el._enter); el._enter = setTimeout(() => el.classList.remove("is-enter"), 1100); }
         }
       }
+      if (!on) endClip(el, false);
       if (on) el._st = st;
       el.classList.toggle("is-on", on);
       if (on) el.querySelector("img").loading = "eager";

@@ -188,3 +188,11 @@ html[data-theme="light"] .theme-toggle:focus-visible { outline-color: #0066CC; }
   .sim .sim-layer.is-drift img { animation-name: sim-drift; }
   .sim .sim-spots.is-drift, .sim .sim-spots.is-drift .sim-spot { animation: none; }
 }
+
+/* ---------- 14차: 렌더 영상 층. 사진 위에 겹쳐 재생, 끝나면 사진(같은 구도)으로 넘어감 ---------- */
+.sim .sim-clip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; }
+.sim .sim-layer.is-clip-on .sim-clip { opacity: 1; }
+.sim .sim-spots.is-hold { opacity: 0; }
+.sim .sim-spots { transition: opacity 0.35s ease; }
+.sim.is-calm .sim-clip { display: none; }
+@media (prefers-reduced-motion: reduce) { .sim .sim-clip { display: none; } }

@@ -17,14 +17,14 @@ window.SIM_SCENARIO = {
 
   // 장면 사진 (이름 → 파일). 좌표는 렌더 도구가 적어 줌
   frames: {
-    overview: { src: "overview", alt: "클린룸 안 PVD 스퍼터 챔버 전경. 가운데 원통형 챔버, 오른쪽에 게이트 밸브와 크라이오 펌프가 붙어 있다." },
-    gate:     { src: "gate",     alt: "게이트 밸브 구동부 확대. 닫힘 표시등이 붉게 켜져 있다." },
-    cryo:     { src: "cryo",     alt: "크라이오 펌프와 냉동기 확대. 냉동기 옆 화면에 1단 65 K, 2단 13 K가 표시된다." },
-    leak:     { src: "leak",     alt: "헬륨 리크 디텍터 카트가 굵은 호스로 챔버 검사 포트에 연결된 모습. 카트 화면에 누설률 5.0E-08이 주황색으로 떠 있다." },
-    leakTip:  { src: "leak_tip", alt: "헬륨 스프레이 건의 가는 노즐이 챔버 리드 이음부를 겨눈 확대 장면." },
-    lidOpen:  { src: "lid_open", alt: "리드를 들어 올린 챔버. 위 플랜지 홈에 검은 오링이 한 바퀴 보이고 안쪽에 실드가 있다." },
-    regen:    { src: "regen",    alt: "크라이오 펌프 재생 중. 냉동기 옆 화면에 REGEN과 2단 온도 142 K가 표시된다." },
-    hero:     { src: "hero",     alt: "공정 중인 PVD 챔버. 둥근 뷰포트 창 안으로 아르곤 플라즈마 빛이 보인다." },
+    overview: { clip: true, src: "overview", alt: "클린룸 안 PVD 스퍼터 챔버 전경. 가운데 원통형 챔버, 오른쪽에 게이트 밸브와 크라이오 펌프가 붙어 있다." },
+    gate:     { clip: true, src: "gate",     alt: "게이트 밸브 구동부 확대. 닫힘 표시등이 붉게 켜져 있다." },
+    cryo:     { clip: true, src: "cryo",     alt: "크라이오 펌프와 냉동기 확대. 냉동기 옆 화면에 1단 65 K, 2단 13 K가 표시된다." },
+    leak:     { clip: true, src: "leak",     alt: "헬륨 리크 디텍터 카트가 굵은 호스로 챔버 검사 포트에 연결된 모습. 카트 화면에 누설률 5.0E-08이 주황색으로 떠 있다." },
+    leakTip:  { clip: true, src: "leak_tip", alt: "헬륨 스프레이 건의 가는 노즐이 챔버 리드 이음부를 겨눈 확대 장면." },
+    lidOpen:  { clip: true, src: "lid_open", alt: "리드를 들어 올린 챔버. 위 플랜지 홈에 검은 오링이 한 바퀴 보이고 안쪽에 실드가 있다." },
+    regen:    { clip: true, src: "regen",    alt: "크라이오 펌프 재생 중. 냉동기 옆 화면에 REGEN과 2단 온도 142 K가 표시된다." },
+    hero:     { clip: true, src: "hero",     alt: "공정 중인 PVD 챔버. 둥근 뷰포트 창 안으로 아르곤 플라즈마 빛이 보인다." },
   },
 
   // 계기판 값: [표시 글자, 상태 ok | warn | alarm | idle]
