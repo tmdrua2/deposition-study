@@ -16,14 +16,14 @@ window.SIM_SCENARIO = {
   hud: [["t2", "2단 온도"], ["base", "베이스 압력"], ["ror", "상승률 시험"], ["mode", "펌프 상태"]],
 
   frames: {
-    overview:  { src: "overview",     alt: "클린룸 안 PVD 스퍼터 챔버 전경. 가운데 원통형 챔버, 오른쪽에 게이트 밸브와 크라이오 펌프가 붙어 있다." },
-    hot:       { src: "cr_hot",       alt: "크라이오 펌프 냉동기 옆 화면. 1단 78 K, 2단 19 K가 표시되고 2단 값이 주황색이다." },
-    regen:     { src: "regen",        alt: "크라이오 펌프 재생 중. 냉동기 옆 화면에 REGEN과 142 K가 표시되고 릴리프 밸브 뚜껑이 주황색이다." },
-    rorFail:   { src: "cr_ror",       alt: "냉동기 옆 화면에 ROR FAIL, 28 um/min이 주황색으로 표시된다." },
-    relief:    { src: "cr_relief",    alt: "크라이오 펌프 몸통 위 릴리프 밸브 자리 가까이. 밸브를 떼어 낸 시트 둘레에 하얀 부스러기가 붙어 있고, 옆 와이퍼 위에 뚜껑, 밸브 몸체, 오링이 놓여 있다." },
-    reliefOk:  { src: "cr_relief_ok", alt: "세정한 릴리프 밸브 시트. 부스러기가 없고, 와이퍼 위에 새 오링과 부품이 놓여 있다." },
-    rorOk:     { src: "cr_ror_ok",    alt: "냉동기 옆 화면에 ROR PASS, 4 um/min이 초록색으로 표시된다." },
-    ok:        { src: "cr_ok",        alt: "냉동기 옆 화면. 1단 62 K, 2단 12 K가 초록색으로 표시된다." }
+    overview:  { clip: true, src: "overview",     alt: "클린룸 안 PVD 스퍼터 챔버 전경. 가운데 원통형 챔버, 오른쪽에 게이트 밸브와 크라이오 펌프가 붙어 있다." },
+    hot:       { clip: true, src: "cr_hot",       alt: "크라이오 펌프 냉동기 옆 화면. 1단 78 K, 2단 19 K가 표시되고 2단 값이 주황색이다." },
+    regen:     { clip: true, src: "regen",        alt: "크라이오 펌프 재생 중. 냉동기 옆 화면에 REGEN과 142 K가 표시되고 릴리프 밸브 뚜껑이 주황색이다." },
+    rorFail:   { clip: true, src: "cr_ror",       alt: "냉동기 옆 화면에 ROR FAIL, 28 um/min이 주황색으로 표시된다." },
+    relief:    { clip: true, src: "cr_relief",    alt: "크라이오 펌프 몸통 위 릴리프 밸브 자리 가까이. 밸브를 떼어 낸 시트 둘레에 하얀 부스러기가 붙어 있고, 옆 와이퍼 위에 뚜껑, 밸브 몸체, 오링이 놓여 있다." },
+    reliefOk:  { clip: true, src: "cr_relief_ok", alt: "세정한 릴리프 밸브 시트. 부스러기가 없고, 와이퍼 위에 새 오링과 부품이 놓여 있다." },
+    rorOk:     { clip: true, src: "cr_ror_ok",    alt: "냉동기 옆 화면에 ROR PASS, 4 um/min이 초록색으로 표시된다." },
+    ok:        { clip: true, src: "cr_ok",        alt: "냉동기 옆 화면. 1단 62 K, 2단 12 K가 초록색으로 표시된다." }
   },
 
   steps: [
