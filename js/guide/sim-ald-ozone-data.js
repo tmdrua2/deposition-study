@@ -18,12 +18,12 @@ window.SIM_SCENARIO = {
   hud: [["o3", "오존 농도"], ["pcw", "냉각수 유량"], ["gpc", "사이클당 성장"], ["temp", "셀 온도"]],
 
   frames: {
-    overview: { src: "ald_overview", alt: "클린룸 안 ALD 장비 전경. 챔버 위에 밸브 블록과 흰 히터 자켓 배관이 있고, 오른쪽으로 배기관이 아래로 내려간다." },
-    disp:     { src: "oz_disp",      alt: "장비 옆 제어기 화면. PM3 오존 발생기 아래에 O3 148 g/m3가 주황색으로 크게 보이고, 설정 220, 냉각수 1.1 L/min, 한계 2.0, 오존 농도 낮음 경고가 표시된다." },
-    ozBad:    { src: "oz_bad",       alt: "검은 매트 위에 뺀 원통형 철망 스트레이너. 망이 칙칙하게 변했고 겉과 안쪽이 갈색 녹 앙금으로 막혀 있다. 옆에 육각 머리 뚜껑과 노란 표가 있다." },
-    ozNew:    { src: "oz_new",       alt: "같은 매트 위. 위쪽에 녹 앙금으로 막힌 옛 망과 뚜껑, 아래쪽에 은색으로 깨끗한 새 망과 새 구리 가스켓이 놓여 있다." },
-    dispOk:   { src: "oz_disp_ok",   alt: "망을 바꾼 뒤 제어기 화면. O3 221 g/m3와 냉각수 3.2 L/min, 오존 농도 정상이 초록색으로 표시된다." },
-    hero:     { src: "ald_overview", alt: "다시 생산에 들어간 ALD 장비 전경." }
+    overview: { clip: true, src: "ald_overview", alt: "클린룸 안 ALD 장비 전경. 챔버 위에 밸브 블록과 흰 히터 자켓 배관이 있고, 오른쪽으로 배기관이 아래로 내려간다." },
+    disp:     { clip: true, src: "oz_disp",      alt: "장비 옆 제어기 화면. PM3 오존 발생기 아래에 O3 148 g/m3가 주황색으로 크게 보이고, 설정 220, 냉각수 1.1 L/min, 한계 2.0, 오존 농도 낮음 경고가 표시된다." },
+    ozBad:    { clip: true, src: "oz_bad",       alt: "검은 매트 위에 뺀 원통형 철망 스트레이너. 망이 칙칙하게 변했고 겉과 안쪽이 갈색 녹 앙금으로 막혀 있다. 옆에 육각 머리 뚜껑과 노란 표가 있다." },
+    ozNew:    { clip: true, src: "oz_new",       alt: "같은 매트 위. 위쪽에 녹 앙금으로 막힌 옛 망과 뚜껑, 아래쪽에 은색으로 깨끗한 새 망과 새 구리 가스켓이 놓여 있다." },
+    dispOk:   { clip: true, src: "oz_disp_ok",   alt: "망을 바꾼 뒤 제어기 화면. O3 221 g/m3와 냉각수 3.2 L/min, 오존 농도 정상이 초록색으로 표시된다." },
+    hero:     { clip: true, src: "ald_overview", alt: "다시 생산에 들어간 ALD 장비 전경." }
   },
 
   steps: [
