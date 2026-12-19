@@ -19,12 +19,12 @@ window.SIM_SCENARIO = {
   hud: [["epd", "끝점 검출"], ["sig", "OES 신호"], ["clean", "세정 시간"], ["nf3", "NF₃ 사용량"]],
 
   frames: {
-    overview: { src: "pe_overview", alt: "클린룸 안 PECVD 챔버 전경. 챔버 위에 원격 플라즈마 장치와 회색 RF 정합기 상자가 있고, 앞면에 둥근 뷰포트가 있다." },
-    disp:     { src: "ep_disp",     alt: "장비 옆 제어기 화면. PM2 NF3 세정, OES 704 nm 아래에 끝점 검출 시간 초과가 주황색으로 크게 보이고, 신호 18 %, 세정 최대 600 s, 끝점을 찾지 못함 경고가 표시된다." },
-    epBad:    { src: "ep_bad",      alt: "검은 매트 위에 뺀 둥근 석영 창. 챔버 쪽 면에 갈색 막이 앉았고 하얀 얼룩이 군데군데 있다. 옆에 은색 누름 고리와 검게 굳은 오링, 노란 표가 있다." },
-    epNew:    { src: "ep_new",      alt: "같은 매트 위. 위쪽에 갈색 막이 앉은 옛 창과 누름 고리, 옛 오링, 아래쪽에 맑게 비치는 새 석영 창과 새 오링이 놓여 있다." },
-    dispOk:   { src: "ep_disp_ok",  alt: "창을 바꾼 뒤 제어기 화면. 끝점 214 s, 신호 96 %, 끝점 정상이 초록색으로 표시된다." },
-    hero:     { src: "pe_hero",     alt: "공정 중인 PECVD 챔버. 뷰포트 창 안으로 고른 플라즈마가 보인다." }
+    overview: { clip: true, src: "pe_overview", alt: "클린룸 안 PECVD 챔버 전경. 챔버 위에 원격 플라즈마 장치와 회색 RF 정합기 상자가 있고, 앞면에 둥근 뷰포트가 있다." },
+    disp:     { clip: true, src: "ep_disp",     alt: "장비 옆 제어기 화면. PM2 NF3 세정, OES 704 nm 아래에 끝점 검출 시간 초과가 주황색으로 크게 보이고, 신호 18 %, 세정 최대 600 s, 끝점을 찾지 못함 경고가 표시된다." },
+    epBad:    { clip: true, src: "ep_bad",      alt: "검은 매트 위에 뺀 둥근 석영 창. 챔버 쪽 면에 갈색 막이 앉았고 하얀 얼룩이 군데군데 있다. 옆에 은색 누름 고리와 검게 굳은 오링, 노란 표가 있다." },
+    epNew:    { clip: true, src: "ep_new",      alt: "같은 매트 위. 위쪽에 갈색 막이 앉은 옛 창과 누름 고리, 옛 오링, 아래쪽에 맑게 비치는 새 석영 창과 새 오링이 놓여 있다." },
+    dispOk:   { clip: true, src: "ep_disp_ok",  alt: "창을 바꾼 뒤 제어기 화면. 끝점 214 s, 신호 96 %, 끝점 정상이 초록색으로 표시된다." },
+    hero:     { clip: true, src: "pe_hero",     alt: "공정 중인 PECVD 챔버. 뷰포트 창 안으로 고른 플라즈마가 보인다." }
   },
 
   steps: [
