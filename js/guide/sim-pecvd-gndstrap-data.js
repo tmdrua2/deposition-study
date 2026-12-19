@@ -18,12 +18,12 @@ window.SIM_SCENARIO = {
   hud: [["refl", "반사 전력"], ["match", "정합기"], ["unif", "두께 편차"], ["gnd", "접지 저항"]],
 
   frames: {
-    overview: { src: "pe_overview", alt: "클린룸 안 PECVD 챔버 전경. 챔버 위에 회색 RF 정합기 상자가 있고, 앞면에 둥근 뷰포트가 있다." },
-    disp:     { src: "gs_disp",     alt: "장비 옆 제어기 화면. PM2 질화막 2단계 아래에 반사 전력 18-64 W가 주황색으로 크게 보이고, 순방향 600 W, 정합기와 커넥터 정상, RF 불안정 경고가 표시된다." },
-    gsBad:    { src: "gs_bad",      alt: "검은 매트 위에 떼어 놓은 구리 편조 접지 스트랩. 편조가 검게 삭았고, 왼쪽 단자 가까이 가닥이 끊겨 여러 갈래로 삐져나와 있다. 옆에 노란 표가 있다." },
-    gsNew:    { src: "gs_new",      alt: "같은 매트 위. 위쪽에 검게 삭고 끝이 끊긴 옛 스트랩, 아래쪽에 밝은 구리색 편조와 은색 단자가 깨끗한 새 스트랩이 나란히 놓여 있다." },
-    dispOk:   { src: "gs_disp_ok",  alt: "스트랩을 바꾼 뒤 제어기 화면. 반사 전력 6 W와 RF 안정이 초록색으로 표시된다." },
-    hero:     { src: "pe_hero",     alt: "공정 중인 PECVD 챔버. 뷰포트 창 안으로 고른 플라즈마가 보인다." }
+    overview: { clip: true, src: "pe_overview", alt: "클린룸 안 PECVD 챔버 전경. 챔버 위에 회색 RF 정합기 상자가 있고, 앞면에 둥근 뷰포트가 있다." },
+    disp:     { clip: true, src: "gs_disp",     alt: "장비 옆 제어기 화면. PM2 질화막 2단계 아래에 반사 전력 18-64 W가 주황색으로 크게 보이고, 순방향 600 W, 정합기와 커넥터 정상, RF 불안정 경고가 표시된다." },
+    gsBad:    { clip: true, src: "gs_bad",      alt: "검은 매트 위에 떼어 놓은 구리 편조 접지 스트랩. 편조가 검게 삭았고, 왼쪽 단자 가까이 가닥이 끊겨 여러 갈래로 삐져나와 있다. 옆에 노란 표가 있다." },
+    gsNew:    { clip: true, src: "gs_new",      alt: "같은 매트 위. 위쪽에 검게 삭고 끝이 끊긴 옛 스트랩, 아래쪽에 밝은 구리색 편조와 은색 단자가 깨끗한 새 스트랩이 나란히 놓여 있다." },
+    dispOk:   { clip: true, src: "gs_disp_ok",  alt: "스트랩을 바꾼 뒤 제어기 화면. 반사 전력 6 W와 RF 안정이 초록색으로 표시된다." },
+    hero:     { clip: true, src: "pe_hero",     alt: "공정 중인 PECVD 챔버. 뷰포트 창 안으로 고른 플라즈마가 보인다." }
   },
 
   steps: [
