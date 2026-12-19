@@ -17,12 +17,12 @@ window.SIM_SCENARIO = {
   hud: [["vent", "벤트 시간"], ["n2", "질소 공급"], ["valve", "벤트 밸브"], ["pc", "파티클"]],
 
   frames: {
-    overview: { src: "overview",   alt: "클린룸 안 PVD 챔버 전경. 둥근 챔버 오른쪽에 네모난 게이트 밸브가 있고, 그 뒤에 원통형 크라이오 펌프가 붙어 있다." },
-    disp:     { src: "vd_disp",    alt: "장비 옆 제어기 화면. 질소 벤트 아래에 VENT 412 s가 주황색으로 크게 보이고, 한계 180 s와 챔버 760 Torr, 벤트 느림 경고가 표시된다." },
-    vdBad:    { src: "vd_bad",     alt: "캐비닛 위 검은 매트에 놓은 벤트 디퓨저. 은색 KF 플랜지와 짧은 관 끝에 달린 둥근 통이 검게 변했고, 표면에 검은 가루 알갱이가 붙어 있다. 관에 노란 표가 붙어 있다." },
-    vdNew:    { src: "vd_new",     alt: "같은 매트 위. 왼쪽에 검게 막힌 옛 디퓨저, 오른쪽에 회색 금속 통이 깨끗한 새 디퓨저가 놓여 있고, 앞에 새 센터링 오링이 있다." },
-    dispOk:   { src: "vd_disp_ok", alt: "디퓨저를 바꾼 뒤 제어기 화면. VENT 96 s와 벤트 정상이 초록색으로 표시된다." },
-    hero:     { src: "hero",       alt: "공정 중인 PVD 챔버. 둥근 뷰포트 창 안으로 보랏빛 플라즈마가 보인다." }
+    overview: { clip: true, src: "overview",   alt: "클린룸 안 PVD 챔버 전경. 둥근 챔버 오른쪽에 네모난 게이트 밸브가 있고, 그 뒤에 원통형 크라이오 펌프가 붙어 있다." },
+    disp:     { clip: true, src: "vd_disp",    alt: "장비 옆 제어기 화면. 질소 벤트 아래에 VENT 412 s가 주황색으로 크게 보이고, 한계 180 s와 챔버 760 Torr, 벤트 느림 경고가 표시된다." },
+    vdBad:    { clip: true, src: "vd_bad",     alt: "캐비닛 위 검은 매트에 놓은 벤트 디퓨저. 은색 KF 플랜지와 짧은 관 끝에 달린 둥근 통이 검게 변했고, 표면에 검은 가루 알갱이가 붙어 있다. 관에 노란 표가 붙어 있다." },
+    vdNew:    { clip: true, src: "vd_new",     alt: "같은 매트 위. 왼쪽에 검게 막힌 옛 디퓨저, 오른쪽에 회색 금속 통이 깨끗한 새 디퓨저가 놓여 있고, 앞에 새 센터링 오링이 있다." },
+    dispOk:   { clip: true, src: "vd_disp_ok", alt: "디퓨저를 바꾼 뒤 제어기 화면. VENT 96 s와 벤트 정상이 초록색으로 표시된다." },
+    hero:     { clip: true, src: "hero",       alt: "공정 중인 PVD 챔버. 둥근 뷰포트 창 안으로 보랏빛 플라즈마가 보인다." }
   },
 
   steps: [
