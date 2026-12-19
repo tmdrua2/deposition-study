@@ -19,12 +19,12 @@ window.SIM_SCENARIO = {
   hud: [["flow", "RPS 냉각수"], ["temp", "RPS 온도"], ["dp", "거름망 앞뒤 압력차"], ["clean", "세정"]],
 
   frames: {
-    overview: { src: "pe_overview", alt: "클린룸 안 PECVD 챔버 전경. 챔버 위에 원격 플라즈마 장치와 회색 RF 정합기 상자가 있고, 앞면에 둥근 뷰포트가 있다." },
-    disp:     { src: "wf_disp",     alt: "장비 옆 제어기 화면. PM2 RPS 냉각수 아래에 0.9 L/min이 주황색으로 크게 보이고, 기준 1.5, RPS 온도 71 C, 압력차 1.8 bar, RPS 유량 낮음 꺼짐 경고가 표시된다." },
-    wfBad:    { src: "wf_bad",      alt: "검은 매트 위에 뺀 원통형 금속 거름망. 망 겉에 갈색 물때와 하얀 덩어리가 촘촘히 붙어 있다. 오른쪽에 육각 마개, 멀리 납작하게 눌린 개스킷, 뒤에 노란 표가 있다." },
-    wfNew:    { src: "wf_new",      alt: "같은 매트 위. 위쪽에 물때가 붙은 옛 거름망과 마개, 아래쪽에 반짝이는 새 거름망과 새 개스킷이 놓여 있다." },
-    dispOk:   { src: "wf_disp_ok",  alt: "거름망을 바꾼 뒤 제어기 화면. 유량 2.6 L/min, RPS 온도 38 C, 압력차 0.3 bar, RPS 냉각 정상이 초록색으로 표시된다." },
-    hero:     { src: "pe_hero",     alt: "공정 중인 PECVD 챔버. 뷰포트 창 안으로 고른 플라즈마가 보인다." }
+    overview: { clip: true, src: "pe_overview", alt: "클린룸 안 PECVD 챔버 전경. 챔버 위에 원격 플라즈마 장치와 회색 RF 정합기 상자가 있고, 앞면에 둥근 뷰포트가 있다." },
+    disp:     { clip: true, src: "wf_disp",     alt: "장비 옆 제어기 화면. PM2 RPS 냉각수 아래에 0.9 L/min이 주황색으로 크게 보이고, 기준 1.5, RPS 온도 71 C, 압력차 1.8 bar, RPS 유량 낮음 꺼짐 경고가 표시된다." },
+    wfBad:    { clip: true, src: "wf_bad",      alt: "검은 매트 위에 뺀 원통형 금속 거름망. 망 겉에 갈색 물때와 하얀 덩어리가 촘촘히 붙어 있다. 오른쪽에 육각 마개, 멀리 납작하게 눌린 개스킷, 뒤에 노란 표가 있다." },
+    wfNew:    { clip: true, src: "wf_new",      alt: "같은 매트 위. 위쪽에 물때가 붙은 옛 거름망과 마개, 아래쪽에 반짝이는 새 거름망과 새 개스킷이 놓여 있다." },
+    dispOk:   { clip: true, src: "wf_disp_ok",  alt: "거름망을 바꾼 뒤 제어기 화면. 유량 2.6 L/min, RPS 온도 38 C, 압력차 0.3 bar, RPS 냉각 정상이 초록색으로 표시된다." },
+    hero:     { clip: true, src: "pe_hero",     alt: "공정 중인 PECVD 챔버. 뷰포트 창 안으로 고른 플라즈마가 보인다." }
   },
 
   steps: [
