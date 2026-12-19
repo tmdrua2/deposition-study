@@ -17,12 +17,12 @@ window.SIM_SCENARIO = {
   hud: [["out", "DC 출력"], ["ilk", "인터록"], ["lid", "리드 스위치"], ["vac", "진공"]],
 
   frames: {
-    overview: { src: "overview",   alt: "클린룸 안 PVD 챔버 전경. 둥근 챔버 위에 원통형 마그네트론이 있고, 오른쪽에 게이트 밸브와 크라이오 펌프가 붙어 있다." },
-    disp:     { src: "il_disp",    alt: "DC 전원 화면. OUTPUT OFF 아래에 INTERLOCK OPEN이 주황색으로 크게 보이고, LID SW OPEN, WATER OK, 아래에 VAC OK, DOOR OK가 초록색으로 표시된다." },
-    swBad:    { src: "il_bad",     alt: "챔버 윗단 앞쪽 가까이. 리드 가장자리에서 내려온 은색 혀가 노란 안전 스위치 머리 위에서 멈춰 있고, 스위치 구멍과 옆으로 조금 어긋나 있다. 스위치 앞 표시등은 빨간색이다." },
-    swOk:     { src: "il_ok",      alt: "수리 뒤 같은 곳. 은색 혀가 노란 안전 스위치 머리 구멍에 똑바로 끝까지 들어가 있고, 표시등은 초록색이다." },
-    dispOk:   { src: "il_disp_ok", alt: "수리 뒤 DC 전원 화면. OUTPUT ON, INTERLOCK OK, LID SW CLOSED가 초록색으로 표시된다." },
-    hero:     { src: "hero",       alt: "공정 중인 PVD 챔버. 둥근 뷰포트 창 안으로 보랏빛 플라즈마가 보인다." }
+    overview: { clip: true, src: "overview",   alt: "클린룸 안 PVD 챔버 전경. 둥근 챔버 위에 원통형 마그네트론이 있고, 오른쪽에 게이트 밸브와 크라이오 펌프가 붙어 있다." },
+    disp:     { clip: true, src: "il_disp",    alt: "DC 전원 화면. OUTPUT OFF 아래에 INTERLOCK OPEN이 주황색으로 크게 보이고, LID SW OPEN, WATER OK, 아래에 VAC OK, DOOR OK가 초록색으로 표시된다." },
+    swBad:    { clip: true, src: "il_bad",     alt: "챔버 윗단 앞쪽 가까이. 리드 가장자리에서 내려온 은색 혀가 노란 안전 스위치 머리 위에서 멈춰 있고, 스위치 구멍과 옆으로 조금 어긋나 있다. 스위치 앞 표시등은 빨간색이다." },
+    swOk:     { clip: true, src: "il_ok",      alt: "수리 뒤 같은 곳. 은색 혀가 노란 안전 스위치 머리 구멍에 똑바로 끝까지 들어가 있고, 표시등은 초록색이다." },
+    dispOk:   { clip: true, src: "il_disp_ok", alt: "수리 뒤 DC 전원 화면. OUTPUT ON, INTERLOCK OK, LID SW CLOSED가 초록색으로 표시된다." },
+    hero:     { clip: true, src: "hero",       alt: "공정 중인 PVD 챔버. 둥근 뷰포트 창 안으로 보랏빛 플라즈마가 보인다." }
   },
 
   steps: [
