@@ -19,12 +19,12 @@ window.SIM_SCENARIO = {
   hud: [["temp", "히터 온도"], ["diff", "TC1·TC2 차이"], ["swing", "흔들림"], ["unif", "두께 균일도"]],
 
   frames: {
-    overview: { src: "ald_overview", alt: "클린룸 안 ALD 장비 전경. 챔버 위에 밸브 블록과 흰 히터 자켓 배관이 있고, 오른쪽으로 배기관이 아래로 내려간다." },
-    disp:     { src: "tc_disp",      alt: "장비 옆 제어기 화면. PM3 웨이퍼 히터 아래에 TC1 293.6 C가 주황색으로 크게 보이고, 설정 300, TC2 301.2, 흔들림 ±6.8, 열전대 편차 경고가 표시된다." },
-    tcBad:    { src: "tc_bad",       alt: "검은 매트 위에 뺀 가는 금속 열전대. 끝쪽이 비스듬히 휘고 갈색으로 변색됐다. 오른쪽 끝에 노란 미니 커넥터가 있고 핀 하나가 비뚤게 덜 나와 있다. 옆에 노란 표가 있다." },
-    tcNew:    { src: "tc_new",       alt: "같은 매트 위. 위쪽에 휘고 변색된 옛 열전대, 아래쪽에 곧고 반짝이는 새 열전대와 새 커넥터가 놓여 있다." },
-    dispOk:   { src: "tc_disp_ok",   alt: "열전대를 바꾼 뒤 제어기 화면. TC1 300.1 C, TC2 300.4, 흔들림 ±0.4, 히터 온도 정상이 초록색으로 표시된다." },
-    hero:     { src: "ald_overview", alt: "다시 생산에 들어간 ALD 장비 전경." }
+    overview: { clip: true, src: "ald_overview", alt: "클린룸 안 ALD 장비 전경. 챔버 위에 밸브 블록과 흰 히터 자켓 배관이 있고, 오른쪽으로 배기관이 아래로 내려간다." },
+    disp:     { clip: true, src: "tc_disp",      alt: "장비 옆 제어기 화면. PM3 웨이퍼 히터 아래에 TC1 293.6 C가 주황색으로 크게 보이고, 설정 300, TC2 301.2, 흔들림 ±6.8, 열전대 편차 경고가 표시된다." },
+    tcBad:    { clip: true, src: "tc_bad",       alt: "검은 매트 위에 뺀 가는 금속 열전대. 끝쪽이 비스듬히 휘고 갈색으로 변색됐다. 오른쪽 끝에 노란 미니 커넥터가 있고 핀 하나가 비뚤게 덜 나와 있다. 옆에 노란 표가 있다." },
+    tcNew:    { clip: true, src: "tc_new",       alt: "같은 매트 위. 위쪽에 휘고 변색된 옛 열전대, 아래쪽에 곧고 반짝이는 새 열전대와 새 커넥터가 놓여 있다." },
+    dispOk:   { clip: true, src: "tc_disp_ok",   alt: "열전대를 바꾼 뒤 제어기 화면. TC1 300.1 C, TC2 300.4, 흔들림 ±0.4, 히터 온도 정상이 초록색으로 표시된다." },
+    hero:     { clip: true, src: "ald_overview", alt: "다시 생산에 들어간 ALD 장비 전경." }
   },
 
   steps: [
