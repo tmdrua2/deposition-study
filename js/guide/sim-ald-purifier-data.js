@@ -19,12 +19,12 @@ window.SIM_SCENARIO = {
   hud: [["wer", "식각 속도"], ["ri", "굴절률"], ["purge", "퍼지 유량"], ["life", "정제기 수명"]],
 
   frames: {
-    overview: { src: "ald_overview", alt: "클린룸 안 ALD 장비 전경. 챔버 위에 밸브 블록과 흰 히터 자켓 배관이 있고, 오른쪽으로 배기관이 아래로 내려간다." },
-    disp:     { src: "gp_disp",      alt: "장비 옆 제어기 화면. PM3 N2 정제기 아래에 수명 104 %가 주황색으로 크게 보이고, 유량 2.0 slm, 단 지 14개월, 정제기 교체 경고가 표시된다." },
-    gpBad:    { src: "gp_bad",       alt: "검은 매트 위에 뺀 원통형 스테인리스 정제기 카트리지. 누렇게 바랜 흰 라벨에 파란 띠가 있고, 둥근 표시창이 갈색으로 변해 있다. 양 끝에 육각 VCR 너트가 있다." },
-    gpNew:    { src: "gp_new",       alt: "같은 매트 위. 위쪽에 표시창이 갈색인 옛 정제기, 아래쪽에 표시창이 밝은 노란색이고 양 끝에 빨간 마개를 씌운 새 정제기와 새 VCR 가스켓 두 개가 놓여 있다." },
-    dispOk:   { src: "gp_disp_ok",   alt: "정제기를 바꾼 뒤 제어기 화면. 수명 0 %, 오늘 설치, 정제기 정상이 초록색으로 표시된다." },
-    hero:     { src: "ald_overview", alt: "다시 생산에 들어간 ALD 장비 전경." }
+    overview: { clip: true, src: "ald_overview", alt: "클린룸 안 ALD 장비 전경. 챔버 위에 밸브 블록과 흰 히터 자켓 배관이 있고, 오른쪽으로 배기관이 아래로 내려간다." },
+    disp:     { clip: true, src: "gp_disp",      alt: "장비 옆 제어기 화면. PM3 N2 정제기 아래에 수명 104 %가 주황색으로 크게 보이고, 유량 2.0 slm, 단 지 14개월, 정제기 교체 경고가 표시된다." },
+    gpBad:    { clip: true, src: "gp_bad",       alt: "검은 매트 위에 뺀 원통형 스테인리스 정제기 카트리지. 누렇게 바랜 흰 라벨에 파란 띠가 있고, 둥근 표시창이 갈색으로 변해 있다. 양 끝에 육각 VCR 너트가 있다." },
+    gpNew:    { clip: true, src: "gp_new",       alt: "같은 매트 위. 위쪽에 표시창이 갈색인 옛 정제기, 아래쪽에 표시창이 밝은 노란색이고 양 끝에 빨간 마개를 씌운 새 정제기와 새 VCR 가스켓 두 개가 놓여 있다." },
+    dispOk:   { clip: true, src: "gp_disp_ok",   alt: "정제기를 바꾼 뒤 제어기 화면. 수명 0 %, 오늘 설치, 정제기 정상이 초록색으로 표시된다." },
+    hero:     { clip: true, src: "ald_overview", alt: "다시 생산에 들어간 ALD 장비 전경." }
   },
 
   steps: [
