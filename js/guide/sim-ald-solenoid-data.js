@@ -19,12 +19,12 @@ window.SIM_SCENARIO = {
   hud: [["close", "TMA 밸브 닫힘 시간"], ["open", "여는 시간"], ["gpc", "사이클당 성장"], ["leak", "밸브 닫고 압력 상승"]],
 
   frames: {
-    overview: { src: "ald_overview", alt: "클린룸 안 ALD 장비 전경. 챔버 위에 원료 밸브 블록과 흰 히터 자켓 배관이 있다." },
-    disp:     { src: "sn_disp",      alt: "장비 옆 제어기 화면. PM1 밸브 응답 아래에 TMA 닫힘 26 ms가 주황색으로 크게 보이고, 여는 시간 7 ms, 기준 8 ms, 밸브 타이밍 경고가 표시된다." },
-    snBad:    { src: "sn_bad",       alt: "검은 매트 위에 놓인 뗀 솔레노이드 밸브 매니폴드. 은색 블록 위에 검은 코일 네 개가 서 있고, 앞쪽 배기 소음기 가운데 세 개는 청동색인데 맨 왼쪽 하나만 검게 젖어 있고 아래로 기름 자국이 흘렀다. 옆에 노란 표가 있다." },
-    snNew:    { src: "sn_new",       alt: "같은 매트 위. 뒤쪽에 맨 왼쪽 소음기가 아직 검은 매니폴드, 앞쪽에 새 솔레노이드 밸브 한 개와 깨끗한 청동색 새 소음기가 놓여 있다." },
-    dispOk:   { src: "sn_disp_ok",   alt: "소음기와 솔레노이드를 바꾼 뒤 제어기 화면. TMA 닫힘 8 ms, 여는 시간 7 ms, 밸브 타이밍 정상이 초록색으로 표시된다." },
-    hero:     { src: "ald_overview", alt: "다시 생산에 들어간 ALD 장비 전경." }
+    overview: { clip: true, src: "ald_overview", alt: "클린룸 안 ALD 장비 전경. 챔버 위에 원료 밸브 블록과 흰 히터 자켓 배관이 있다." },
+    disp:     { clip: true, src: "sn_disp",      alt: "장비 옆 제어기 화면. PM1 밸브 응답 아래에 TMA 닫힘 26 ms가 주황색으로 크게 보이고, 여는 시간 7 ms, 기준 8 ms, 밸브 타이밍 경고가 표시된다." },
+    snBad:    { clip: true, src: "sn_bad",       alt: "검은 매트 위에 놓인 뗀 솔레노이드 밸브 매니폴드. 은색 블록 위에 검은 코일 네 개가 서 있고, 앞쪽 배기 소음기 가운데 세 개는 청동색인데 맨 왼쪽 하나만 검게 젖어 있고 아래로 기름 자국이 흘렀다. 옆에 노란 표가 있다." },
+    snNew:    { clip: true, src: "sn_new",       alt: "같은 매트 위. 뒤쪽에 맨 왼쪽 소음기가 아직 검은 매니폴드, 앞쪽에 새 솔레노이드 밸브 한 개와 깨끗한 청동색 새 소음기가 놓여 있다." },
+    dispOk:   { clip: true, src: "sn_disp_ok",   alt: "소음기와 솔레노이드를 바꾼 뒤 제어기 화면. TMA 닫힘 8 ms, 여는 시간 7 ms, 밸브 타이밍 정상이 초록색으로 표시된다." },
+    hero:     { clip: true, src: "ald_overview", alt: "다시 생산에 들어간 ALD 장비 전경." }
   },
 
   steps: [
