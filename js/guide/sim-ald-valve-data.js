@@ -19,12 +19,12 @@ window.SIM_SCENARIO = {
   hud: [["gpc", "사이클당 성장"], ["leak", "밸브 닫고 압력 상승"], ["cyc", "밸브 사용 횟수"], ["ptcl", "파티클"]],
 
   frames: {
-    overview: { src: "ald_overview", alt: "클린룸 안 ALD 장비 전경. 챔버 위에 원료 밸브 블록과 흰 히터 자켓 배관이 있고, 오른쪽으로 배기관이 아래로 내려간다." },
-    disp:     { src: "dv_disp",      alt: "장비 옆 제어기 화면. ALD PM2 Al2O3 TMA 아래에 GPC 1.31 A가 주황색으로 크게 보이고, 기준 1.10, 밸브 사용 24M, 리크바이 경고가 표시된다." },
-    dvBad:    { src: "dv_bad",       alt: "검은 매트 위에 세워 둔 뗀 다이어프램 밸브. 흰 구동부 아래 스테인리스 몸통이 있고, 앞쪽 출구 이음 구멍 둘레에 흰 찌꺼기가 굳어 있다. 매트에 흰 가루가 떨어져 있고 옆에 노란 표가 있다." },
-    dvNew:    { src: "dv_new",       alt: "같은 매트 위. 뒤쪽에 찌꺼기가 묻은 옛 밸브, 앞쪽에 반짝이는 새 밸브와 새 금속 개스킷 두 개가 놓여 있다." },
-    dispOk:   { src: "dv_disp_ok",   alt: "밸브를 바꾼 뒤 제어기 화면. GPC 1.11 A, 밸브 사용 0, 리크바이 정상이 초록색으로 표시된다." },
-    hero:     { src: "ald_overview", alt: "다시 생산에 들어간 ALD 장비 전경." }
+    overview: { clip: true, src: "ald_overview", alt: "클린룸 안 ALD 장비 전경. 챔버 위에 원료 밸브 블록과 흰 히터 자켓 배관이 있고, 오른쪽으로 배기관이 아래로 내려간다." },
+    disp:     { clip: true, src: "dv_disp",      alt: "장비 옆 제어기 화면. ALD PM2 Al2O3 TMA 아래에 GPC 1.31 A가 주황색으로 크게 보이고, 기준 1.10, 밸브 사용 24M, 리크바이 경고가 표시된다." },
+    dvBad:    { clip: true, src: "dv_bad",       alt: "검은 매트 위에 세워 둔 뗀 다이어프램 밸브. 흰 구동부 아래 스테인리스 몸통이 있고, 앞쪽 출구 이음 구멍 둘레에 흰 찌꺼기가 굳어 있다. 매트에 흰 가루가 떨어져 있고 옆에 노란 표가 있다." },
+    dvNew:    { clip: true, src: "dv_new",       alt: "같은 매트 위. 뒤쪽에 찌꺼기가 묻은 옛 밸브, 앞쪽에 반짝이는 새 밸브와 새 금속 개스킷 두 개가 놓여 있다." },
+    dispOk:   { clip: true, src: "dv_disp_ok",   alt: "밸브를 바꾼 뒤 제어기 화면. GPC 1.11 A, 밸브 사용 0, 리크바이 정상이 초록색으로 표시된다." },
+    hero:     { clip: true, src: "ald_overview", alt: "다시 생산에 들어간 ALD 장비 전경." }
   },
 
   steps: [
