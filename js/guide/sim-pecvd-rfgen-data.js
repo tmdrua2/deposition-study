@@ -19,12 +19,12 @@ window.SIM_SCENARIO = {
   hud: [["fwd", "RF 출력"], ["temp", "발생기 온도"], ["refl", "반사 전력"], ["fan", "냉각 팬"]],
 
   frames: {
-    overview: { src: "pe_overview", alt: "클린룸 안 PECVD 챔버 전경. 챔버 위에 원격 플라즈마 장치와 회색 RF 정합기 상자가 있고, 앞면에 둥근 뷰포트가 있다." },
-    disp:     { src: "rg_disp",     alt: "장비 옆 제어기 화면. PM2 RF 발생기 아래에 FWD 610 W가 주황색으로 크게 보이고, 설정 800, 온도 58 C, 과열 출력 제한 경고가 표시된다." },
-    rgBad:    { src: "rg_bad",      alt: "검은 매트 위에 뺀 검은 사각 냉각 팬과 거름 필터. 팬 날개와 테에 회색 먼지 덩어리가 엉겨 있고, 필터는 누렇게 변해 가운데에 먼지 얼룩이 넓게 앉았다. 오른쪽에 노란 표가 있다." },
-    rgNew:    { src: "rg_new",      alt: "같은 매트 위. 위쪽에 먼지를 털어 낸 팬과 누런 옛 필터, 아래쪽에 깨끗한 새 필터가 놓여 있다." },
-    dispOk:   { src: "rg_disp_ok",  alt: "팬과 필터를 손본 뒤 제어기 화면. FWD 800 W, 온도 36 C, RF 발생기 정상이 초록색으로 표시된다." },
-    hero:     { src: "pe_hero",     alt: "공정 중인 PECVD 챔버. 뷰포트 창 안으로 고른 플라즈마가 보인다." }
+    overview: { clip: true, src: "pe_overview", alt: "클린룸 안 PECVD 챔버 전경. 챔버 위에 원격 플라즈마 장치와 회색 RF 정합기 상자가 있고, 앞면에 둥근 뷰포트가 있다." },
+    disp:     { clip: true, src: "rg_disp",     alt: "장비 옆 제어기 화면. PM2 RF 발생기 아래에 FWD 610 W가 주황색으로 크게 보이고, 설정 800, 온도 58 C, 과열 출력 제한 경고가 표시된다." },
+    rgBad:    { clip: true, src: "rg_bad",      alt: "검은 매트 위에 뺀 검은 사각 냉각 팬과 거름 필터. 팬 날개와 테에 회색 먼지 덩어리가 엉겨 있고, 필터는 누렇게 변해 가운데에 먼지 얼룩이 넓게 앉았다. 오른쪽에 노란 표가 있다." },
+    rgNew:    { clip: true, src: "rg_new",      alt: "같은 매트 위. 위쪽에 먼지를 털어 낸 팬과 누런 옛 필터, 아래쪽에 깨끗한 새 필터가 놓여 있다." },
+    dispOk:   { clip: true, src: "rg_disp_ok",  alt: "팬과 필터를 손본 뒤 제어기 화면. FWD 800 W, 온도 36 C, RF 발생기 정상이 초록색으로 표시된다." },
+    hero:     { clip: true, src: "pe_hero",     alt: "공정 중인 PECVD 챔버. 뷰포트 창 안으로 고른 플라즈마가 보인다." }
   },
 
   steps: [
