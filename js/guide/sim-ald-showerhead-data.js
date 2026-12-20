@@ -18,12 +18,12 @@ window.SIM_SCENARIO = {
   hud: [["unif", "두께 균일도"], ["center", "가운데 두께"], ["gpc", "사이클당 성장"], ["hours", "면판 사용 시간"]],
 
   frames: {
-    overview: { src: "ald_overview", alt: "클린룸 안 ALD 장비 전경. 챔버 위에 원료 밸브 블록과 흰 히터 자켓 배관이 있다." },
-    disp:     { src: "hd_disp",      alt: "장비 옆 제어기 화면. ALD PM3 두께 지도 아래에 균일도 4.6 %가 주황색으로 크게 보이고, 가운데 -6 %, 기준 2.0 %, 두께 균일도 경고가 표시된다." },
-    hdBad:    { src: "hd_bad",       alt: "검은 매트 위에 눕혀 둔 뗀 샤워헤드 면판. 둘레의 작은 구멍들은 까맣게 뚫려 있고, 가운데 둥근 부분은 뿌옇게 덮여 구멍 대부분이 흰 덩이로 막혀 있다. 옆에 노란 표가 있다." },
-    hdNew:    { src: "hd_new",       alt: "같은 매트 위. 뒤쪽에 가운데가 막힌 옛 면판, 앞쪽에 구멍이 모두 뚫린 깨끗한 면판과 핀 게이지가 놓여 있다." },
-    dispOk:   { src: "hd_disp_ok",   alt: "면판을 바꾼 뒤 제어기 화면. 균일도 1.1 %, 가운데 -0.4 %, 두께 균일도 정상이 초록색으로 표시된다." },
-    hero:     { src: "ald_overview", alt: "다시 생산에 들어간 ALD 장비 전경." }
+    overview: { clip: true, src: "ald_overview", alt: "클린룸 안 ALD 장비 전경. 챔버 위에 원료 밸브 블록과 흰 히터 자켓 배관이 있다." },
+    disp:     { clip: true, src: "hd_disp",      alt: "장비 옆 제어기 화면. ALD PM3 두께 지도 아래에 균일도 4.6 %가 주황색으로 크게 보이고, 가운데 -6 %, 기준 2.0 %, 두께 균일도 경고가 표시된다." },
+    hdBad:    { clip: true, src: "hd_bad",       alt: "검은 매트 위에 눕혀 둔 뗀 샤워헤드 면판. 둘레의 작은 구멍들은 까맣게 뚫려 있고, 가운데 둥근 부분은 뿌옇게 덮여 구멍 대부분이 흰 덩이로 막혀 있다. 옆에 노란 표가 있다." },
+    hdNew:    { clip: true, src: "hd_new",       alt: "같은 매트 위. 뒤쪽에 가운데가 막힌 옛 면판, 앞쪽에 구멍이 모두 뚫린 깨끗한 면판과 핀 게이지가 놓여 있다." },
+    dispOk:   { clip: true, src: "hd_disp_ok",   alt: "면판을 바꾼 뒤 제어기 화면. 균일도 1.1 %, 가운데 -0.4 %, 두께 균일도 정상이 초록색으로 표시된다." },
+    hero:     { clip: true, src: "ald_overview", alt: "다시 생산에 들어간 ALD 장비 전경." }
   },
 
   steps: [
